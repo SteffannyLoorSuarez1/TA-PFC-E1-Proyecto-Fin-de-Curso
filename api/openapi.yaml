@@ -1,0 +1,306 @@
+openapi: 3.0.3
+info:
+  title: SREI - API de Registro de Eventos Interculturales
+  version: 2.0.0
+  description: |
+    Base del contrato de la entrega 2 del Grupo ALL. Entrada por el API Gateway.
+    Este incremento define el listado de eventos y los componentes compartidos;
+    no representa todavía el contrato completo ni una PoC implementada.
+    Las rutas de la entrega 1 (/api/eventos/prueba y /api/consultas/evento)
+    se conservan en el código existente y no forman parte del API v1 propuesto.
+  contact:
+    name: Grupo ALL - Jordan Loor
+    url: https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso
+servers:
+  - url: http://localhost:8000
+    description: API Gateway local de la PoC prevista para E2
+tags:
+  - name: Eventos
+    description: Operaciones de servicio-eventos, a cargo de Jordan.
+security:
+  - bearerAuth: []
+paths:
+  # INICIO PATHS JORDAN - servicio-eventos
+  /api/v1/eventos:
+    get:
+      operationId: listarEventos
+      tags: [Eventos]
+      summary: Listar eventos con paginación
+      description: |
+        Requiere un JWT de acceso válido, emitido por servicio-usuarios.
+        El Gateway valida firma y vigencia. Esta consulta no modifica datos.
+        page empieza en 0; size tiene valor predeterminado 10 y máximo 50.
+        sort admite id o nombre, en orden asc o desc; id,asc es el valor
+        predeterminado. Los empates al ordenar por nombre se resuelven por id
+        ascendente para mantener un orden estable.
+        Una página fuera del total responde 200 con contenido vacío.
+        Los parámetros inválidos se rechazan con 400, sin corregirlos en silencio.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Página de eventos; también se devuelve para una lista vacía.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaEventos'
+              examples:
+                conResultados:
+                  summary: Datos ilustrativos del contrato, no evidencia de ejecución
+                  value:
+                    contenido:
+                      - id: 1
+                        nombre: Festival Intercultural de Prueba
+                        ubicacion: Quevedo
+                        estado: PROGRAMADO
+                    pagina: 0
+                    tamanio: 10
+                    totalElementos: 1
+                    totalPaginas: 1
+                sinResultados:
+                  value:
+                    contenido: []
+                    pagina: 0
+                    tamanio: 10
+                    totalElementos: 0
+                    totalPaginas: 0
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '429':
+          $ref: '#/components/responses/LimiteSolicitudes'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+        '504':
+          $ref: '#/components/responses/TiempoAgotado'
+  # FIN PATHS JORDAN
+  # INICIO PATHS WASHINGTON - servicio-consulta
+  # Agregar aquí las rutas de consulta, sin crear otra clave paths.
+  # FIN PATHS WASHINGTON
+  # INICIO PATHS STEFFANNY - servicio-usuarios
+  # Agregar aquí auth, usuarios y roles. Las operaciones públicas usan security: [].
+  # FIN PATHS STEFFANNY
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Token de acceso de servicio-usuarios (HS256), con sub, rol y exp.
+        Se envía en Authorization con el prefijo Bearer. Nunca pegar tokens
+        reales en este contrato ni guardar JWT_SECRETO en el repositorio.
+  parameters:
+    Page:
+      name: page
+      in: query
+      description: Índice de página, contado desde cero.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+      example: 0
+    Size:
+      name: size
+      in: query
+      description: Cantidad solicitada por página; fuera de 1 a 50 produce 400.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 50
+        default: 10
+      example: 10
+    Sort:
+      name: sort
+      in: query
+      description: Un criterio campo,direccion; nombre se desempata por id ascendente.
+      schema:
+        type: string
+        enum: ['id,asc', 'id,desc', 'nombre,asc', 'nombre,desc']
+        default: id,asc
+      example: nombre,asc
+  schemas:
+    # INICIO ESQUEMAS COMPARTIDOS - JORDAN
+    ErrorResponse:
+      type: object
+      description: Problem Details (RFC 9457); status coincide con el código HTTP.
+      required: [type, title, status, detail, instance]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: about:blank utiliza el significado del código de estado HTTP.
+          example: about:blank
+        title:
+          type: string
+          example: Bad Request
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+          example: 400
+        detail:
+          type: string
+          example: Los parámetros de paginación no son válidos.
+        instance:
+          type: string
+          format: uri-reference
+          example: /api/v1/eventos
+    ErrorValidacion:
+      allOf:
+        - $ref: '#/components/schemas/ErrorResponse'
+        - type: object
+          required: [errores]
+          properties:
+            errores:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [campo, mensaje]
+                properties:
+                  campo:
+                    type: string
+                    example: size
+                  mensaje:
+                    type: string
+                    example: Debe estar entre 1 y 50.
+    # FIN ESQUEMAS COMPARTIDOS
+    # INICIO ESQUEMAS JORDAN - servicio-eventos
+    EventoResumen:
+      type: object
+      description: Campos de negocio del evento de prueba de E1; datoPrueba no se expone en v1.
+      required: [id, nombre, ubicacion, estado]
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1
+        nombre:
+          type: string
+          minLength: 1
+          example: Festival Intercultural de Prueba
+        ubicacion:
+          type: string
+          minLength: 1
+          example: Quevedo
+        estado:
+          type: string
+          description: Estado del evento; el catálogo completo queda pendiente de acordar.
+          minLength: 1
+          example: PROGRAMADO
+    PaginaEventos:
+      type: object
+      description: |
+        Objeto propio, sin serializar Page de Spring. contenido tiene como máximo
+        tamanio elementos. totalPaginas es ceil(totalElementos/tamanio), o 0
+        si no hay elementos. pagina conserva el índice solicitado.
+      required: [contenido, pagina, tamanio, totalElementos, totalPaginas]
+      properties:
+        contenido:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/EventoResumen'
+        pagina:
+          type: integer
+          minimum: 0
+        tamanio:
+          type: integer
+          minimum: 1
+          maximum: 50
+        totalElementos:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPaginas:
+          type: integer
+          minimum: 0
+    # FIN ESQUEMAS JORDAN
+    # INICIO ESQUEMAS WASHINGTON - servicio-consulta
+    # FIN ESQUEMAS WASHINGTON
+    # INICIO ESQUEMAS STEFFANNY - servicio-usuarios
+    # FIN ESQUEMAS STEFFANNY
+  responses:
+    SolicitudInvalida:
+      description: Parámetros inválidos; incluye errores por campo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorValidacion'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            detail: Los parámetros de paginación no son válidos.
+            instance: /api/v1/eventos
+            errores:
+              - campo: size
+                mensaje: Debe estar entre 1 y 50.
+    NoAutenticado:
+      description: Token ausente, inválido o vencido.
+      headers:
+        WWW-Authenticate:
+          description: Desafío de autenticación Bearer.
+          schema:
+            type: string
+          example: Bearer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            detail: Se requiere un token de acceso válido.
+            instance: /api/v1/eventos
+    LimiteSolicitudes:
+      description: Límite de solicitudes del Gateway superado, cuando se implemente el limitador.
+      headers:
+        Retry-After:
+          description: Segundos que deben transcurrir antes de volver a intentar.
+          schema:
+            type: integer
+            minimum: 1
+          example: 60
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            type: about:blank
+            title: Too Many Requests
+            status: 429
+            detail: Espere antes de realizar más solicitudes.
+            instance: /api/v1/eventos
+    ServicioNoDisponible:
+      description: Servicio inaccesible o circuit breaker abierto.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            type: about:blank
+            title: Service Unavailable
+            status: 503
+            detail: El servicio de eventos no está disponible temporalmente.
+            instance: /api/v1/eventos
+    TiempoAgotado:
+      description: El Gateway agotó el tiempo de espera de la respuesta del servicio.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            type: about:blank
+            title: Gateway Timeout
+            status: 504
+            detail: El servicio de eventos no respondió dentro del tiempo permitido.
+            instance: /api/v1/eventos
