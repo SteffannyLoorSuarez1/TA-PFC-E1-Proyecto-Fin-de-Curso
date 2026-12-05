@@ -1,56 +1,105 @@
-# Base del contrato REST de E2 (J2)
+# Contrato REST de E2 - aporte de Jordan
 
-Responsable: Jordan Loor. El archivo `openapi.yaml` inicia el contrato de la
-entrega 2; todavía no es la especificación completa de SREI.
+`api/openapi.yaml` es el contrato propuesto de la entrega 2. Incluye seis
+operaciones de servicio-eventos; faltan las de propuestas y los contratos de
+usuarios y consulta. No se presenta como contrato completo ni como API ejecutada.
 
-## Alcance de este incremento
+| Método | Ruta externa | Uso |
+| --- | --- | --- |
+| GET | `/api/v1/eventos` | Eventos aprobados, paginación y filtro de fechas. |
+| GET | `/api/v1/eventos/{id}` | Detalle de un evento aprobado. |
+| POST | `/api/v1/borradores` | Crear un borrador, con clave de idempotencia. |
+| GET | `/api/v1/borradores/{id}` | Consultar un borrador con autorización. |
+| PUT | `/api/v1/borradores/{id}` | Reemplazar su contenido editable. |
+| DELETE | `/api/v1/borradores/{id}` | Eliminar un borrador no enviado. |
 
-- Servidor `http://localhost:8000`, único punto de entrada por el Gateway.
-- JWT Bearer obligatorio por defecto. Al agregar login, refresco y registro
-  público, Steffanny debe indicar `security: []` en esas operaciones.
-- `GET /api/v1/eventos`, con los campos de negocio del evento de prueba de E1.
-- Paginación propia: `contenido`, `pagina`, `tamanio`, `totalElementos` y
-  `totalPaginas`. `page` empieza en 0; `size` vale 10 por defecto y acepta 1 a 50.
-- Ordenamiento por `id` o `nombre`; al ordenar por nombre, el desempate es por id.
-- Errores compartidos en `application/problem+json`, con `errores[]` en los 400.
-- Bloques delimitados por comentarios para que cada integrante agregue sus
-  rutas y esquemas sin duplicar `paths` ni `components`.
+## Reglas para implementar
 
-El GET no lleva cuerpo de solicitud. Sus ejemplos son ilustrativos y no son
-capturas ni resultados de pruebas. El campo `datoPrueba` pertenece al esqueleto
-de E1 y no se incluye en la respuesta de negocio propuesta para v1.
+Todas las operaciones anteriores entran por `http://localhost:8000` y requieren
+JWT Bearer. El Gateway valida firma y vigencia; servicio-eventos debe comprobar
+permisos y propiedad en las operaciones de borradores. El Gateway no sustituye
+esa autorización de negocio. Login, refresco y registro público, cuando los
+agregue su responsable, deberán declarar `security: []` por operación.
 
-El código actual conserva `/api/eventos/prueba`: este commit no implementa
-paginación, JWT ni Gateway. La comparación del contrato con la PoC se hará
-cuando esos componentes estén implementados. El 429 describe el comportamiento
-previsto si se incorpora el limitador; no afirma que ya exista.
+La paginación utiliza `page` desde 0, `size` predeterminado 10 y máximo 50, y
+`sort=campo,asc|desc`. Se ordena por `id` o `nombre`; los empates por nombre
+se resuelven por id ascendente. El objeto de respuesta propio contiene
+`contenido`, `pagina`, `tamanio`, `totalElementos` y `totalPaginas`.
 
-## Validación
+`desde` y `hasta` filtran `fechaInicio` en el intervalo `[desde,hasta)`, antes de
+paginar. Ambos son opcionales y llevan zona horaria. Si se proporcionan los
+dos, `hasta` debe ser posterior a `desde`. El servidor debe validar las relaciones
+entre fechas; OpenAPI 3.0 no expresa por sí solo esa comparación entre campos.
+Un listado vacío o una página fuera del total devuelve 200 con contenido vacío.
+Un detalle inexistente o no publicado devuelve 404.
 
-Desde la raíz del repositorio, con Node.js y npm disponibles:
+Los datos del evento usan `nombre` y `ubicacion`, conservando los nombres de la
+base E2. Se amplían con descripción, fechas y aforo del taller de Jordan. El
+calendario solo contiene eventos `APROBADO`; el `PROGRAMADO` del ejemplo de E1
+no define el catálogo de estados de E2. `datoPrueba` tampoco se expone en v1.
+
+Los errores utilizan `application/problem+json` con `type`, `title`, `status`,
+`detail` e `instance`. Los 400 agregan `errores[]` con campo y mensaje. Se
+documentan errores del servicio y del Gateway, incluidos 401, 429, 503 y 504.
+El 429 sigue siendo comportamiento previsto si se incorpora el limitador.
+
+POST conserva la regla de idempotencia del taller: una clave UUID por creación
+lógica, vigente 24 horas por usuario y ruta; un reintento idéntico devuelve 200
+sin duplicar, y un contenido distinto con la misma clave devuelve 409. La
+creación inicial devuelve 201 y `Location`. PUT conserva metadatos e identidad
+y reemplaza el contenido; DELETE devuelve 200 y un reintento 404. Estas reglas
+todavía requieren implementación y pruebas con persistencia.
+
+## Integración del taller y decisiones de adaptación
+
+La fuente es el taller GA-TL-04 de Jordan, versión 0.2.0, commit
+[`25a5cc8`](https://github.com/jloors13/GA-TL-04-SREI/commit/25a5cc8ed99060a73142b05e33681f7d38f0fcd4),
+transferido a `docs/api/`. Se conserva esa copia y sus evidencias sin cambios.
+La adaptación toma las reglas de E2 del reparto y del
+[`ADR-003`](../docs/adr/ADR-003-descomposicion.md).
+
+| Taller archivado | Contrato propuesto de E2 | Motivo |
+| --- | --- | --- |
+| Servidor de referencia 8080 | Gateway 8000 | Entrada única del ADR-003. |
+| Calendario sin token | JWT en las seis operaciones | Acuerdo de seguridad de E2. |
+| `pagina/limite`, desde 1 y máximo 100 | `page/size`, desde 0 y máximo 50 | Paginación acordada en E2. |
+| `datos/limite/total` en la página | `contenido/tamanio/totalElementos` | Objeto propio definido en la base E2. |
+| Orden fijo por fecha | `sort` por id o nombre | Conserva la base E2; se añaden filtros de fechas. |
+| `titulo/lugar` | `nombre/ubicacion` | Unificar nombres en listado, detalle y borradores. |
+| `/api/v1/eventos/borradores` | `/api/v1/borradores` | Prefijos de servicio-eventos en ADR-003. |
+| `codigo/mensaje/detalles/trazaId` | Problem Details y `errores[]` | Formato común de E2 y del Gateway. |
+
+La captura de Swagger y la colección Postman de `docs/api/` acreditan el taller
+0.2.0; no validan esta adaptación. No se reutilizan como evidencia de E2.
+
+## Validación estática
+
+Desde la raíz del repositorio, con Node.js y npm:
 
 ```powershell
 npx --yes @redocly/cli@2.87.0 lint api/openapi.yaml
 ```
 
-El comando valida referencias, operaciones y ejemplos del contrato. Una
-advertencia sobre la licencia requiere una decisión del equipo; no se añade
-una licencia sin su autorización. La validación estática no demuestra que el
-API responda ni sustituye las pruebas a través del Gateway.
+Las advertencias por ausencia de licencia y servidor local se conservan: el
+equipo debe decidir su licencia y la PoC usa localhost. La validación estática
+no demuestra autenticación, persistencia ni ejecución a través del Gateway.
 
-## Pendiente para cerrar el contrato completo
+En esta integración Redocly 2.87.0 terminó sin errores y con esas dos
+advertencias. Además, se comprobaron con JSON Schema 56 usos de ejemplos de
+solicitud y respuesta, las referencias locales y la seguridad de las seis
+operaciones. Se verificó que los esquemas rechazan un propietario impuesto en
+el cuerpo del borrador, un nombre vacío, una lista de errores vacía y un tamaño
+de página superior a 50. Los siete archivos archivados en `docs/api/` conservan
+su contenido respecto del commit de transferencia `9bd6ddc`.
 
-Jordan amplía las rutas de eventos; Washington agrega servicio-consulta y
-Steffanny agrega servicio-usuarios. Los prefijos y puertos se contrastan con
-`docs/adr/ADR-003-descomposicion.md`.
-El catálogo de estados, los filtros y los permisos por rol todavía necesitan
-quedar acordados antes de definir sus restricciones en el contrato.
+Los bloques de comentarios de Washington y Steffanny se mantienen para integrar
+sus operaciones sin duplicar `paths` ni `components`. El código actual conserva
+las rutas de prueba de E1; su migración a v1, la validación conjunta en Swagger y
+la comparación con respuestas reales siguen pendientes antes de cerrar J3.
 
-## Procedencia y asistencia de IA
+## Asistencia de IA
 
-La base sigue el reparto TA-PFC-E2 del Grupo ALL, el ADR-003 presente en este
-repositorio y los campos de `EventoController` de E1. Se utilizó Codex para
-revisar esos archivos, redactar esta base y ejecutar la validación estática.
-No se generaron evidencias de sesiones, pruebas de ejecución ni revisiones
-humanas. Jordan debe revisar el cambio y registrar esta asistencia en la
-declaración acumulativa de IA de la entrega 2.
+Se utilizó Codex para comparar los contratos, preparar la adaptación y ejecutar
+la validación estática. Las comprobaciones realizadas son técnicas; no se afirma
+una revisión personal de Jordan, una reunión del equipo ni una prueba funcional.
+Esta asistencia debe incorporarse a la declaración acumulativa de E2.
