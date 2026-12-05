@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{
+    \textbf{GA-TL-04-SUM}\\
+    Diseño y documentación del API REST con OpenAPI 3
+}
+
+\author{Steffanny Loor Suárez}
+\date{Diciembre de 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Microservicio seleccionado}
+
+El contrato se enfoca en el microservicio de eventos
+del SREI, encargado de gestionar la información
+relacionada con los eventos del sistema.
+
+\section{Decisiones de diseño REST}
+
+\subsection{Nombre de los recursos}
+
+Se propone utilizar el recurso \texttt{/eventos}
+en plural, diferenciando las operaciones mediante
+los métodos HTTP correspondientes.
+
+\subsection{Versionado del API}
+
+Se establece el prefijo \texttt{/api/v1} para
+identificar la primera versión del contrato y
+facilitar futuras modificaciones del servicio.
+
+\subsection{Paginación}
+
+La consulta de eventos incorpora los parámetros
+\texttt{page} y \texttt{size} para limitar la
+cantidad de registros recuperados por solicitud.
+
+\subsection{Códigos de estado HTTP}
+
+\begin{itemize}
+    \item \textbf{200:} consulta realizada correctamente.
+    \item \textbf{201:} recurso creado correctamente.
+    \item \textbf{400:} datos o parámetros inválidos.
+    \item \textbf{401:} autenticación requerida o inválida.
+    \item \textbf{404:} recurso no encontrado.
+    \item \textbf{500:} error interno del servidor.
+\end{itemize}
+
+\section{Operaciones previstas}
+
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Operación} \\
+\midrule
+GET & /api/v1/eventos & Listar eventos. \\
+GET & /api/v1/eventos/\{id\} & Consultar un evento. \\
+POST & /api/v1/eventos & Registrar un evento. \\
+PUT & /api/v1/eventos/\{id\} & Actualizar un evento. \\
+DELETE & /api/v1/eventos/\{id\} & Eliminar un evento. \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

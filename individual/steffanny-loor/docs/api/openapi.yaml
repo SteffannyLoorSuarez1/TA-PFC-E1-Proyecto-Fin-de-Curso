@@ -1,0 +1,71 @@
+openapi: 3.0.3
+
+info:
+  title: API REST de Eventos - SREI
+  version: 1.0.0
+  description: Contrato del microservicio encargado de la gestion de eventos del SREI.
+
+tags:
+  - name: Eventos
+    description: Operaciones relacionadas con los eventos.
+
+paths:
+  /api/v1/eventos:
+    get:
+      tags:
+        - Eventos
+      summary: Listar eventos
+      operationId: listarEventos
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        '200':
+          description: Eventos consultados correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Evento'
+        '400':
+          description: Parametros de paginacion invalidos
+        '500':
+          description: Error interno del servidor
+
+components:
+  schemas:
+    Evento:
+      type: object
+      required:
+        - id
+        - nombre
+        - fecha
+        - aforo
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nombre:
+          type: string
+          example: Conferencia de Ingenieria de Software
+        fecha:
+          type: string
+          format: date-time
+          example: '2026-12-15T10:00:00-05:00'
+        aforo:
+          type: integer
+          minimum: 1
+          example: 100
