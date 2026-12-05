@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{GA-TL-03: Diseño y documentación del API REST de servicio-eventos}
+\author{Washington German Apunte Pazmiño}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Decisiones de diseño}
+
+\paragraph{Nombres de recursos.}
+El contrato usa tres recursos, todos bajo \texttt{/api/v1/}: \texttt{borradores}, \texttt{propuestas} y \texttt{eventos}. Están en plural porque cada una nombra una colección, y no llevan verbos porque la acción ya la dice el método HTTP. En el diseño FORM-TL-02 había rutas como \texttt{.../enviar} y \texttt{.../aprobar}. Aquí enviar un borrador es un \texttt{POST} a \texttt{/propuestas}, porque crea un recurso nuevo, y aprobar o rechazar es un \texttt{PATCH} a \texttt{/propuestas/\{id\}}, porque solo cambia la resolución de una propuesta que ya existe. El prefijo \texttt{/api/v1/} permite publicar otra versión sin romper a los clientes actuales. Para consultar un borrador está \texttt{GET /api/v1/borradores/\{id\}}, y la lista de eventos se pide por páginas con \texttt{pagina} (desde 0) y \texttt{tamano} (de 1 a 100, 20 por defecto), para no devolver todos los eventos de una vez.
+
+\paragraph{Códigos de estado.}
+En los dos \texttt{POST}, 201 significa que se creó algo nuevo y 200 que la petición era repetida y se devuelve lo que ya existía. En borradores la repetición se reconoce con la cabecera \texttt{Idempotency-Key}. En propuestas basta el \texttt{borradorId}, porque cada borrador genera una sola propuesta. El 401 indica que falta el token o no es válido, es decir, no se sabe quién hace la petición. El 403 indica que el usuario sí está identificado pero no tiene permiso, por ejemplo un docente que intenta resolver una propuesta. El listado de eventos no tiene 403 porque cualquier usuario autenticado puede verlo. El 409 se usa en el \texttt{PATCH} cuando la propuesta existe pero ya no está PENDIENTE: los datos están bien, el problema es el estado actual del recurso. En \texttt{GET /eventos}, si no hay eventos la página 0 responde 200 vacía, y el 404 queda para una página que no existe. Todos los endpoints tienen además 400 para datos inválidos, 404 cuando no existe el recurso pedido y 500 para fallos del servidor.
+
+\paragraph{Formato de error.}
+Todas las respuestas de error usan el mismo esquema, \texttt{ErrorResponse}, basado en Problem Details (RFC~9457) y enviado como \texttt{application/problem+json}. Los campos obligatorios son \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}. Que sean obligatorios es una decisión de este contrato, no de la RFC. El campo opcional \texttt{errores} lista qué campo falló y por qué, para que el cliente pueda mostrar el mensaje junto a ese campo. Con un formato único, quien consume el API escribe una sola forma de leer los errores.
+
+\paragraph{Límites del contrato.}
+Corregir un borrador y reenviar una propuesta rechazada son parte del flujo del sistema, pero no tienen operación en este contrato. Tampoco están adjuntar imagen o PDF ni la información específica por tipo de evento. Algunas reglas solo quedan descritas y las tendrá que validar el backend: que la hora final sea posterior a la inicial, el aforo según el lugar y la observación obligatoria al rechazar. Los ejemplos de Postman se hicieron a mano a partir del contrato y no se ejecutaron contra un servidor.
+
+\section{Endpoints y requisitos funcionales}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.3cm}Y@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Requisito del PFC} & \textbf{Observación} \\
+\midrule
+\texttt{POST /api/v1/borradores} & HU-06 (RF-17 a RF-21), BRS-001, SyRS-012 & Registra los datos principales del evento. El contrato pide además \texttt{aforo} y \texttt{responsableCorreo}, que no están en el criterio de HU-06. \\
+\addlinespace
+\texttt{GET /api/v1/borradores/\{id\}} & HU-06, HU-09 (apoyo) & No es un requisito literal del PFC. Sirve de apoyo para revisar el borrador antes de enviarlo. \\
+\addlinespace
+\texttt{POST /api/v1/propuestas} & HU-09 (RF-27 a RF-31), SyRS-012 & Registra la solicitud con estado inicial PENDIENTE. El PDF del informe que menciona HU-09 no está en el contrato. \\
+\addlinespace
+\texttt{PATCH /api/v1/propuestas/\{id\}} & StRS-001, HU-10 (RF-32, RF-33), BRS-002 & La coordinación aprueba o rechaza, solo con rol COORDINADOR. Al aprobar, el evento queda habilitado. \\
+\addlinespace
+\texttt{GET /api/v1/eventos} & StRS-006, SyRS-002 & Lista paginada de eventos aprobados. El calendario de SyRS-002 es una vista del cliente que puede usar este listado. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Contribuciones}
+
+El taller es individual, así que todas las partes las hice yo.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}Y>{\raggedright\arraybackslash}p{2cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Parte} & \textbf{Qué se hizo} & \textbf{Quién} & \textbf{Evidencia} \\
+\midrule
+Contrato OpenAPI & 5 operaciones, esquemas, seguridad JWT y formato de error & W.~Apunte & \texttt{docs/api/openapi.yaml} \\
+Validación & Revisión del contrato en Swagger Editor, sin errores & W.~Apunte & Captura de validación en el repositorio \\
+Postman & Colección con ejemplos de éxito y error, y entorno local & W.~Apunte & Colección y entorno \texttt{SREI - local} \\
+README & Propósito, microservicio documentado y alcance & W.~Apunte & \texttt{README.md} \\
+Documento & Decisiones de diseño y tablas & W.~Apunte & \texttt{docs/main.tex}, \texttt{docs/main.pdf} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Declaración de uso de IA}
+
+Usé el modelo Claude Sonnet 5.5 (Anthropic) como guía paso a paso durante el desarrollo de la tarea. El asistente me explicó los requerimientos del enunciado, me proporcionó archivos de contexto como referencia para redactar mis propios textos y me indicó los comandos de Git necesarios para gestionar el repositorio. Asimismo, lo utilicé para verificar que el contrato OpenAPI validara correctamente y comparar mis archivos con lo esperado, así como para recibir orientación en Postman, donde creé personalmente las peticiones y los ejemplos a partir del contrato. Finalmente, recibí apoyo para estructurar el código en \LaTeX{} y revisar la ortografía y la gramática de este documento. Las decisiones de diseño, los datos del SREI y la trazabilidad con los requisitos del PFC los revisé y comprendo en su totalidad.
+
+\end{document}

@@ -235,6 +235,10 @@ Los registros utilizados son de prueba y no provienen de usuarios reales.
 
 Cada integrante trabaja en sus propias ramas (`washington/...`, `jordan/...`, `steffanny/...`). Los cambios llegan a `main` por pull request con *merge commit*, para que el historial conserve quién hizo cada commit.
 
+## Trabajos individuales
+
+La carpeta [individual/washington-apunte/](individual/washington-apunte/) contiene el trabajo individual de Washington German Apunte Pazmiño correspondiente al taller GA-TL-03 de diseño y documentación del API REST con OpenAPI 3.
+
 ## Uso de inteligencia artificial
 
 El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). 
