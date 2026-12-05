@@ -36,3 +36,7 @@ management:
   endpoint:
     health:
       show-details: never
+
+seguridad:
+  jwt:
+    secreto: ${JWT_SECRETO}
