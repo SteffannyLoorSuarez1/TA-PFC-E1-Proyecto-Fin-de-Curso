@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
@@ -60,7 +61,8 @@ public class ControladorFallback {
                 return false;
             }
             if (actual instanceof TimeoutException
-                    || actual instanceof io.netty.handler.timeout.TimeoutException) {
+                    || actual instanceof io.netty.handler.timeout.TimeoutException
+                    || (actual instanceof ResponseStatusException rse && rse.getStatusCode().value() == 504)) {
                 encontroTimeout = true;
             }
             actual = actual.getCause();

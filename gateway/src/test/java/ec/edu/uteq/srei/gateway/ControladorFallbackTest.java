@@ -14,6 +14,7 @@ import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.web.server.ResponseStatusException;
 
 class ControladorFallbackTest {
 
@@ -79,6 +80,30 @@ class ControladorFallbackTest {
                 .jsonPath("$.status").isEqualTo(504)
                 .jsonPath("$.detail").value(detail -> ((String) detail).contains("consulta"))
                 .jsonPath("$.instance").isEqualTo("/api/v1/inscripciones/15");
+    }
+
+    @Test
+    void responseStatusException504Responde504() {
+        WebTestClient client = clienteConAtributos(
+                new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT, "Response took longer than timeout: PT1.8S"),
+                "/api/v1/eventos"
+        );
+
+        client.get()
+                .uri("/fallback/eventos")
+                .exchange()
+                .expectStatus().isEqualTo(HttpStatus.GATEWAY_TIMEOUT)
+                .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .expectBody()
+                .jsonPath("$.type").isEqualTo("about:blank")
+                .jsonPath("$.title").isEqualTo("Gateway Timeout")
+                .jsonPath("$.status").isEqualTo(504)
+                .jsonPath("$.detail").value(detail -> {
+                    String texto = (String) detail;
+                    org.junit.jupiter.api.Assertions.assertTrue(texto.contains("eventos"));
+                    org.junit.jupiter.api.Assertions.assertTrue(texto.contains("excedio el tiempo de espera"));
+                })
+                .jsonPath("$.instance").isEqualTo("/api/v1/eventos");
     }
 
     @Test
