@@ -16,17 +16,47 @@ spring:
               uri: ${URI_SERVICIO_USUARIOS:http://localhost:8082}
               predicates:
                 - Path=/api/v1/auth/**, /api/v1/usuarios/**, /api/v1/roles/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: servicio-usuarios
+                    fallbackUri: forward:/fallback/usuarios
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    exceptions: [java.net.ConnectException]
 
             - id: servicio-eventos
               uri: ${URI_SERVICIO_EVENTOS:http://localhost:8080}
               predicates:
                 - Path=/api/v1/borradores/**, /api/v1/propuestas/**, /api/v1/eventos/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: servicio-eventos
+                    fallbackUri: forward:/fallback/eventos
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    exceptions: [java.net.ConnectException]
 
             - id: servicio-consulta
               uri: ${URI_SERVICIO_CONSULTA:http://localhost:8081}
               predicates:
                 # No incluye /api/v1/eventos/** para no chocar con servicio-eventos
                 - Path=/api/v1/inscripciones/**, /api/v1/asistencias/**, /api/v1/comentarios/**, /api/v1/encuestas/**, /api/v1/estadisticas/**, /api/v1/informes/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: servicio-consulta
+                    fallbackUri: forward:/fallback/consulta
+                - name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    exceptions: [java.net.ConnectException]
 
 management:
   endpoints:
