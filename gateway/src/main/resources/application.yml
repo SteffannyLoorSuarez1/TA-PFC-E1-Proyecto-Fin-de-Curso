@@ -24,3 +24,12 @@ spring:
               predicates:
                 # No incluye /api/v1/eventos/** para no chocar con servicio-eventos
                 - Path=/api/v1/inscripciones/**, /api/v1/asistencias/**, /api/v1/comentarios/**, /api/v1/encuestas/**, /api/v1/estadisticas/**, /api/v1/informes/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
