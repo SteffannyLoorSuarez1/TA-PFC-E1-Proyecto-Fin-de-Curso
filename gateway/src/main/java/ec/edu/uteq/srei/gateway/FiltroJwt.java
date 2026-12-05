@@ -44,7 +44,14 @@ public class FiltroJwt implements GlobalFilter, Ordered {
         String ruta = exchange.getRequest().getPath().value();
 
         if (RUTAS_PUBLICAS.contains(ruta)) {
-            return chain.filter(exchange);
+            ServerHttpRequest requestLimpia = exchange.getRequest()
+                    .mutate()
+                    .headers(headers -> {
+                        headers.remove("X-Usuario-Id");
+                        headers.remove("X-Usuario-Rol");
+                    })
+                    .build();
+            return chain.filter(exchange.mutate().request(requestLimpia).build());
         }
 
         String cabeceraAuth = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
@@ -67,7 +74,9 @@ public class FiltroJwt implements GlobalFilter, Ordered {
             String usuarioId = claims.getSubject();
             String rol = claims.get("rol", String.class);
 
-            if (usuarioId == null || usuarioId.isBlank() || rol == null || rol.isBlank()) {
+            if (claims.getExpiration() == null
+                    || usuarioId == null || usuarioId.isBlank()
+                    || rol == null || rol.isBlank()) {
                 return responderNoAutorizado(exchange);
             }
 

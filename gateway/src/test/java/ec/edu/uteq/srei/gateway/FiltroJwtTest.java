@@ -1,8 +1,10 @@
 package ec.edu.uteq.srei.gateway;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
@@ -27,13 +29,16 @@ class FiltroJwtTest {
 
     private String generarToken(String sub, String rol, Instant expiracion, String secretoFirma) {
         SecretKey key = Keys.hmacShaKeyFor(secretoFirma.getBytes(StandardCharsets.UTF_8));
-        return Jwts.builder()
+        JwtBuilder builder = Jwts.builder()
                 .subject(sub)
                 .claim("rol", rol)
                 .issuedAt(Date.from(Instant.now()))
-                .expiration(Date.from(expiracion))
-                .signWith(key)
-                .compact();
+                .signWith(key);
+
+        if (expiracion != null) {
+            builder.expiration(Date.from(expiracion));
+        }
+        return builder.compact();
     }
 
     @Test
@@ -86,6 +91,20 @@ class FiltroJwtTest {
     }
 
     @Test
+    void tokenSinExpiracionResponde401() {
+        String tokenSinExp = generarToken("usr-10", "ORGANIZADOR", null, SECRETO);
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/eventos")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenSinExp)
+                        .build()
+        );
+
+        filtro.filter(exchange, ex -> Mono.empty()).block();
+
+        assertEquals(HttpStatus.UNAUTHORIZED, exchange.getResponse().getStatusCode());
+    }
+
+    @Test
     void rutaPublicaPasaSinToken() {
         MockServerWebExchange exchange = MockServerWebExchange.from(
                 MockServerHttpRequest.get("/actuator/health").build()
@@ -99,6 +118,26 @@ class FiltroJwtTest {
         filtro.filter(exchange, chain).block();
 
         assertTrue(continuo.get());
+    }
+
+    @Test
+    void rutaPublicaEliminaCabecerasUsuarioEntrantes() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.post("/api/v1/auth/login")
+                        .header("X-Usuario-Id", "999")
+                        .header("X-Usuario-Rol", "ADMIN")
+                        .build()
+        );
+        AtomicReference<ServerWebExchange> exchangeReenviado = new AtomicReference<>();
+        GatewayFilterChain chain = ex -> {
+            exchangeReenviado.set(ex);
+            return Mono.empty();
+        };
+
+        filtro.filter(exchange, chain).block();
+
+        assertNull(exchangeReenviado.get().getRequest().getHeaders().getFirst("X-Usuario-Id"));
+        assertNull(exchangeReenviado.get().getRequest().getHeaders().getFirst("X-Usuario-Rol"));
     }
 
     @Test
