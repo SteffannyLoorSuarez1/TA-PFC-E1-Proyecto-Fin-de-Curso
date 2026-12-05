@@ -1,13 +1,32 @@
 openapi: 3.0.3
 
 info:
-  title: API REST de Eventos - SREI
+  title: API de Gestion de Eventos y Propuestas - SREI
   version: 1.0.0
-  description: Contrato del microservicio encargado de la gestion de eventos del SREI.
+  description: |
+    Contrato de diseno REST del microservicio de eventos
+    del Sistema de Registro de Eventos Interculturales.
+
+    Comprende la consulta y actualizacion de eventos,
+    el registro de propuestas y su proceso de revision
+    por parte de la coordinacion.
+
+    Las operaciones se definen como parte del diseno
+    previsto para la segunda entrega del PFC.
+
+servers:
+  - url: http://localhost:8000
+    description: API Gateway del SREI en entorno local
+
+security:
+  - bearerAuth: []
 
 tags:
   - name: Eventos
-    description: Operaciones relacionadas con los eventos.
+    description: Consulta y actualizacion de eventos registrados.
+
+  - name: Propuestas
+    description: Registro, seguimiento y revision de propuestas.
 
 paths:
   /api/v1/eventos:
@@ -40,32 +59,329 @@ paths:
                 items:
                   $ref: '#/components/schemas/Evento'
         '400':
-          description: Parametros de paginacion invalidos
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/AccesoDenegado'
         '500':
-          description: Error interno del servidor
-
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/eventos/{id}:
+    get:
+      tags:
+        - Eventos
+      summary: Consultar detalle de un evento
+      description: |
+        Permite consultar la informacion de un evento
+        intercultural registrado mediante su identificador.
+        Se relaciona con el requisito StRS-006 del PFC.
+      operationId: consultarDetalleEvento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador unico del evento.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: Informacion del evento recuperada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evento'
+              example:
+                id: 1
+                titulo: Encuentro de culturas y tradiciones universitarias
+                descripcion: Jornada de intercambio cultural entre estudiantes.
+                fechaInicio: '2026-12-15T09:00:00-05:00'
+                fechaFin: '2026-12-15T12:00:00-05:00'
+                lugar: Auditorio de la UTEQ
+                responsableId: 12
+                aforo: 100
+                estado: PROGRAMADO
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/AccesoDenegado'
+        '404':
+          $ref: '#/components/responses/RecursoNoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    put:
+      tags:
+        - Eventos
+      summary: Actualizar informacion de un evento
+      description: |
+        Permite a la coordinacion actualizar los datos
+        de un evento intercultural registrado.
+        Responde al requisito SyRS-001 del PFC.
+        La fecha de finalizacion debe ser posterior
+        a la fecha de inicio.
+      operationId: actualizarEvento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador del evento que se desea actualizar.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventoActualizacion'
+            example:
+              titulo: Encuentro intercultural universitario 2026
+              descripcion: Jornada de integracion y diversidad cultural.
+              fechaInicio: '2026-12-15T10:00:00-05:00'
+              fechaFin: '2026-12-15T13:00:00-05:00'
+              lugar: Auditorio principal de la UTEQ
+              responsableId: 12
+              aforo: 150
+      responses:
+        '200':
+          description: Evento actualizado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evento'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/AccesoDenegado'
+        '404':
+          $ref: '#/components/responses/RecursoNoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Token de acceso emitido por servicio-usuarios
+        y validado por el API Gateway.
   schemas:
     Evento:
       type: object
+      description: Informacion de un evento intercultural registrado.
       required:
         - id
-        - nombre
-        - fecha
+        - titulo
+        - descripcion
+        - fechaInicio
+        - fechaFin
+        - lugar
+        - responsableId
         - aforo
+        - estado
       properties:
         id:
           type: integer
           format: int64
+          minimum: 1
+          readOnly: true
           example: 1
-        nombre:
+        titulo:
           type: string
-          example: Conferencia de Ingenieria de Software
-        fecha:
+          minLength: 5
+          maxLength: 150
+          example: Encuentro de culturas y tradiciones universitarias
+        descripcion:
+          type: string
+          minLength: 10
+          maxLength: 2000
+          example: Jornada de intercambio cultural entre estudiantes.
+        fechaInicio:
           type: string
           format: date-time
-          example: '2026-12-15T10:00:00-05:00'
+          example: '2026-12-15T09:00:00-05:00'
+        fechaFin:
+          type: string
+          format: date-time
+          description: Debe ser posterior a fechaInicio.
+          example: '2026-12-15T12:00:00-05:00'
+        lugar:
+          type: string
+          maxLength: 200
+          example: Auditorio de la UTEQ
+        responsableId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 12
         aforo:
           type: integer
           minimum: 1
           example: 100
+        estado:
+          type: string
+          readOnly: true
+          enum:
+            - PROGRAMADO
+            - REALIZADO
+            - CANCELADO
+          example: PROGRAMADO
+    EventoActualizacion:
+      type: object
+      description: Datos modificables de un evento registrado.
+      additionalProperties: false
+      required:
+        - titulo
+        - descripcion
+        - fechaInicio
+        - fechaFin
+        - lugar
+        - responsableId
+        - aforo
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 150
+          example: Encuentro intercultural universitario 2026
+        descripcion:
+          type: string
+          minLength: 10
+          maxLength: 2000
+          example: Jornada de integracion y diversidad cultural.
+        fechaInicio:
+          type: string
+          format: date-time
+          example: '2026-12-15T10:00:00-05:00'
+        fechaFin:
+          type: string
+          format: date-time
+          description: Debe ser posterior a fechaInicio.
+          example: '2026-12-15T13:00:00-05:00'
+        lugar:
+          type: string
+          maxLength: 200
+          example: Auditorio principal de la UTEQ
+        responsableId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 12
+        aforo:
+          type: integer
+          minimum: 1
+          example: 150
+    Problema:
+      type: object
+      description: Representacion uniforme de errores segun RFC 9457.
+      required:
+        - type
+        - title
+        - status
+        - detail
+      properties:
+        type:
+          type: string
+          format: uri
+          example: 'about:blank'
+        title:
+          type: string
+          example: Solicitud incorrecta
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+          example: 400
+        detail:
+          type: string
+          example: Los parametros enviados no son validos.
+        instance:
+          type: string
+          format: uri-reference
+          example: /api/v1/eventos
+  responses:
+    SolicitudInvalida:
+      description: Los parametros o datos enviados no son validos.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: 'about:blank'
+            title: Bad Request
+            status: 400
+            detail: Revise los datos proporcionados.
+
+    NoAutenticado:
+      description: Token JWT ausente, invalido o expirado.
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+          example: Bearer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: 'about:blank'
+            title: Unauthorized
+            status: 401
+            detail: Se requiere un token de acceso valido.
+
+    AccesoDenegado:
+      description: El usuario no dispone de los permisos necesarios.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: 'about:blank'
+            title: Forbidden
+            status: 403
+            detail: El rol del usuario no permite esta operacion.
+
+    RecursoNoEncontrado:
+      description: El recurso solicitado no existe.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: 'about:blank'
+            title: Not Found
+            status: 404
+            detail: No se encontro el recurso solicitado.
+
+    ConflictoEstado:
+      description: El estado actual del recurso impide la operacion.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: 'about:blank'
+            title: Conflict
+            status: 409
+            detail: La propuesta ya fue revisada.
+
+    ErrorInterno:
+      description: Error inesperado durante el procesamiento.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: 'about:blank'
+            title: Internal Server Error
+            status: 500
+            detail: No fue posible completar la operacion.
