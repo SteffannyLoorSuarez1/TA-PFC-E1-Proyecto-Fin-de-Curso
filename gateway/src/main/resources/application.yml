@@ -8,6 +8,9 @@ spring:
     gateway:
       server:
         webflux:
+          httpclient:
+            connect-timeout: 500
+            response-timeout: 1800ms
           routes:
             - id: servicio-usuarios
               uri: ${URI_SERVICIO_USUARIOS:http://localhost:8082}
@@ -24,3 +27,12 @@ spring:
               predicates:
                 # No incluye /api/v1/eventos/** para no chocar con servicio-eventos
                 - Path=/api/v1/inscripciones/**, /api/v1/asistencias/**, /api/v1/comentarios/**, /api/v1/encuestas/**, /api/v1/estadisticas/**, /api/v1/informes/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
