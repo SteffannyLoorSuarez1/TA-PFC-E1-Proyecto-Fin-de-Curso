@@ -1,0 +1,135 @@
+% Compilar desde docs: xelatex ga-tl-04.tex (dos veces).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[spanish]{babel}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={GA-TL-04 - SUM - Diseño del API REST del SREI},pdfauthor={Jordan Josue Loor Suárez}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ruta}[1]{{\small\ttfamily #1}}
+\begin{document}
+\begin{center}
+{\Large\bfseries GA-TL-04 --- SUM}\par
+{\large\bfseries Diseño y documentación del API REST con OpenAPI 3}\par
+Sistema de Registro de Eventos Interculturales (SREI)\par
+Jordan Josue Loor Suárez --- Aplicaciones Distribuidas\par
+4 de diciembre de 2026 --- Séptimo nivel, paralelo B
+\end{center}
+
+\section*{1. Alcance y decisiones de diseño}
+El contrato OpenAPI 3.0.3, versión 0.2.0, describe seis operaciones del
+\textit{servicio-eventos}: consultar eventos aprobados y preparar borradores
+privados. Un borrador no es una propuesta enviada ni un evento publicado.
+El envío con adjuntos y la revisión por coordinación quedan fuera de estas
+operaciones. El contrato es un diseño para la implementación posterior.
+
+Los nombres \ruta{eventos} y \ruta{borradores} expresan recursos en plural.
+La ruta \ruta{/api/v1} identifica la versión del API. GET consulta, POST crea,
+PUT reemplaza todo el contenido editable y DELETE elimina un borrador no
+enviado. PUT exige el título y elimina los campos opcionales omitidos;
+no crea recursos inexistentes. GET y DELETE no requieren cuerpo de solicitud.
+
+El calendario usa \ruta{pagina} desde 1 y \ruta{limite} entre 1 y 100, con
+valor predeterminado 10. Se ordena por fecha de inicio e identificador.
+\ruta{desde} incluye el límite inferior y \ruta{hasta} excluye el superior.
+Un resultado vacío devuelve 200 y un arreglo vacío. Las fechas tienen formato
+RFC 3339 y zona horaria; el servidor debe comprobar su orden. Se definen tipos,
+campos obligatorios, correo de contacto, aforo entero positivo y ejemplos ficticios.
+
+\textbf{Códigos de estado.} 200 confirma consultas, reemplazos y eliminaciones.
+POST devuelve 201 con \ruta{Location} al crear. Para que un reintento no duplique
+el recurso, requiere \ruta{Idempotency-Key}: un UUID conservado durante 24 horas
+por usuario y ruta. Repetir clave y contenido devuelve 200 con la representación
+original; cambiar el contenido con la misma clave devuelve 409. La reserva de
+la clave y la creación deben ser atómicas. Si el recurso fue eliminado, el
+reintento devuelve 404; una clave vencida se trata como nueva.
+
+400 informa parámetros o cuerpos inválidos; 401 indica JWT ausente, inválido
+o vencido; 403 indica falta de permisos; 404 señala un recurso inexistente según
+la operación, y 500 un fallo interno sin detalles sensibles. El 404 del listado
+representa una ruta no disponible en el Gateway, no la ausencia de eventos.
+
+\textbf{Autenticación y errores.} El calendario y el detalle aprobado son públicos.
+Las rutas de borradores usan Bearer JWT. El servidor obtiene el propietario del
+token y controla los campos de identidad, estado y fecha de actualización. Solo
+el propietario con permisos puede modificar o eliminar; la consulta admite
+también coordinación autorizada. La declaración OpenAPI no implementa estas
+comprobaciones. Todos los errores, incluidos los del Gateway, comparten
+\ruta{codigo}, \ruta{mensaje}, \ruta{detalles} y \ruta{trazaId}. El arreglo de
+detalles relaciona campo y mensaje; el UUID de traza permite seguimiento sin
+exponer datos personales.
+
+\newpage
+\section*{2. Relación con los requisitos del PFC}
+Los identificadores se conservan de la entrega 1. La relación con SyRS-012
+es preparatoria y parcial, pues estas rutas no envían propuestas.
+
+{\small
+\begin{tabularx}{\textwidth}{@{}p{0.35\textwidth}p{0.20\textwidth}Y@{}}
+\toprule
+\textbf{Método y ruta} & \textbf{Requisito / historia} & \textbf{Relación funcional}\\
+\midrule
+\ruta{GET /api/v1/eventos} & SyRS-002 & Calendario de eventos realizados y próximos.\\
+\addlinespace[3pt]
+\ruta{GET /api/v1/eventos/\{id\}} & SyRS-002; StRS-006 & Detalle como apoyo a la consulta de eventos.\\
+\addlinespace[3pt]
+\ruta{POST /api/v1/eventos/}\newline\ruta{borradores} & HU-06; SyRS-012 & Preparar los datos de una propuesta, sin enviarla.\\
+\addlinespace[3pt]
+\ruta{GET /api/v1/eventos/}\newline\ruta{borradores/\{id\}} & HU-06; SyRS-012 & Recuperar la preparación guardada.\\
+\addlinespace[3pt]
+\ruta{PUT /api/v1/eventos/}\newline\ruta{borradores/\{id\}} & HU-06; SyRS-012 & Reemplazar los datos antes del envío.\\
+\addlinespace[3pt]
+\ruta{DELETE /api/v1/eventos/}\newline\ruta{borradores/\{id\}} & Apoyo a HU-06 & Descartar una preparación: decisión de diseño, sin afirmar un RF original específico.\\
+\bottomrule
+\end{tabularx}}
+
+SyRS-001 permite a coordinación editar eventos registrados; no se atribuye su
+cumplimiento a la edición privada de borradores. La eliminación tampoco elimina
+eventos aprobados ni propuestas enviadas.
+
+\section*{3. Colección y comprobaciones}
+La colección JSON de Postman 2.1 conserva seis peticiones y 34 respuestas de
+ejemplo iguales a las del contrato. El entorno define \ruta{base\_url} y
+\ruta{token}; este último se entrega vacío. La URL local es de referencia.
+Los JSON se generaron desde el contrato y luego se importaron, revisaron y
+exportaron desde Postman. La exportación conserva las seis peticiones y las
+34 respuestas de ejemplo, con el token del entorno vacío.
+
+Se comprobó la estructura con \textit{openapi-spec-validator} 0.9.0 y los ejemplos
+con \textit{openapi-schema-validator} 0.9.0: 34 respuestas, dos cuerpos y nueve
+parámetros, sin errores. Se verificaron el calendario vacío, el borrador parcial
+y el rechazo de campos controlados por el servidor y aforos inválidos. La colección
+cumple el esquema oficial de Postman 2.1. Estas comprobaciones no equivalen a
+peticiones ejecutadas ni sustituyen la captura solicitada en Swagger Editor.
+
+\section*{4. Tabla de aportes y uso de inteligencia artificial}
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}Y@{}}
+\toprule
+\textbf{Responsable} & \textbf{Aporte documentado}\\
+\midrule
+Jordan Josue Loor Suárez & Organización de la entrega individual, contrato de
+servicio-eventos, ejemplos y archivos Postman, carátula y documentación técnica,
+preparados con asistencia de IA. Revisión y aprobación final a cargo del estudiante.\\
+\bottomrule
+\end{tabularx}
+
+Se utilizó ChatGPT/Codex para estructurar y ampliar el contrato, generar ejemplos
+y archivos JSON, redactar el LaTeX y efectuar comprobaciones locales. Los ejemplos
+son ficticios. No se atribuyen a la IA entrevistas, revisiones docentes ni pruebas
+de un servidor. El estudiante es responsable de comprender, revisar y corregir
+la entrega. Los commits deben identificar aportes reales; no se asignan aportes
+de otras personas sin evidencia.
+
+{\footnotesize
+\textbf{Fuentes:}
+\href{https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/blob/88526852a3364680c0724476269b2d16beca4d78/docs/secciones/02-requisitos.tex}{Requisitos del PFC, entrega 1 (versión 8852685)};
+\href{https://github.com/jloors13/PFC-SREI-ALM/blob/main/docs/taller/servicios-jordan.tex}{arquitectura de servicio-eventos};
+\href{https://spec.openapis.org/oas/v3.0.3.html}{OpenAPI 3.0.3};
+\href{https://github.com/postmanlabs/schemas/tree/7f18facebafb3a8f8113ac1c90e0b8d2f485ab56/schemas/draft-07/v2.1.0}{esquemas oficiales Postman 2.1}.
+}
+\end{document}

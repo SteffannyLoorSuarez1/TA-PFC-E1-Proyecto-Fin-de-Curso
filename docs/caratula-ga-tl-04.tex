@@ -1,0 +1,66 @@
+% Compilar desde docs con: xelatex caratula-ga-tl-04.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=3cm,right=3cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{graphicx}
+\usepackage{eso-pic}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{
+  pdftitle={GA-TL-04 - SUM - Taller de diseño y documentación del API REST con OpenAPI 3},
+  pdfauthor={Jordan Josue Loor Suárez},
+  pdfsubject={Carátula de entrega - Aplicaciones Distribuidas}
+}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\AddToShipoutPictureBG*{%
+  \AtPageLowerLeft{%
+    \setlength{\unitlength}{1mm}%
+    \linethickness{0.5pt}%
+    \put(8.5,8.5){\framebox(193,280){}}%
+  }%
+}
+\begin{document}
+\begin{center}
+  \includegraphics[width=5.6cm]{imagenes/logo-uteq.jpeg}\par
+  \vspace{0.35cm}
+  {\fontsize{20}{23}\selectfont\bfseries
+    UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO\par}
+  \vspace{0.3cm}
+  {\fontsize{14}{18}\selectfont
+    FACULTAD DE LA CIENCIA DE LA COMPUTACIÓN\par
+    \vspace{0.12cm}
+    CARRERA INGENIERÍA DE SOFTWARE\par}
+  \vspace{0.8cm}
+  {\fontsize{14}{18}\selectfont\bfseries APLICACIONES DISTRIBUIDAS\par}
+  \vspace{0.2cm}
+  {\fontsize{14}{18}\selectfont Séptimo nivel -- Paralelo B\par}
+  \vspace{0.65cm}
+  {\fontsize{14}{18}\selectfont\bfseries Código: GA-TL-04 --- SUM\par}
+  \vspace{0.22cm}
+  {\fontsize{16}{20}\selectfont\bfseries
+    Taller de diseño y documentación\par
+    del API REST con OpenAPI 3\par}
+  \vspace{0.2cm}
+  {\fontsize{13}{17}\selectfont Proyecto Fin de Curso: SREI\par}
+\end{center}
+\vspace{0.65cm}
+{\fontsize{10}{15}\selectfont
+  \textbf{GitHub:}\par
+  \vspace{0.12cm}
+  \mbox{\href{https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso}{https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso}}\par
+}
+\vspace{0.65cm}
+{\fontsize{14}{21}\selectfont
+  \textbf{Nombre:} Loor Suárez Jordan Josue\par
+  \vspace{0.18cm}
+  \textbf{Docente:} Gleiston Cicerón Guerrero Ulloa, PhD\par
+  \vspace{0.18cm}
+  \textbf{Fecha:} 4 de diciembre de 2026 (Semana VI)\par
+  \vspace{0.18cm}
+  \textbf{Cierre:} 5 de diciembre de 2026, 23:59\par
+  \vspace{0.18cm}
+  \textbf{Periodo académico:} SPA 2026-2027\par
+}
+\end{document}
