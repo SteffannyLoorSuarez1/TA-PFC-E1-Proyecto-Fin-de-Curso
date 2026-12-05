@@ -19,6 +19,7 @@ public class ServicioToken {
     private static final Duration DURACION_ACCESO = Duration.ofMinutes(15);
     private static final Duration DURACION_REFRESCO = Duration.ofDays(7);
     private static final String TIPO_REFRESH = "refresh";
+    private static final String MENSAJE_TOKEN_INVALIDO = "Token de refresco invalido.";
 
     private final SecretKey clave;
 
@@ -50,7 +51,7 @@ public class ServicioToken {
 
     public UUID validarTokenRefresco(String token) {
         if (token == null || token.isBlank()) {
-            throw new TokenInvalidoException("Token de refresco vacio.");
+            throw new TokenInvalidoException(MENSAJE_TOKEN_INVALIDO);
         }
 
         try {
@@ -66,12 +67,12 @@ public class ServicioToken {
             if (!TIPO_REFRESH.equals(tipo)
                     || claims.getExpiration() == null
                     || subject == null || subject.isBlank()) {
-                throw new TokenInvalidoException("El token de refresco no es valido.");
+                throw new TokenInvalidoException(MENSAJE_TOKEN_INVALIDO);
             }
 
             return UUID.fromString(subject);
         } catch (JwtException | IllegalArgumentException ex) {
-            throw new TokenInvalidoException("Token de refresco invalido o vencido.", ex);
+            throw new TokenInvalidoException(MENSAJE_TOKEN_INVALIDO, ex);
         }
     }
 }

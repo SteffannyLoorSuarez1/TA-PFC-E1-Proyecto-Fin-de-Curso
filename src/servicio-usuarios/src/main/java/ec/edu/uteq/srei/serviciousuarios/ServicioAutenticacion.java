@@ -66,7 +66,7 @@ public class ServicioAutenticacion {
         UUID idUsuario = servicioToken.validarTokenRefresco(request.tokenRefresco());
         Usuario usuario = usuarioRepository.findById(idUsuario)
                 .filter(Usuario::isActivo)
-                .orElseThrow(() -> new TokenInvalidoException("Token de refresco invalido o usuario inactivo."));
+                .orElseThrow(() -> new TokenInvalidoException("Token de refresco invalido."));
 
         String nuevoAcceso = servicioToken.generarTokenAcceso(usuario);
         return new TokensResponse(nuevoAcceso, null, TIPO_TOKEN, EXPIRA_EN_SEGUNDOS);
