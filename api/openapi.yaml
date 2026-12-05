@@ -10,9 +10,11 @@ info:
 
     En E2 todas estas operaciones requieren JWT; se usan page/size/sort y
 
-    Problem Details. No describe todavía un servidor implementado ni el contrato
+    Problem Details. Los dos GET de eventos se implementan en servicio-eventos;
 
-    completo de usuarios, consulta y propuestas. Fechas RFC 3339 con zona horaria;
+    la integración con Gateway, usuarios, consulta y propuestas sigue pendiente.
+
+    Fechas RFC 3339 con zona horaria;
 
     fechaFin debe ser posterior a fechaInicio, comparadas como instantes.
 

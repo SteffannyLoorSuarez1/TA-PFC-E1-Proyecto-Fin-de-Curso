@@ -1,0 +1,35 @@
+name: srei-eventos-poc
+services:
+  db-eventos:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${EVENTOS_DB_NAME:?Complete EVENTOS_DB_NAME}
+      POSTGRES_USER: ${EVENTOS_DB_USER:?Complete EVENTOS_DB_USER}
+      POSTGRES_PASSWORD: ${EVENTOS_DB_PASSWORD:?Complete EVENTOS_DB_PASSWORD}
+    volumes:
+      - eventos-poc:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [eventos]
+  servicio-eventos:
+    build: .
+    environment:
+      EVENTOS_DB_HOST: db-eventos
+      EVENTOS_DB_PORT: 5432
+      EVENTOS_DB_NAME: ${EVENTOS_DB_NAME:?Complete EVENTOS_DB_NAME}
+      EVENTOS_DB_USER: ${EVENTOS_DB_USER:?Complete EVENTOS_DB_USER}
+      EVENTOS_DB_PASSWORD: ${EVENTOS_DB_PASSWORD:?Complete EVENTOS_DB_PASSWORD}
+      SPRING_PROFILES_ACTIVE: poc
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      db-eventos:
+        condition: service_healthy
+    networks: [eventos]
+volumes:
+  eventos-poc:
+networks:
+  eventos:

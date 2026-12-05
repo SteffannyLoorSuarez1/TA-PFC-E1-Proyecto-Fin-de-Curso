@@ -93,13 +93,16 @@ de página superior a 50. Los siete archivos archivados en `docs/api/` conservan
 su contenido respecto del commit de transferencia `9bd6ddc`.
 
 Los bloques de comentarios de Washington y Steffanny se mantienen para integrar
-sus operaciones sin duplicar `paths` ni `components`. El código actual conserva
-las rutas de prueba de E1; su migración a v1, la validación conjunta en Swagger y
-la comparación con respuestas reales siguen pendientes antes de cerrar J3.
+sus operaciones sin duplicar `paths` ni `components`. Los dos GET de eventos
+ya están implementados con PostgreSQL y Flyway en `src/servicio-eventos/`;
+sus comprobaciones se documentan en el README de ese servicio. Se conserva
+la ruta de prueba de E1 por compatibilidad. La integración autenticada a través
+del Gateway y la validación conjunta en Swagger siguen pendientes para J3.
 
 ## Asistencia de IA
 
 Se utilizó Codex para comparar los contratos, preparar la adaptación y ejecutar
 la validación estática. Las comprobaciones realizadas son técnicas; no se afirma
-una revisión personal de Jordan, una reunión del equipo ni una prueba funcional.
+una revisión personal de Jordan ni una reunión del equipo. Las pruebas
+funcionales aisladas de los GET se documentan junto al servicio.
 Esta asistencia debe incorporarse a la declaración acumulativa de E2.
