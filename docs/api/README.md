@@ -63,6 +63,6 @@ repositorio y no sustituye los entregables transferidos.
 - [ ] Revisión del estudiante y entrega en SGA.
 - [ ] Respuesta a la retroalimentación real del docente cuando exista.
 
-El trabajo se preparó con asistencia de ChatGPT/Codex, declarada en el documento
+El trabajo se preparó con asistencia de ChatGPT (GPT 6.1 Astra), declarada en el documento
 técnico. Esta nota acredita la procedencia documental; la valoración de autoría
 y cumplimiento corresponde al docente.
