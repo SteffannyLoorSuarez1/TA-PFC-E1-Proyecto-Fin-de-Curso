@@ -1,15 +1,21 @@
-% Compilar desde docs: xelatex ga-tl-04.tex (dos veces).
+% Desde docs: xelatex ga-tl-04.tex; biber ga-tl-04; xelatex ga-tl-04.tex (dos veces).
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.2cm]{geometry}
+\usepackage[margin=2cm]{geometry}
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
 \usepackage[spanish]{babel}
 \usepackage{booktabs,tabularx,array}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee,sorting=none,maxbibnames=3]{biblatex}
+\addbibresource{ga-tl-04.bib}
+\usepackage{xurl}
 \usepackage[hidelinks,unicode]{hyperref}
+\renewcommand*{\bibfont}{\scriptsize}
+\setlength{\bibitemsep}{0pt}
 \hypersetup{pdftitle={GA-TL-04 - SUM - Diseño del API REST del SREI},pdfauthor={Jordan Josue Loor Suárez}}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\renewcommand{\arraystretch}{1.16}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.10}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\ruta}[1]{{\small\ttfamily #1}}
 \begin{document}
@@ -26,13 +32,14 @@ El contrato OpenAPI 3.0.3, versión 0.2.0, describe seis operaciones del
 \textit{servicio-eventos}: consultar eventos aprobados y preparar borradores
 privados. Un borrador no es una propuesta enviada ni un evento publicado.
 El envío con adjuntos y la revisión por coordinación quedan fuera de estas
-operaciones. El contrato es un diseño para la implementación posterior.
+operaciones. Es un contrato de diseño con estructura OpenAPI~\cite{oas303}.
 
 Los nombres \ruta{eventos} y \ruta{borradores} expresan recursos en plural.
 La ruta \ruta{/api/v1} identifica la versión del API. GET consulta, POST crea,
 PUT reemplaza todo el contenido editable y DELETE elimina un borrador no
 enviado. PUT exige el título y elimina los campos opcionales omitidos;
-no crea recursos inexistentes. GET y DELETE no requieren cuerpo de solicitud.
+no crea recursos inexistentes. GET y DELETE no requieren cuerpo de solicitud;
+los métodos y estados siguen la semántica HTTP~\cite{http9110}.
 
 El calendario usa \ruta{pagina} desde 1 y \ruta{limite} entre 1 y 100, con
 valor predeterminado 10. Se ordena por fecha de inicio e identificador.
@@ -64,9 +71,8 @@ comprobaciones. Todos los errores, incluidos los del Gateway, comparten
 detalles relaciona campo y mensaje; el UUID de traza permite seguimiento sin
 exponer datos personales.
 
-\newpage
 \section*{2. Relación con los requisitos del PFC}
-Los identificadores se conservan de la entrega 1. La relación con SyRS-012
+Los identificadores proceden de los requisitos de E1~\cite{requisitos}. La relación con SyRS-012
 es preparatoria y parcial, pues estas rutas no envían propuestas.
 
 {\small
@@ -84,28 +90,31 @@ es preparatoria y parcial, pues estas rutas no envían propuestas.
 \addlinespace[3pt]
 \ruta{PUT /api/v1/eventos/}\newline\ruta{borradores/\{id\}} & HU-06; SyRS-012 & Reemplazar los datos antes del envío.\\
 \addlinespace[3pt]
-\ruta{DELETE /api/v1/eventos/}\newline\ruta{borradores/\{id\}} & Apoyo a HU-06 & Descartar una preparación: decisión de diseño, sin afirmar un RF original específico.\\
+\ruta{DELETE /api/v1/eventos/}\newline\ruta{borradores/\{id\}} & HU-06; SyRS-012 (derivación auxiliar) & Descartar un borrador propio antes del envío, como operación auxiliar de preparación.\\
 \bottomrule
 \end{tabularx}}
 
 SyRS-001 permite a coordinación editar eventos registrados; no se atribuye su
 cumplimiento a la edición privada de borradores. La eliminación tampoco elimina
-eventos aprobados ni propuestas enviadas.
+eventos aprobados ni propuestas enviadas. DELETE permite abandonar una preparación
+guardada sin publicarla; es una decisión derivada de HU-06 y SyRS-012, no un
+requisito explícito de eliminación ni evidencia de que SyRS-012 esté completo.
 
 \section*{3. Colección y comprobaciones}
 La colección JSON de Postman 2.1 conserva seis peticiones y 34 respuestas de
 ejemplo iguales a las del contrato. El entorno define \ruta{base\_url} y
 \ruta{token}; este último se entrega vacío. La URL local es de referencia.
-Los JSON se generaron desde el contrato y luego se importaron, revisaron y
-exportaron desde Postman. La exportación conserva las seis peticiones y las
-34 respuestas de ejemplo, con el token del entorno vacío.
+La colección importada y exportada desde Postman conserva esos ejemplos.
+La captura de Swagger corresponde al contrato 0.2.0 del taller. Para E2,
+\ruta{api/openapi.yaml} es el contrato posterior: Gateway 8000, JWT en el
+listado, \ruta{page/size/sort} y Problem Details. Esta evolución no cambia
+la evidencia original del taller conservada en \ruta{docs/api/}.
 
-Se comprobó la estructura con \textit{openapi-spec-validator} 0.9.0 y los ejemplos
-con \textit{openapi-schema-validator} 0.9.0: 34 respuestas, dos cuerpos y nueve
-parámetros, sin errores. Se verificaron el calendario vacío, el borrador parcial
-y el rechazo de campos controlados por el servidor y aforos inválidos. La colección
-cumple el esquema oficial de Postman 2.1. Estas comprobaciones no equivalen a
-peticiones ejecutadas ni sustituyen la captura solicitada en Swagger Editor.
+El registro original documenta validación con \textit{openapi-spec-validator}
+y \textit{openapi-schema-validator} 0.9.0: 34 respuestas, dos cuerpos y nueve
+parámetros, sin errores. Incluye calendario vacío, borrador parcial y rechazo
+de campos del servidor y aforos inválidos. Son comprobaciones del contrato;
+los ejemplos no representan peticiones ejecutadas contra un servidor.
 
 \section*{4. Tabla de aportes y uso de inteligencia artificial}
 \begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}Y@{}}
@@ -114,22 +123,13 @@ peticiones ejecutadas ni sustituyen la captura solicitada en Swagger Editor.
 \midrule
 Jordan Josue Loor Suárez & Organización de la entrega individual, contrato de
 servicio-eventos, ejemplos y archivos Postman, carátula y documentación técnica,
-preparados con asistencia de IA. Revisión y aprobación final a cargo del estudiante.\\
+preparados con asistencia de IA; revisión personal de Swagger, Postman, requisitos y PDF.\\
 \bottomrule
 \end{tabularx}
 
-Se utilizó ChatGPT/Codex para estructurar y ampliar el contrato, generar ejemplos
-y archivos JSON, redactar el LaTeX y efectuar comprobaciones locales. Los ejemplos
-son ficticios. No se atribuyen a la IA entrevistas, revisiones docentes ni pruebas
-de un servidor. El estudiante es responsable de comprender, revisar y corregir
-la entrega. Los commits deben identificar aportes reales; no se asignan aportes
-de otras personas sin evidencia.
+Se utilizaron ChatGPT 6.1 Astra y Codex GPT 6.1 Sol para revisiones, correcciones y sugerencias de estructura y contenido técnico incorporadas al contrato OpenAPI y a las secciones de diseño, trazabilidad y referencias del informe, así como para verificar los ejemplos de Postman.
+La verificación personal comprendió la revisión de Swagger Editor, los ejemplos
+de Postman, los requisitos del PFC y el PDF. Los ejemplos son ficticios.
 
-{\footnotesize
-\textbf{Fuentes:}
-\href{https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/blob/88526852a3364680c0724476269b2d16beca4d78/docs/secciones/02-requisitos.tex}{Requisitos del PFC, entrega 1 (versión 8852685)};
-\href{https://github.com/jloors13/PFC-SREI-ALM/blob/main/docs/taller/servicios-jordan.tex}{arquitectura de servicio-eventos};
-\href{https://spec.openapis.org/oas/v3.0.3.html}{OpenAPI 3.0.3};
-\href{https://github.com/postmanlabs/schemas/tree/7f18facebafb3a8f8113ac1c90e0b8d2f485ab56/schemas/draft-07/v2.1.0}{esquemas oficiales Postman 2.1}.
-}
+\printbibliography[title={Referencias}]
 \end{document}
