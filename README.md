@@ -77,7 +77,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Los valores de ejemplo de `.env.example` sirven para arrancar en local sin cambios. El archivo `.env` queda ignorado por Git y nunca se sube al repositorio.
+Los valores de ejemplo de `.env.example` (`JWT_SECRETO`, `USUARIOS_DB_*`, `EVENTOS_DB_*` y `CONSULTA_DB_*`) sirven para arrancar en local sin cambios. El archivo `.env` queda ignorado por Git y nunca se sube al repositorio.
 
 ### Levantar el ecosistema
 
@@ -93,7 +93,18 @@ En las mediciones tomadas en mi equipo, el primer arranque sin caché tarda unos
 docker compose ps
 ```
 
-Deben verse **6 servicios** activos: `db-eventos`, `db-usuarios`, `gateway`, `servicio-eventos` y `servicio-usuarios` en `healthy`, y `servicio-consulta` en `Up` (no tiene *healthcheck* por diseño). Solo `gateway` publica el puerto `8000` hacia afuera; los demás quedan en redes internas.
+Deben verse **7 servicios** activos: `db-consulta`, `db-eventos`, `db-usuarios`, `gateway`, `servicio-consulta`, `servicio-eventos` y `servicio-usuarios`, todos en estado `healthy`. Solo `gateway` publica el puerto `8000` hacia afuera; los demás quedan en redes internas aisladas (`red-servicios`, `red-usuarios`, `red-eventos` y `red-consulta`):
+
+```text
+SERVICE             STATUS                    PORTS
+db-consulta         Up 39 minutes (healthy)   5432/tcp
+db-eventos          Up 39 minutes (healthy)   5432/tcp
+db-usuarios         Up 39 minutes (healthy)   5432/tcp
+gateway             Up 39 minutes (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+servicio-consulta   Up 39 minutes (healthy)   8081/tcp
+servicio-eventos    Up 33 minutes (healthy)   8080/tcp
+servicio-usuarios   Up 39 minutes (healthy)   8082/tcp
+```
 
 #### Probar el flujo
 
@@ -140,10 +151,10 @@ curl.exe -i -H "Authorization: Bearer $token" http://localhost:8000/api/v1/event
 curl.exe -i http://localhost:8000/api/v1/eventos
 ```
 
-5. **Probar consulta entre servicios** (`GET /api/consultas/evento`): envía `Authorization: Bearer $token` para comprobar la comunicación entre `servicio-consulta` y `servicio-eventos` pasando por el Gateway. Responde `200 OK` con el evento `"Festival Intercultural de Prueba"`:
+5. **Probar consulta entre servicios** (`GET /api/consultas/evento/{id}`): envía `Authorization: Bearer $token` para comprobar la comunicación entre `servicio-consulta` y `servicio-eventos` pasando por el Gateway. Devuelve `200 OK` con el JSON del evento `101` (`"Encuentro de saberes interculturales"`):
 
 ```powershell
-curl.exe -i -H "Authorization: Bearer $token" http://localhost:8000/api/consultas/evento
+curl.exe -i -H "Authorization: Bearer $token" http://localhost:8000/api/consultas/evento/101
 ```
 
 > **Vigencia del token:** `tokenAcceso` dura 15 minutos (`900` segundos). Si se vence durante tus pruebas, repite el paso 2 (login) para obtener uno nuevo.
@@ -179,25 +190,25 @@ Para la Entrega 2 (E2) se implementó y levantó en Docker Compose el ecosistema
 - **`gateway`** (puerto publicado `8000`): única puerta de entrada al sistema; valida firma y vigencia de tokens JWT HS256, limpia y propaga cabeceras de usuario (`X-Usuario-Id`, `X-Usuario-Rol`), aplica timeouts (`500 ms` de conexión y `1800 ms` de respuesta), reintento en `GET` ante fallo de conexión, circuit breaker por ruta (`TimeLimiter` de `2 s`) y respuestas de error en `application/problem+json`.
 - **`servicio-usuarios`** (puerto interno `8082`): gestiona registro público (rol `ASISTENTE`), inicio de sesión y refresco de tokens JWT con contraseñas encriptadas mediante BCrypt, conectado a su base PostgreSQL propia (`db-usuarios`) con migraciones Flyway.
 - **`servicio-eventos`** (puerto interno `8080`): gestiona la consulta de eventos aprobados, conectado a su base PostgreSQL propia (`db-eventos`) con migraciones Flyway y perfil `poc` (3 eventos de prueba precargados).
-- **`servicio-consulta`** (puerto interno `8081`): atiende las consultas integradas comunicándose por REST/HTTP con `servicio-eventos` (`INT-01`), sin base de datos propia en esta entrega.
+- **`servicio-consulta`** (puerto interno `8081`): expone `GET /api/consultas/evento/{id}` comunicándose por REST/HTTP con `servicio-eventos` (`INT-01`, respondiendo en JSON en el 200 y en `application/problem+json` en los errores 400, 404 y 503), y cuenta con su base PostgreSQL propia (`db-consulta`) con migración Flyway para la tabla `inscripciones`.
 - **Contrato REST**: documentado en OpenAPI `3.0.3` versión `2.2.0` en [`api/openapi.yaml`](api/openapi.yaml).
 
 ## Arquitectura
 
-La arquitectura distribuida sigue las decisiones registradas en [`ADR-001`](docs/adr/ADR-001-estilo.md), [`ADR-002`](docs/adr/ADR-002-comunicacion.md), [`ADR-003`](docs/adr/ADR-003-descomposicion.md) y [`ADR-005`](docs/adr/ADR-005-contenerizacion.md): tres microservicios Spring Boot (Java 21) detrás de un API Gateway, aplicando el patrón *database-per-service* en `servicio-eventos` y `servicio-usuarios`.
+La arquitectura distribuida sigue las decisiones registradas en [`ADR-001`](docs/adr/ADR-001-estilo.md), [`ADR-002`](docs/adr/ADR-002-comunicacion.md), [`ADR-003`](docs/adr/ADR-003-descomposicion.md) y [`ADR-005`](docs/adr/ADR-005-contenerizacion.md): tres microservicios Spring Boot (Java 21) detrás de un API Gateway, aplicando el patrón *database-per-service* en `servicio-eventos`, `servicio-usuarios` y `servicio-consulta`.
 
-La orquestación completa en [`docker-compose.yml`](docker-compose.yml) separa el tráfico en redes internas aisladas (`red-publica`, `red-servicios`, `red-eventos` y `red-usuarios`), exponiendo únicamente el puerto `8000` del Gateway hacia el host.
+La orquestación completa en [`docker-compose.yml`](docker-compose.yml) despliega 7 contenedores separados en redes internas aisladas (`red-publica`, `red-servicios`, `red-eventos`, `red-usuarios` y `red-consulta`) con volúmenes independientes (`datos-eventos`, `datos-usuarios` y `datos-consulta`), exponiendo únicamente el puerto `8000` del Gateway hacia el host.
 
 | Contenedor | Puerto | Qué hace | Estado en E2 |
 |---|---|---|---|
 | `gateway` | `8000` (publicado al host) | Punto único de entrada, validación JWT HS256, enrutamiento, timeouts, circuit breaker y fallback | Implementado |
 | `servicio-usuarios` | `8082` (interno) | Registro, login, refresh y emisión de JWT | Implementado |
 | `servicio-eventos` | `8080` (interno) | Consulta de eventos aprobados y proveedor de `INT-01` (perfil `poc`) | Implementado |
-| `servicio-consulta` | `8081` (interno) | Consulta integrada hacia `servicio-eventos` (`INT-01`, sin BD propia) | Implementado |
+| `servicio-consulta` | `8081` (interno) | Consulta integrada hacia `servicio-eventos` (`GET /api/consultas/evento/{id}`) y base de inscripciones con Flyway | Implementado |
 | `db-usuarios` | `5432` (interno) | Base PostgreSQL 18 exclusiva de `servicio-usuarios` | Implementado |
 | `db-eventos` | `5432` (interno) | Base PostgreSQL 18 exclusiva de `servicio-eventos` | Implementado |
+| `db-consulta` | `5432` (interno) | Base PostgreSQL 18 exclusiva de `servicio-consulta` | Implementado |
 | Aplicación web (Angular 21) | — | Interfaz gráfica para los usuarios | Prevista (`INT-04` a `INT-06`) |
-| `db-consulta` | — | Base PostgreSQL para inscripciones y asistencias | Prevista (`INT-08`) |
 | Servicio de IA externo | — | Generación de imágenes | Previsto (`INT-03`) |
 
 Los diagramas C4 están en `docs/diagramas/`: [contexto](docs/diagramas/c4-contexto.pdf) (nivel 1) y [contenedores](docs/diagramas/c4-contenedores.pdf) (nivel 2).
@@ -208,13 +219,13 @@ Los diagramas C4 están en `docs/diagramas/`: [contexto](docs/diagramas/c4-conte
 |---|---|---|---|
 | Autenticación | Cliente → `gateway` → `servicio-usuarios` (`POST /api/v1/auth/*`) | REST/HTTP | Implementado y probado |
 | Consulta de eventos | Cliente → `gateway` → `servicio-eventos` (`GET /api/v1/eventos/**`) | REST/HTTP (JWT) | Implementado y probado |
-| `INT-01` | `gateway` → `servicio-consulta` → `servicio-eventos` (`GET /api/consultas/evento`) | REST/HTTP síncrona (JWT) | Implementado y probado |
+| `INT-01` | `gateway` → `servicio-consulta` → `servicio-eventos` (`GET /api/consultas/evento/{id}`) | REST/HTTP síncrona (JWT) | Implementado y probado |
 | `INT-07` | `servicio-eventos` → `db-eventos` | JDBC (PostgreSQL 18 + Flyway) | Implementado y probado |
+| `INT-08` | `servicio-consulta` → `db-consulta` | JDBC (PostgreSQL 18 + Flyway) | Implementado y probado |
 | `INT-09` | `servicio-usuarios` → `db-usuarios` | JDBC (PostgreSQL 18 + Flyway) | Implementado y probado |
 | `INT-02` | `servicio-consulta` → `servicio-usuarios` | REST/HTTP | Previsto |
 | `INT-03` | `servicio-eventos` → servicio de IA | HTTPS/REST | Previsto |
 | `INT-04` a `INT-06` | Aplicación web (Angular 21) → microservicios (vía Gateway) | REST/HTTPS | Previsto |
-| `INT-08` | `servicio-consulta` → `db-consulta` | JDBC | Previsto |
 
 El detalle de cada integración y de las decisiones arquitectónicas está en [`docs/main.pdf`](docs/main.pdf) y en `docs/adr/`.
 
@@ -225,7 +236,7 @@ El detalle de cada integración y de las decisiones arquitectónicas está en [`
 | API Gateway | `gateway/` | `8000` (expuesto) | Puerta de entrada única, validación JWT HS256, circuit breaker y fallback en Problem Details. |
 | Servicio de usuarios | `src/servicio-usuarios/` | `8082` (interno) | Registro, login, refresh de tokens JWT y persistencia de usuarios con BCrypt y Flyway. |
 | Servicio de eventos | `src/servicio-eventos/` | `8080` (interno) | Consulta paginada de eventos aprobados, persistencia con Flyway y datos de prueba (`poc`). |
-| Servicio de consulta | `src/servicio-consulta/` | `8081` (interno) | Consumidor REST que verifica `INT-01` consultando a `servicio-eventos`. |
+| Servicio de consulta | `src/servicio-consulta/` | `8081` (interno) | Expone `GET /api/consultas/evento/{id}` (`INT-01`) y gestiona el esquema `inscripciones` en `db-consulta` con Flyway. |
 
 Todos los servicios usan Spring Boot `4.1.3` y Java `21`.
 
@@ -235,8 +246,8 @@ Se midieron los requisitos no funcionales y la resiliencia del sistema en conten
 
 | Requisito / Prueba | Resultado medido en E2 (contenedores vía Gateway) | Estado | Evidencia |
 |---|---|---|---|
-| **RNF-01** Comportamiento temporal | 30 peticiones directas `GET /api/consultas/evento`: 30/30 en HTTP `200`, promedio **`0.0140 s`** y máximo **`0.0204 s`** (umbral: máximo `1.0 s`) | Cumple | `washington-16` |
-| **RNF-02** Tolerancia a fallos (`INT-01`) | 5 peticiones `GET /api/consultas/evento` con `servicio-eventos` detenido: tras dos `504` iniciales (`1.8136 s` y `1.8218 s`), `servicio-consulta` responde `503` con mensaje claro (`"El servicio de eventos no esta disponible"`) en **`1.3666 s`**, **`0.0155 s`** y **`0.0150 s`** (umbral: `2.0 s`) | Cumple | `washington-17` |
+| **RNF-01** Comportamiento temporal | 30 peticiones directas `GET` a `/api/consultas/evento/101`: 30/30 en HTTP `200`, promedio **`0.0201 s`** y máximo **`0.0399 s`** (umbral: máximo `1.0 s`) | Cumple | `washington-24` |
+| RNF-02 Tolerancia a fallos | Con `servicio-eventos` detenido, 5 peticiones `GET` a `/api/consultas/evento/101` reciben 2 respuestas `504` (`1.8914` y `1.8146 s`) y 3 respuestas `503` (`1.2316`, `0.0183` y `0.0181 s`) en `application/problem+json`, todas por debajo de `2.0 s` (umbral: `2.0 s`) | Cumple | `washington-25` |
 | **Resiliencia del Gateway** (`GET /api/v1/eventos`) | Con `servicio-eventos` detenido, las primeras llamadas tardan `~1.8 s` (`1.8079`–`1.8229 s`) y devuelven `504` (timeout); alguna devuelve `503` a `~0.47 s` (tiempo de conexión). Tras varias llamadas fallidas, cuando el circuit breaker se abre, responde `503` en `application/problem+json` entre `0.0061` y `0.0245 s` (`6` a `25 ms`). Al reiniciar el servicio, se recupera el `200` | Cumple | `washington-18`, `washington-19`, `washington-20` |
 
 ## Ejecución histórica del prototipo (Entrega 1)
@@ -343,7 +354,7 @@ Stop-Process -Id <PID>
 .
 ├── README.md
 ├── BITACORA.md                     Bitácora del equipo
-├── docker-compose.yml              Orquestación completa de la PoC (6 contenedores)
+├── docker-compose.yml              Orquestación completa de la PoC (7 contenedores)
 ├── .env.example                    Plantilla de variables de entorno locales
 ├── api/
 │   ├── openapi.yaml                Contrato REST OpenAPI 3.0.3 (v2.2.0)
@@ -401,13 +412,13 @@ OpenAPI como evidencia de ejecución integrada de E2.
 - `evidencias/levantamiento/entrevistas/`: tres entrevistas grabadas (coordinadora de la carrera de Software, decano de la FCCDD y una docente de la Facultad de Ciencias de la Educación) y dos sesiones de validación de requisitos, con la coordinadora y con el decano. El README de esa carpeta lista cada archivo.
 - `evidencias/ejecucion/`:
   - **Entrega 1 (E1)**: capturas `01` a `03`, `steffanny-01` a `steffanny-05` y `washington-01` a `washington-08` (arranque local del prototipo, prueba de `INT-01` y mediciones iniciales de RNF).
-  - **Entrega 2 (E2)**: captura `washington-09` (servicios levantados en `docker compose ps`), capturas `washington-10`, `washington-12` y `washington-13` (pruebas del Gateway en local, antes de Docker: rechazo `401` sin token o con token inválido, timeout `504` ante servidor lento y apertura del circuit breaker), y `washington-14` a `washington-22` (registro/login, validación del token, mediciones `RNF-01`/`RNF-02` por el Gateway, fallback y circuit breaker en contenedores, recuperación del servicio, validación del contrato OpenAPI y ejecución de las pruebas automáticas de los cuatro proyectos).
+  - **Entrega 2 (E2)**: captura `washington-09` (servicios levantados en `docker compose ps`), capturas `washington-10`, `washington-12` y `washington-13` (pruebas del Gateway en local, antes de Docker: rechazo `401` sin token o con token inválido, timeout `504` ante servidor lento y apertura del circuit breaker), `washington-14` y `washington-15` (registro/login y validación del token), `washington-16` y `washington-17` (mediciones `RNF-01`/`RNF-02` sobre la ruta anterior `/api/consultas/evento` antes de integrar `db-consulta`), `washington-18` a `washington-22` (fallback y circuit breaker en contenedores, recuperación del servicio, validación previa del contrato OpenAPI y ejecución de pruebas automáticas), `washington-23` (ejecución de las 61 pruebas automáticas en los 4 proyectos, incluyendo `servicio-consulta` con Testcontainers), `washington-24` (`RNF-01` sobre `/api/consultas/evento/101`), `washington-25` (`RNF-02` sobre `/api/consultas/evento/101`) y `washington-26` (validación del contrato OpenAPI `v2.3.0`).
 
 ## Alcance actual
 
-La Entrega 2 cuenta con el flujo integrado en contenedores Docker Compose a través del API Gateway: registro y autenticación con JWT HS256 (`servicio-usuarios` con PostgreSQL y Flyway), consulta paginada de eventos aprobados (`servicio-eventos` con PostgreSQL, Flyway y datos de prueba del perfil `poc`), consulta integrada `INT-01` (`servicio-consulta`) y resiliencia en el Gateway (`401`, `503`, `504` y circuit breaker en Problem Details).
+La Entrega 2 cuenta con el flujo integrado en contenedores Docker Compose a través del API Gateway: registro y autenticación con JWT HS256 (`servicio-usuarios` con PostgreSQL y Flyway), consulta paginada de eventos aprobados (`servicio-eventos` con PostgreSQL, Flyway y datos de prueba del perfil `poc`), consulta integrada `INT-01` (`servicio-consulta` con `GET /api/consultas/evento/{id}` y su base `db-consulta` con migración Flyway para `inscripciones`) y resiliencia en el Gateway (`401`, `503`, `504` y circuit breaker en Problem Details).
 
-No están implementados en esta entrega: las operaciones de escritura (`POST`, `PUT`, `DELETE`) de borradores, el flujo de propuestas, la base de datos propia de `servicio-consulta` con inscripciones y asistencias, la mensajería asíncrona con RabbitMQ (`ADR-004`) ni la interfaz web en Angular 21. Los datos actuales son de prueba y no corresponden a usuarios reales.
+No están implementados en esta entrega: las operaciones de escritura (`POST`, `PUT`, `DELETE`) de borradores, el flujo de propuestas, los endpoints REST para crear y gestionar inscripciones y asistencias en `servicio-consulta`, la mensajería asíncrona con RabbitMQ (`ADR-004`) ni la interfaz web en Angular 21. Los datos actuales son de prueba y no corresponden a usuarios reales.
 
 ## Forma de trabajo con Git
 
@@ -419,4 +430,4 @@ La carpeta [individual/washington-apunte/](individual/washington-apunte/) contie
 
 ## Uso de inteligencia artificial
 
-El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). En particular Washington Apunte utilizó Claude únicamente como guía para los comandos de Git, la navegación del repositorio y la revisión de ortografía y gramática.
+El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). Todo el contenido de este README es de autoría propia de Washington Apunte; se utilizó Claude como guía para los comandos de Git, prueba y diagnóstico, la navegación del repositorio y la revisión de ortografía y gramática.
