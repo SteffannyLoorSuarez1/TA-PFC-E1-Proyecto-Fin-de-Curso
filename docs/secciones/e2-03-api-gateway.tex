@@ -1,0 +1,72 @@
+\section{API Gateway}
+\label{sec:e2-gateway}
+
+\subsection{Responsabilidad del Gateway}
+En la prueba de concepto (PoC) de la Entrega~2, el módulo \path{gateway/} —implementado con Spring Cloud Gateway WebFlux sobre Java~21 y Spring Boot~4.1.3— constituye el único punto de entrada al sistema distribuido. En la orquestación de \path{docker-compose.yml}, únicamente el contenedor \texttt{gateway} publica un puerto hacia el host (\texttt{8000:8000}) a través de la red \texttt{red-publica}.
+
+Los tres microservicios y sus bases de datos PostgreSQL quedan aislados en redes internas de Docker (\texttt{red-servicios}, \texttt{red-usuarios}, \texttt{red-eventos} y \texttt{red-consulta}, definidas con \texttt{internal: true}), sin puertos expuestos hacia el exterior. Toda solicitud externa ingresa por el puerto~\texttt{8000} y el Gateway enruta el tráfico interno hacia cada servicio mediante su puerto correspondiente: \texttt{servicio-usuarios} (\texttt{8082}), \texttt{servicio-eventos} (\texttt{8080}) y \texttt{servicio-consulta} (\texttt{8081}).
+
+\subsection{Enrutamiento}
+Las rutas del Gateway se configuran en \path{gateway/src/main/resources/application.yml}. La Tabla~\ref{tab:e2-gateway-rutas} detalla los servicios destino, sus puertos internos, los prefijos de ruta asignados y la ruta de respaldo correspondiente.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Reglas de enrutamiento configuradas en el API Gateway (\texttt{application.yml}).}
+\label{tab:e2-gateway-rutas}
+\begin{tabularx}{\textwidth}{@{}l c >{\raggedright\arraybackslash\hspace{0pt}}X l@{}}
+\toprule
+Servicio & Puerto & Prefijos de ruta & Fallback\\
+\midrule
+\texttt{servicio-usuarios} & 8082 & \path{/api/v1/auth/**}, \path{/api/v1/usuarios/**}, \path{/api/v1/roles/**} & \path{/fallback/usuarios}\\
+\texttt{servicio-eventos} & 8080 & \path{/api/v1/borradores/**}, \path{/api/v1/propuestas/**}, \path{/api/v1/eventos/**} & \path{/fallback/eventos}\\
+\texttt{servicio-consulta} & 8081 & \path{/api/consultas/**}, \path{/api/v1/inscripciones/**}, \path{/api/v1/asistencias/**}, \path{/api/v1/comentarios/**}, \path{/api/v1/encuestas/**}, \path{/api/v1/estadisticas/**}, \path{/api/v1/informes/**} & \path{/fallback/consulta}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La configuración de enrutamiento de \texttt{servicio-consulta} no incluye el prefijo \path{/api/v1/eventos/**} para no entrar en conflicto con \texttt{servicio-eventos}. Además, conviene precisar el alcance real de las rutas adicionales: los prefijos \path{/api/v1/inscripciones/**}, \path{/api/v1/asistencias/**}, \path{/api/v1/comentarios/**}, \path{/api/v1/encuestas/**}, \path{/api/v1/estadisticas/**} e \path{/api/v1/informes/**} están enrutados en el Gateway para fases siguientes, pero aún no se encuentran implementados en \texttt{servicio-consulta}; en la PoC únicamente está operativo \texttt{GET} \path|/api/consultas/evento/{id}|.
+
+\subsection{Seguridad en el borde (\texorpdfstring{\texttt{FiltroJwt}}{FiltroJwt})}
+El control de autenticación en el borde lo ejecuta \texttt{FiltroJwt}, un \texttt{GlobalFilter} con orden \texttt{-100} que actúa antes de los filtros de enrutamiento. Este componente verifica la firma \texttt{HS256} y la vigencia de cada token de acceso JWT empleando una clave HMAC generada a partir de \path{seguridad.jwt.secreto} (con longitud mínima de 32~bytes al arranque), y comprueba mediante \texttt{getExpiration()}, \texttt{getSubject()} y la lectura de \texttt{rol} como cadena que la fecha de expiración, el sujeto (\texttt{sub}) y la reclamación \texttt{rol} no sean nulos ni estén en blanco.
+
+Las rutas públicas exentas de token son exactamente cuatro: \path{/api/v1/auth/login}, \path{/api/v1/auth/registro}, \path{/api/v1/auth/refresh} y \path{/actuator/health}. Incluso en estas rutas públicas, el filtro depura cualquier cabecera \texttt{X-Usuario-Id} o \texttt{X-Usuario-Rol} entrante para evitar suplantación de identidad.
+
+En las rutas protegidas, tras validar el token, \texttt{FiltroJwt} elimina cualquier \texttt{X-Usuario-Id} o \texttt{X-Usuario-Rol} enviada por el cliente y propaga hacia los microservicios dichas cabeceras con el identificador y el rol extraídos del JWT. Cuando falta el token, la cabecera \texttt{Authorization} no utiliza el esquema \texttt{Bearer}, la firma es inválida o el token ha expirado, el filtro rechaza la solicitud con estado HTTP~\texttt{401}, cabecera \texttt{WWW-Authenticate: Bearer} y cuerpo \texttt{application/problem+json} según Problem Details~\cite{rfc9457}.
+
+\subsection{Tiempos, reintentos y circuit breaker}
+Para tolerar caídas o demoras de los servicios internos, el Gateway articula tiempos límite en el cliente HTTP, reintento selectivo y un circuit breaker por ruta configurado en \texttt{ConfiguracionResiliencia}:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tiempos de espera:} el cliente HTTP de WebFlux fija un límite de conexión de \texttt{500~ms} (\texttt{connect-timeout}) y un límite de respuesta de \texttt{1800~ms} (\texttt{response-timeout}). A nivel de resiliencia, \texttt{ConfiguracionResiliencia} define un \texttt{TimeLimiter} predeterminado de \texttt{2~s} (\texttt{Duration.ofSeconds(2)}).
+    \item \textbf{Reintento en \texttt{GET}:} cada ruta incorpora el filtro \texttt{Retry} con \texttt{1}~reintento (\texttt{retries: 1}), limitado exclusivamente al método \texttt{GET} ante \texttt{java.net.ConnectException}. No se reintenta \texttt{POST} porque, conforme a la semántica HTTP~\cite{rfc9110}, \texttt{GET} es una operación segura e idempotente, mientras que \texttt{POST} no es idempotente y un reintento automático podría duplicar registros o acciones de escritura.
+    \item \textbf{Circuit breaker por ruta:} cada ruta dispone de un circuit breaker independiente con ventana deslizante de \texttt{10}~llamadas (\texttt{slidingWindowSize}), un mínimo de \texttt{5}~llamadas para evaluar fallos (\texttt{minimumNumberOfCalls}), umbral de fallo del \texttt{50}~\% (\texttt{failureRateThreshold}) y duración de \texttt{10}~s en estado abierto (\texttt{waitDurationInOpenState}).
+    \item \textbf{Fallback en Problem Details:} al activarse el respaldo en \path|/fallback/{servicio}|, \texttt{ControladorFallback} inspecciona la excepción registrada. Si corresponde a un vencimiento de tiempo (\texttt{TimeoutException} o estado~\texttt{504}) sin \texttt{ConnectException} asociada, responde HTTP~\texttt{504}; ante fallo de conexión o circuito abierto, responde HTTP~\texttt{503}. Todas las respuestas de respaldo se emiten en \texttt{application/problem+json}~\cite{rfc9457} conservando la ruta original en \texttt{instance}.
+\end{itemize}
+
+\subsection{Resultados medidos}
+El comportamiento de resiliencia en contenedores Docker Compose se verificó mediante peticiones secuenciales \texttt{GET} a \path{/api/v1/eventos} a través del Gateway con \texttt{servicio-eventos} detenido y tras su posterior reinicio, registradas en \path{evidencias/ejecucion/washington-18} a \path{washington-20}. En paralelo, la ejecución de las pruebas automáticas del módulo \path{gateway/} completó \texttt{15}~pruebas aprobadas sin fallos ni omisiones (\texttt{7} en \texttt{FiltroJwtTest}, \texttt{7} en \texttt{ControladorFallbackTest} y \texttt{1} en \texttt{GatewayApplicationTests}). La Tabla~\ref{tab:e2-gateway-resultados} sintetiza estos resultados.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Resultados medidos de resiliencia y pruebas automáticas del API Gateway.}
+\label{tab:e2-gateway-resultados}
+\begin{tabularx}{\textwidth}{@{}P{0.27\textwidth}>{\raggedright\arraybackslash\hspace{0pt}}X P{0.23\textwidth}@{}}
+\toprule
+Escenario & Resultado medido & Evidencia\\
+\midrule
+\texttt{GET} \path{/api/v1/eventos} con \texttt{servicio-eventos} detenido & Respuestas HTTP~\texttt{504} de \texttt{1,8079} a \texttt{1,8229~s} y un HTTP~\texttt{503} a \textasciitilde\texttt{0,47~s} en \texttt{application/problem+json}. & \path{evidencias/ejecucion/washington-18}, \path{washington-19}\\
+Circuito abierto en \texttt{GET} \path{/api/v1/eventos} & Respuestas HTTP~\texttt{503} en \texttt{application/problem+json} con tiempos de \texttt{6,1} a \texttt{24,5~ms}. & \path{evidencias/ejecucion/washington-19}\\
+Reinicio del servicio (\texttt{docker start} y espera de \textasciitilde\texttt{25~s}) & Recuperación con respuestas HTTP~\texttt{200} sin reiniciar el contenedor del Gateway. & \path{evidencias/ejecucion/washington-20}\\
+Pruebas automáticas de \path{gateway/} & \texttt{15}~pruebas ejecutadas y aprobadas (\texttt{0}~fallos, \texttt{0}~errores, \texttt{0}~omitidas). & \path{evidencias/ejecucion/washington-22}, \path{washington-23}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Las mediciones muestran que, con el proveedor detenido, las fallas iniciales conducen a respuestas rápidas \texttt{503} cuando el circuito se abre y que el tráfico se restablece automáticamente al reiniciar el contenedor afectado. No se especifica en qué petición exacta ocurre la apertura del circuito, ya que durante la prueba únicamente se midieron códigos HTTP y tiempos desde el cliente, sin consultar el estado interno de Resilience4j entre llamadas.
+
+\subsection{Limitaciones}
+Los tiempos registrados corresponden a mediciones en un solo equipo local, con todos los contenedores Docker corriendo en la misma máquina y bajo peticiones secuenciales sin carga concurrente. Asimismo, aunque el enrutador ya contempla los prefijos futuros de negocio, la comprobación integrada de resiliencia se ejecutó sobre las rutas actualmente operativas de la PoC.
