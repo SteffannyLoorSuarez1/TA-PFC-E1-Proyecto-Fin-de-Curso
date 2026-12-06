@@ -52,6 +52,62 @@ La incorporación está preparada localmente y su publicación está pendiente.
 
 Enlace al video: https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/edit/main/README.md
 
+## Cómo ejecutar la PoC (Docker Compose)
+
+### Requisitos
+
+- **Docker Desktop** con Docker Compose (`docker compose`).
+- Puerto `8000` libre.
+- Conexión a Internet en el primer arranque. Docker compila los proyectos dentro de los contenedores, así que solo necesitas Docker Desktop.
+
+### Preparar el entorno
+
+Desde la raíz del repositorio, copia `.env.example` a `.env`:
+
+- En **PowerShell**:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+- En **Linux o macOS**:
+
+```bash
+cp .env.example .env
+```
+
+Los valores de ejemplo de `.env.example` sirven para arrancar en local sin cambios. El archivo `.env` queda ignorado por Git y nunca se sube al repositorio.
+
+### Levantar el ecosistema
+
+```powershell
+docker compose up --build -d
+```
+
+En las mediciones tomadas en mi equipo, el primer arranque sin caché tarda unos 2 minutos (~104 s de construcción y ~28 s de arranque), y los siguientes toman menos de 30 segundos (estos tiempos pueden variar según el computador donde se ejecute).
+
+### Comprobar que está sano
+
+```powershell
+docker compose ps
+```
+
+Deben verse **6 servicios** activos: `db-eventos`, `db-usuarios`, `gateway`, `servicio-eventos` y `servicio-usuarios` en `healthy`, y `servicio-consulta` en `Up` (no tiene *healthcheck* por diseño). Solo `gateway` publica el puerto `8000` hacia afuera; los demás quedan en redes internas.
+
+### Apagar el sistema
+
+- Detener los contenedores conservando los datos:
+
+```powershell
+docker compose down
+```
+
+- Detener los contenedores y borrar también los volúmenes de datos:
+
+```powershell
+docker compose down -v
+```
+
 ## Equipo
 
 | Integrante | Rol | Nombre que aparece en los commits |
@@ -106,7 +162,23 @@ El detalle de cada integración está en la sección 4 del informe.
 
 Ambos usan Spring Boot 4.1.3 y Java 21. La comunicación es síncrona, por lo que el servicio de consulta realiza una petición HTTP y espera la respuesta del servicio de eventos.
 
-## Requisitos para ejecutar el prototipo
+## Resultados de las pruebas de RNF
+
+Se midieron tres requisitos no funcionales sobre el prototipo, en local, el 22/11/2026, con PowerShell 5.1, Java 21.0.13 y Spring Boot 4.1.3. El prototipo solo implementa INT-01, con una respuesta mínima y sin base de datos, así que estos tiempos no representan al sistema completo. El método de cada prueba y sus umbrales están en la sección 3 del informe, y las capturas en `evidencias/ejecucion/`.
+
+| RNF | Resultado | Estado | Evidencia |
+|---|---|---|---|
+| RNF-01 Comportamiento temporal | 30 peticiones GET a `/api/consultas/evento`: promedio 0.0046 s y máximo 0.0148 s (umbral: máximo 1.0 s) | Cumple | `washington-04` |
+| RNF-06 Modularidad | servicio-eventos responde solo en el puerto 8080, y servicio-consulta arranca en el 8081 con servicio-eventos apagado | Cumple | `washington-05`, `washington-06`, `washington-07` |
+| RNF-02 Tolerancia a fallos | Con servicio-eventos apagado, las 5 peticiones a `/api/consultas/evento` reciben un 503 con mensaje claro, entre 0.018 y 0.039 s (umbral: 2 s). Antes de la corrección recibían un 500 | Cumple (antes de la corrección no se cumplía) | `washington-07` (antes), `washington-08` y `steffanny-04` (ahora) |
+
+RNF-03, RNF-04 y RNF-05 dependen de la aplicación web y de servicio-usuarios, así que se medirán cuando existan.
+
+## Ejecución histórica del prototipo (Entrega 1)
+
+> **Nota:** Esta sección corresponde únicamente al prototipo de la entrega anterior (E1) y ha sido reemplazada por el despliegue unificado con Docker Compose documentado arriba.
+
+### Requisitos para ejecutar el prototipo
 
 - Java 21 (JDK).
 - Una terminal PowerShell en Windows.
@@ -115,11 +187,11 @@ Ambos usan Spring Boot 4.1.3 y Java 21. La comunicación es síncrona, por lo qu
 
 Cada servicio incluye Maven Wrapper (`mvnw.cmd`), por lo que no es necesario instalar Maven por separado.
 
-## Ejecución
+### Ejecución en dos terminales
 
-Los servicios deben ejecutarse en dos terminales diferentes.
+Los servicios debían ejecutarse en dos terminales diferentes.
 
-### 1. Iniciar el servicio de eventos
+#### 1. Iniciar el servicio de eventos
 
 Desde la raíz del repositorio:
 
@@ -128,9 +200,9 @@ cd src/servicio-eventos
 .\mvnw.cmd spring-boot:run
 ```
 
-El servicio debe iniciar en el puerto 8080.
+El servicio debía iniciar en el puerto 8080.
 
-### 2. Iniciar el servicio de consulta
+#### 2. Iniciar el servicio de consulta
 
 Abrir otra terminal y, desde la raíz del repositorio, ejecutar:
 
@@ -139,15 +211,15 @@ cd src/servicio-consulta
 .\mvnw.cmd spring-boot:run
 ```
 
-El servicio debe iniciar en el puerto 8081.
+El servicio debía iniciar en el puerto 8081.
 
-Ambas terminales deben mantenerse abiertas mientras se realizan las pruebas. En Linux o macOS se usa `sh mvnw spring-boot:run` dentro de cada carpeta.
+Ambas terminales debían mantenerse abiertas mientras se realizaban las pruebas. En Linux o macOS se usaba `sh mvnw spring-boot:run` dentro de cada carpeta.
 
-## Comprobación de funcionamiento
+### Comprobación de funcionamiento (E1)
 
 Abrir una tercera terminal PowerShell.
 
-### Consultar directamente al proveedor
+#### Consultar directamente al proveedor
 
 ```powershell
 Invoke-RestMethod "http://localhost:8080/api/eventos/prueba" | ConvertTo-Json
@@ -161,7 +233,7 @@ La respuesta contiene un evento de prueba con los siguientes datos:
 - Estado: `PROGRAMADO`
 - `datoPrueba`: `true`
 
-### Comprobar la comunicación entre servicios
+#### Comprobar la comunicación entre servicios
 
 ```powershell
 Invoke-RestMethod "http://localhost:8081/api/consultas/evento" | ConvertTo-Json
@@ -179,9 +251,9 @@ Respuesta esperada:
 }
 ```
 
-Esta segunda prueba permite comprobar que el servicio de consulta obtiene información del servicio de eventos y la utiliza para construir su respuesta.
+Esta segunda prueba permitía comprobar que el servicio de consulta obtenía información del servicio de eventos y la utilizaba para construir su respuesta.
 
-## Solución de problemas
+### Solución de problemas (E1)
 
 **`release version 21 not supported` al compilar.** Maven está usando un JDK anterior, por ejemplo Java 17 configurado en `JAVA_HOME`. En la terminal donde se va a iniciar el servicio, apuntar `JAVA_HOME` a un JDK 21 y comprobarlo:
 
@@ -199,18 +271,6 @@ El cambio solo vale para esa terminal, así que hay que repetirlo en cada termin
 Get-NetTCPConnection -LocalPort 8080 | Select-Object OwningProcess
 Stop-Process -Id <PID>
 ```
-
-## Resultados de las pruebas de RNF
-
-Se midieron tres requisitos no funcionales sobre el prototipo, en local, el 22/11/2026, con PowerShell 5.1, Java 21.0.13 y Spring Boot 4.1.3. El prototipo solo implementa INT-01, con una respuesta mínima y sin base de datos, así que estos tiempos no representan al sistema completo. El método de cada prueba y sus umbrales están en la sección 3 del informe, y las capturas en `evidencias/ejecucion/`.
-
-| RNF | Resultado | Estado | Evidencia |
-|---|---|---|---|
-| RNF-01 Comportamiento temporal | 30 peticiones GET a `/api/consultas/evento`: promedio 0.0046 s y máximo 0.0148 s (umbral: máximo 1.0 s) | Cumple | `washington-04` |
-| RNF-06 Modularidad | servicio-eventos responde solo en el puerto 8080, y servicio-consulta arranca en el 8081 con servicio-eventos apagado | Cumple | `washington-05`, `washington-06`, `washington-07` |
-| RNF-02 Tolerancia a fallos | Con servicio-eventos apagado, las 5 peticiones a `/api/consultas/evento` reciben un 503 con mensaje claro, entre 0.018 y 0.039 s (umbral: 2 s). Antes de la corrección recibían un 500 | Cumple (antes de la corrección no se cumplía) | `washington-07` (antes), `washington-08` y `steffanny-04` (ahora) |
-
-RNF-03, RNF-04 y RNF-05 dependen de la aplicación web y de servicio-usuarios, así que se medirán cuando existan.
 
 ## Estructura del repositorio
 
@@ -272,7 +332,8 @@ La carpeta [individual/washington-apunte/](individual/washington-apunte/) contie
 
 ## Uso de inteligencia artificial
 
-El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). 
+El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). En particular Washington Apunte utilizó Claude como guía para los comandos de Git, la navegación del repositorio y la revisión de ortografía y gramática.
+
 ## Video
 
 https://www.youtube.com/watch?v=qMHa4GX2Aow 
