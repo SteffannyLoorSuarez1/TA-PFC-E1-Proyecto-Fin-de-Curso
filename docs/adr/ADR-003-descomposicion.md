@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Propuesto |
+| Estado | Aceptado con pruebas 3, 4 y 6 pendientes |
 | Fecha | 3 de diciembre de 2026 |
 | Autor | Washington Apunte (Arquitecto) |
 | Entrega | E2 del PFC |
@@ -112,7 +112,7 @@ Se adopta la alternativa C: SREI queda dividido en tres microservicios Spring Bo
 
 **servicio-consulta** · puerto 8081 · base db-consulta
 
-- Hace: inscripciones, asistencias, comentarios, encuestas, estadísticas e informes. Lo que necesita de los eventos (por ejemplo, la lista de eventos próximos) lo pide a servicio-eventos por INT-01.
+- Hace: en la PoC expone `GET /api/consultas/evento/{id}` pidiendo el detalle a servicio-eventos por INT-01 y cuenta con la base db-consulta (tabla `inscripciones` migrada con Flyway). Quedan previstos para fases siguientes los endpoints REST de inscripciones, asistencias, comentarios, encuestas, estadísticas e informes.
 - No hace: no llama a la IA, no lee db-eventos y no publica nada bajo `/api/v1/eventos`.
 
 ### 3.2 Una base por servicio
@@ -143,17 +143,18 @@ Cada prefijo pertenece a un solo servicio. Todo lo que no esté en la lista de o
 | Prefijo | Servicio | Puerto interno | Token |
 |---|---|---|---|
 | `/api/v1/auth/**` | servicio-usuarios | 8082 | No en inicio de sesión, refresco del token y registro de usuarios externos; sí en lo demás |
-| `/api/v1/usuarios/**` | servicio-usuarios | 8082 | Sí |
-| `/api/v1/roles/**` | servicio-usuarios | 8082 | Sí |
-| `/api/v1/borradores/**` | servicio-eventos | 8080 | Sí |
-| `/api/v1/propuestas/**` | servicio-eventos | 8080 | Sí |
+| `/api/v1/usuarios/**` | servicio-usuarios | 8082 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
+| `/api/v1/roles/**` | servicio-usuarios | 8082 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
+| `/api/v1/borradores/**` | servicio-eventos | 8080 | Sí (prefijo enrutado; operaciones solo en contrato OpenAPI) |
+| `/api/v1/propuestas/**` | servicio-eventos | 8080 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
 | `/api/v1/eventos/**` | servicio-eventos | 8080 | Sí |
-| `/api/v1/inscripciones/**` | servicio-consulta | 8081 | Sí |
-| `/api/v1/asistencias/**` | servicio-consulta | 8081 | Sí |
-| `/api/v1/comentarios/**` | servicio-consulta | 8081 | Sí |
-| `/api/v1/encuestas/**` | servicio-consulta | 8081 | Sí |
-| `/api/v1/estadisticas/**` | servicio-consulta | 8081 | Sí |
-| `/api/v1/informes/**` | servicio-consulta | 8081 | Sí |
+| `/api/consultas/**` | servicio-consulta | 8081 | Sí (operativo `GET /api/consultas/evento/{id}`) |
+| `/api/v1/inscripciones/**` | servicio-consulta | 8081 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
+| `/api/v1/asistencias/**` | servicio-consulta | 8081 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
+| `/api/v1/comentarios/**` | servicio-consulta | 8081 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
+| `/api/v1/encuestas/**` | servicio-consulta | 8081 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
+| `/api/v1/estadisticas/**` | servicio-consulta | 8081 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
+| `/api/v1/informes/**` | servicio-consulta | 8081 | Sí (prefijo enrutado; sin endpoints implementados en la PoC) |
 | `/actuator/health` | el propio Gateway | 8000 | No |
 
 - **Operaciones sin token (lista cerrada):** inicio de sesión, refresco del token, registro de usuarios externos y `/actuator/health`. En las tres primeras la persona todavía no tiene un token válido (o el suyo ya venció), y el healthcheck de Docker tiene que consultar el estado sin credenciales. Cada servicio también expone su `/actuator/health`, pero solo dentro de la red de Docker.
@@ -162,36 +163,36 @@ Cada prefijo pertenece a un solo servicio. Todo lo que no esté en la lista de o
 
 ### 3.5 Tiempos de espera y resiliencia
 
-Los valores del Gateway en esta sección son propuestos y todavía no se han medido; se confirman con las pruebas de la sección 4.3.
+El Gateway implementa `connect-timeout` de `500 ms`, `response-timeout` de `1800 ms`, `TimeLimiter` de `2 s`, un reintento en `GET` ante `ConnectException`, circuit breaker por ruta en Resilience4j (`slidingWindowSize: 10`, `minimumNumberOfCalls: 5`, `failureRateThreshold: 50 %`, `waitDurationInOpenState: 10 s`) y fallback `/fallback/{servicio}` que devuelve `503` o `504` en Problem Details (`application/problem+json`). El comportamiento con servicio detenido y circuito abierto ya fue medido en la PoC (sección 4.3); siguen pendientes las pruebas de pausa (`3` y `4`) y el límite de solicitudes (`429`), que no está implementado en esta PoC.
 
 | Tramo | Conexión | Lectura | Máximo | Al superarse | Estado |
 |---|---|---|---|---|---|
-| INT-01: consulta → eventos | 0,5 s | 1 s | 1,5 s | servicio-consulta responde 503 | Implementado en la E1; RNF-02 medido (5 de 5 en 503) |
-| Gateway → cualquier servicio | incluida en el total | incluida en el total | 1,8 s | se espera un 504 del Gateway | Propuesto; por comprobar en la PoC |
-| Circuit breaker de la ruta abierto | — | — | inmediato | se espera un 503 del Gateway, sin llamar al servicio | Propuesto; por comprobar en la PoC |
+| INT-01: consulta → eventos | 0,5 s | 1 s | 1,5 s | servicio-consulta responde 503 (`No fue posible consultar el servicio de eventos.`) | Implementado en `GET /api/consultas/evento/{id}`; medido con servicio detenido en E2 (`washington-25`) |
+| Gateway → cualquier servicio | 500 ms (`connect-timeout`) | 1800 ms (`response-timeout`) | `TimeLimiter` 2 s | Fallback `/fallback/{servicio}` devuelve `504` (timeout) o `503` (conexión) en Problem Details | Implementado en Gateway y medido con servicio detenido (`504` de `1,8079` a `1,8229 s` en `servicio-eventos` `/api/v1/eventos` y de `1,8146` a `1,8914 s` en `servicio-consulta` `/api/consultas/evento/101`; pruebas de pausa 3 y 4 pendientes) |
+| Circuit breaker de la ruta abierto | — | — | inmediato | Gateway devuelve `503` en Problem Details sin esperar al servicio | Implementado (`10` llamadas, mín. `5`, `50 %`, abierto `10 s`) y medido (`6,1` a `24,5 ms` en `washington-19`) |
 
 ```
-0 s ─────────────── 1,5 s ─────────── 1,8 s ──────────── 2,0 s
-                    INT-01 corta      corte propuesto    límite de
-                    (503 de           del Gateway        RNF-02
-                    consulta)         (504 esperado)
+0 s ─────────────── 1,5 s ─────────── 1,8 s ──────── 2,0 s
+                    INT-01 corta      response-       TimeLimiter /
+                    (503 de           timeout         límite de RNF-02
+                    consulta)         del Gateway
 ```
 
-**Por qué 1,8 s.** Es el valor que se propone. El tiempo del Gateway tiene que caer entre 1,5 s y 2 s:
+**Por qué 1800 ms (`1,8 s`) y `TimeLimiter` de `2 s`.** El tiempo de respuesta del Gateway debe caer entre `1,5 s` y `2 s`:
 
-- **Más de 1,5 s:** si el Gateway cortara antes que INT-01, el cliente recibiría el 504 genérico del Gateway en vez del 503 con mensaje claro que arma servicio-consulta, que es el que pide RNF-02.
+- **Más de 1,5 s:** si el Gateway cortara antes que INT-01, el cliente recibiría el 504 del Gateway en vez del 503 con mensaje claro que arma servicio-consulta, que es el que pide RNF-02.
 - **Menos de 2 s:** la respuesta, sea cual sea, tiene que llegar al cliente dentro de los 2 s de RNF-02.
-- **1,8 s** deja 0,3 s por encima de INT-01 para que consulta arme su 503 y lo devuelva (en la E1 ese 503 tardó entre 0,018 y 0,039 s, así que 0,3 s es casi ocho veces el peor caso medido) y 0,2 s por debajo del límite para que el Gateway arme y envíe su propio error. El margen mayor va del lado de consulta porque es el más incierto: en la PoC comparte una sola máquina con todos los demás contenedores.
+- **`1800 ms` (`1,8 s`)** deja `0,3 s` por encima de INT-01 para que consulta arme su `503` y lo devuelva, y `0,2 s` por debajo del límite para que el Gateway arme y envíe su propio error. A su vez, `ConfiguracionResiliencia.java` fija explícitamente `TimeLimiter` en `2 s` para que no corte a `1 s` por defecto antes que INT-01 ni antes que `response-timeout`.
 
-**Riesgo al implementarlo.** El tiempo efectivo podría no ser 1,8 s. El tiempo de respuesta del Gateway y el TimeLimiter del circuit breaker son dos ajustes distintos y, si no coinciden, manda el que corte primero. Si el circuit breaker se arma con Resilience4j (el que trae Spring Cloud), su TimeLimiter corta a 1 s por defecto, es decir, antes que INT-01. Además, la conexión y el posible reintento tienen que caber dentro del mismo 1,8 s. Por eso el comportamiento real no se da por hecho: lo confirman las pruebas 3 y 4 de la sección 4.3.
+**Ajuste y comportamiento observado.** Con `servicio-eventos` detenido mediante `docker stop`, las mediciones de la PoC confirmaron respuestas `504` de `1,8079` a `1,8229 s` en `servicio-eventos` (`/api/v1/eventos`) junto con un `503` a `~0,47 s`, y respuestas `504` de `1,8146` a `1,8914 s` en `servicio-consulta` (`/api/consultas/evento/101`) junto con `503` (`1,2316`, `0,0183` y `0,0181 s`), además de respuestas `503` inmediatas (`6,1` a `24,5 ms`) tras abrirse el circuito en `/api/v1/eventos`. El comportamiento ante servicio pausado (`docker compose pause`) queda pendiente de validar con las pruebas 3 y 4 de la sección 4.3.
 
-**Reintentos.** Solo en GET, como máximo uno y solo cuando el Gateway no logró conectar con el servicio (por ejemplo, un contenedor que se está reiniciando). No se reintentan POST, PUT, PATCH ni DELETE: un POST de inscripción repetido podría inscribir dos veces a la misma persona. Tampoco se reintenta un 503 que ya devolvió servicio-consulta, porque significa que consulta ya esperó a eventos y decidió que no está disponible.
+**Reintentos.** Solo en GET, como máximo uno (`retries: 1`) y solo cuando ocurre `java.net.ConnectException` (por ejemplo, un contenedor que se está reiniciando). No se reintentan POST, PUT, PATCH ni DELETE: un POST repetido podría duplicar una operación no idempotente. Tampoco se reintenta un 503 que ya devolvió servicio-consulta, porque significa que consulta ya esperó a eventos y decidió que no está disponible.
 
-**Circuit breaker por ruta.** Cada ruta del Gateway tiene el suyo. Cuenta como fallo los tiempos agotados y los errores de conexión con el servicio, no los 503 que el servicio devuelve a propósito: un 503 de consulta por INT-01 es una respuesta controlada, y abrir el circuito por eso cortaría también operaciones de consulta que no usan INT-01. Con el circuito abierto, el Gateway debe responder 503 de inmediato, sin afectar las rutas de los otros servicios. Si las pruebas lo confirman, R-04 queda cubierto en tres puntos: INT-01 corta la espera dentro de consulta, el Gateway corta la espera del cliente y el circuit breaker deja de insistir con un servicio caído.
+**Circuit breaker por ruta.** Cada ruta del Gateway tiene su propia instancia (`servicio-usuarios`, `servicio-eventos`, `servicio-consulta`) configurada con ventana de `10` llamadas, mínimo de `5` llamadas, umbral del `50 %` y `10 s` en estado abierto. Cuando el circuito se abre, el Gateway responde `503` inmediato en `application/problem+json` sin afectar las rutas de los otros servicios. En `servicio-eventos` detenido se confirmó este rechazo rápido y la cobertura parcial de R-04; las pruebas con servicio pausado permanecen pendientes.
 
-**Límite de solicitudes.** Va en el Gateway y, cuando se supera, responde 429. El RequestRateLimiter de Spring Cloud Gateway trae implementación para Redis, y agregar Redis sería un contenedor más solo para esto; por eso, cuando se implemente, será con contadores en memoria mediante un limitador propio (por ejemplo, Bucket4j). En la PoC no es obligatorio implementarlo; queda documentado aquí.
+**Límite de solicitudes.** Va en el Gateway y, cuando se supera, responde `429`. El `RequestRateLimiter` de Spring Cloud Gateway trae implementación para Redis, y agregar Redis sería un contenedor más solo para esto; por eso, cuando se implemente, será con contadores en memoria mediante un limitador propio (por ejemplo, Bucket4j). En esta PoC no está implementado y queda documentado para iteraciones posteriores.
 
-**Consecuencia para la IA.** Si una operación de servicio-eventos tuviera que esperar a la IA dentro de la misma petición y la IA tardara más de 1,8 s, el Gateway respondería 504. Por eso esa llamada no puede quedar síncrona dentro de una petición; la comunicación asíncrona se trata en el ADR-004.
+**Consecuencia para la IA.** Si una operación de servicio-eventos tuviera que esperar a la IA dentro de la misma petición y la IA tardara más de `1,8 s`, el Gateway respondería `504`. Por eso esa llamada no puede quedar síncrona dentro de una petición; la comunicación asíncrona se trata en el ADR-004.
 
 ### 3.6 Seguridad y formato de error
 
@@ -204,17 +205,17 @@ Todos los errores salen en Problem Details (RFC 9457, tipo `application/problem+
 | Código | Lo genera | Cuándo |
 |---|---|---|
 | 401 | Gateway | Falta el token, la firma no coincide o el token venció |
-| 403 | El servicio, según `X-Usuario-Rol` (o el Gateway, si una ruta entera queda reservada a un rol) | El token es válido, pero el rol no permite la operación |
-| 429 | Gateway | Se superó el límite de solicitudes |
-| 503 | Gateway | El circuit breaker de la ruta está abierto |
-| 503 | servicio-consulta | INT-01 no obtuvo respuesta de servicio-eventos (RNF-02) |
-| 504 | Gateway | El servicio no responde dentro de los 1,8 s propuestos |
+| 403 | El servicio, según `X-Usuario-Rol` (o el Gateway, si una ruta entera queda reservada a un rol) | El token es válido, pero el rol no permite la operación (previsto; sin operaciones con restricción por rol implementadas) |
+| 429 | Gateway | Se superó el límite de solicitudes (no implementado en la PoC) |
+| 503 | Gateway | El circuit breaker de la ruta está abierto o falla la conexión |
+| 503 | servicio-consulta | INT-01 no obtuvo respuesta de servicio-eventos (`GET /api/consultas/evento/{id}`) |
+| 504 | Gateway | El servicio no responde dentro de `1800 ms` (`response-timeout`) o `2 s` (`TimeLimiter`) |
 
 ## 4. Consecuencias
 
 ### 4.1 Positivas
 
-- **Aislamiento de fallos.** Si servicio-eventos o la IA se ponen lentos o se caen, el inicio de sesión sigue respondiendo y consulta devuelve un 503 claro solo en lo que depende de eventos (RNF-02). Es lo que la E1 pedía al argumentar contra el monolito; se comprobará con las pruebas 2, 3 y 6 de la sección 4.3.
+- **Aislamiento de fallos.** Si servicio-eventos o la IA se ponen lentos o se caen, el inicio de sesión sigue respondiendo y consulta devuelve un 503 claro solo en lo que depende de eventos (RNF-02). Es lo que la E1 pedía al argumentar contra el monolito; la prueba 2 (`servicio-eventos` detenido) ya se ejecutó en la sección 4.3, mientras las pruebas 3 y 6 siguen pendientes.
 - **El token se valida en un solo lugar.** La validación vive solo en el Gateway; los servicios no tocan el token, solo leen dos encabezados.
 - **Cada servicio con su base.** Cambiar las tablas de consulta no obliga a tocar eventos ni usuarios, y una base caída solo afecta a su dueño.
 - **Menos superficie expuesta.** Hacia afuera solo existe el puerto 8000; ni las bases ni los puertos 8080 a 8082 se alcanzan desde el host.
@@ -227,26 +228,26 @@ Todos los errores salen en Problem Details (RFC 9457, tipo `application/problem+
 | Consistencia eventual entre bases | Si se cancela un evento en servicio-eventos, las inscripciones de servicio-consulta siguen apuntando a él hasta que consulta vuelva a preguntar. No hay JOIN para cruzar datos. | Entre bases solo viajan identificadores, consulta pide el estado del evento por INT-01 cuando lo necesita y la propagación de cambios se decide en el ADR-004. |
 | Más contenedores | Siete contenedores (ocho si el ADR-004 incorpora RabbitMQ) en una sola máquina: más memoria y un arranque con orden, porque cada servicio necesita su base lista. | `docker compose up` levanta todo; healthchecks (`/actuator/health` en servicios y Gateway, `pg_isready` en las bases) y `depends_on` con `condition: service_healthy`. |
 | Gateway como punto único de fallo | Si el Gateway cae, nada es accesible aunque los servicios estén bien. | El Gateway no tiene base ni reglas de negocio, así que reinicia rápido; en el compose lleva `restart: unless-stopped` y healthcheck. Varias instancias quedan fuera de la E2. |
-| Más configuración | 12 prefijos, tiempos, circuit breakers, clave del JWT y errores que deben coincidir en el diagrama v1.3, el contrato OpenAPI, el `docker-compose.yml`, la configuración del Gateway y este ADR. | Este ADR es la referencia: puertos, rutas y tiempos se copian de aquí y se revisan antes de cada commit. |
-| Un salto de red más | Toda petición pasa por el Gateway y las que usan INT-01 hacen dos saltos, frente al 1,0 s de RNF-01. | El máximo de la E1 fue 0,0148 s, así que hay margen, pero no se da por hecho: se volverá a medir a través del Gateway (prueba 1 de la sección 4.3). |
+| Más configuración | 13 prefijos, tiempos, circuit breakers, clave del JWT y errores que deben coincidir en el diagrama v1.3, el contrato OpenAPI, el `docker-compose.yml`, la configuración del Gateway y este ADR. | Este ADR es la referencia: puertos, rutas y tiempos se copian de aquí y se revisan antes de cada commit. |
+| Un salto de red más | Toda petición pasa por el Gateway y las que usan INT-01 hacen dos saltos, frente al 1,0 s de RNF-01. | El máximo de la E1 fue 0,0148 s, y por el Gateway en E2 dio promedio `0,0201 s` y máximo `0,0399 s` (prueba 1 de la sección 4.3). |
 | Clave compartida (HS256) | La misma clave firma y verifica: quien la tenga podría emitir tokens. | Solo servicio-usuarios y el Gateway la reciben, por variable de entorno. Pasar a RS256, con el que el Gateway solo necesitaría la clave pública, queda como mejora. |
 | Token que no se puede revocar antes de vencer | Si a alguien le quitan un rol, su token anterior sigue valiendo hasta que vence. | El acceso dura 15 minutos y el refresco pasa por servicio-usuarios, que puede negarlo. |
 | Hilos de consulta esperando en INT-01 | Con eventos colgado, cada petición que use INT-01 retiene un hilo de consulta hasta 1,5 s. El circuit breaker del Gateway protege rutas, no esa llamada interna. | Si las pruebas con más tráfico muestran que consulta se satura, se agrega un circuit breaker en el cliente de INT-01, dentro de consulta. |
 | Límite en memoria | Los contadores se pierden al reiniciar el Gateway y no se comparten entre instancias. | Sirve con una sola instancia; si un día hay varias, se pasa a un almacén compartido (para eso el RequestRateLimiter trae Redis). |
 
-### 4.3 Cómo se comprobará en la PoC
+### 4.3 Comprobaciones en la PoC
 
-Nada de esta sección está medido todavía: son las pruebas que confirmarán, o corregirán, los valores propuestos en la sección 3.5. Se correrán con `docker compose up`, entrando siempre por el puerto 8000. La última columna se llena con las pruebas del sábado 5 de diciembre, antes de pasar el ADR a Aceptado; si alguna prueba no da lo esperado, se ajusta la configuración o el valor de 1,8 s y se anota aquí.
+Las pruebas 1, 2, 5 y 7 se ejecutaron sobre contenedores Docker Compose entrando por el puerto `8000` (`http://localhost:8000`). Las pruebas 3, 4 (servicios pausados con `docker compose pause`) y 6 (aislamiento del login durante las fallas) quedan pendientes.
 
 | # | Prueba | Cómo se provoca | Resultado esperado | Resultado obtenido |
 |---|---|---|---|---|
-| 1 | RNF-01 a través del Gateway | Repetir las peticiones medidas en la E1, ahora por el puerto 8000 | Promedio y máximo por debajo de 1,0 s (en la E1, sin Gateway: 0,0046 s y 0,0148 s) | Pendiente |
-| 2 | R-04, servicio caído | `docker compose stop servicio-eventos` y pedir una ruta de consulta que use INT-01 | 503 en Problem Details en menos de 2 s | Pendiente |
-| 3 | R-04, servicio colgado | `docker compose pause servicio-eventos` y repetir la petición | 503 de consulta (no un 504 del Gateway) antes de 1,8 s, porque INT-01 está configurado para cortar a 1,5 s | Pendiente |
-| 4 | Tiempo del Gateway | `docker compose pause servicio-consulta` | 504 cerca de los 1,8 s; si llega alrededor de 1 s, el TimeLimiter está cortando antes y hay que ajustarlo | Pendiente |
-| 5 | Circuit breaker | Repetir la prueba 4 varias veces seguidas | 503 inmediato del Gateway, sin esperar los 1,8 s | Pendiente |
+| 1 | RNF-01 a través del Gateway | Repetir las consultas medidas en la E1 por el puerto `8000` (`/api/consultas/evento/101`) | Promedio y máximo por debajo de 1,0 s (en la E1, sin Gateway: 0,0046 s y 0,0148 s) | `30/30` en `200`, promedio `0,0201 s`, máximo `0,0399 s` en `/api/consultas/evento/101` (cumple `< 1,0 s`; `washington-24`) |
+| 2 | R-04, servicio caído | `docker stop srei-servicio-eventos-1` y pedir `/api/consultas/evento/101` (`INT-01`) | 503 en Problem Details en menos de 2 s | `5` respuestas bajo `2,0 s`, con `2` respuestas `504` (`1,89` y `1,81 s`) y `3` respuestas `503` (`1,23`, `0,018` y `0,018 s`); cumple el tiempo límite, pero no el código `503` en todas las llamadas (`washington-25`) |
+| 3 | R-04, servicio colgado | `docker compose pause servicio-eventos` y repetir la petición | 503 de consulta (no un 504 del Gateway) antes de 1,8 s, porque INT-01 corta a 1,5 s | Pendiente |
+| 4 | Tiempo del Gateway | `docker compose pause servicio-consulta` | 504 cerca de los 1,8 s (sin que el `TimeLimiter` de `2 s` corte antes) | Pendiente |
+| 5 | Circuit breaker | Repetir llamadas a un servicio detenido (`servicio-eventos`) | 503 inmediato del Gateway, sin esperar los 1,8 s | `503` inmediato entre `6,1` y `24,5 ms` en `/api/v1/eventos` con `servicio-eventos` detenido (cumple; `washington-19`) |
 | 6 | Aislamiento | Iniciar sesión durante las pruebas 2 a 5 | El inicio de sesión responde normal | Pendiente |
-| 7 | Token | Llamar a una ruta protegida sin token o con uno vencido | 401 en Problem Details | Pendiente |
+| 7 | Token | Llamar a una ruta protegida sin token, con token inválido o con uno vencido | 401 en Problem Details | Sin token, con token inválido (`abc.def.ghi`) y usando el token de refresco como portador responde `401` en `application/problem+json` con `WWW-Authenticate: Bearer`; token vencido no probado en contenedores (`washington-10`, `washington-15`) |
 
 ### 4.4 Fuera de alcance en la E2
 
