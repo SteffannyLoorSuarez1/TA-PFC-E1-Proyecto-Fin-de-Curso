@@ -1,0 +1,45 @@
+\section{Registro de cambios respecto de la entrega 1}
+\label{sec:e2-cambios}
+
+La entrega 1 dejó un esqueleto con dos servicios y una consulta REST entre ellos. La entrega 2 mantiene esa separación y concreta el acceso común, la autenticación y la persistencia. Este registro distingue los motivos técnicos de las observaciones del docente recogidas en la evaluación de E1: incorporar un componente exigido en E2 no significa que el docente hubiera pedido esa tecnología en su retroalimentación.
+
+\subsection{Evolución de las decisiones de arquitectura}
+La Tabla~\ref{tab:e2-cambios-arquitectura} contrasta el alcance ejecutable de E1 con los archivos de E2. Los ADR-001 y ADR-002 se conservan como antecedentes; los ADR-003 a ADR-005 documentan su evolución. El estado descrito se refiere a la configuración y al código del repositorio, sin equiparar una operación del contrato con una funcionalidad implementada.
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-8\tabcolsep\relax}
+\begin{longtable}{P{0.19\anchotabla}P{0.24\anchotabla}P{0.39\anchotabla}P{0.18\anchotabla}}
+\caption{Cambios de arquitectura entre E1 y E2, con su motivación y respaldo.}\label{tab:e2-cambios-arquitectura}\\
+\toprule Decisión en E1 & Motivo o evidencia & Cambio incorporado en E2 & ADR y evidencia\\\midrule
+\endfirsthead
+\toprule Decisión en E1 & Motivo o evidencia & Cambio incorporado en E2 & ADR y evidencia\\\midrule
+\endhead
+Dos servicios ejecutables, con usuarios y bases previstos. & E2 exige Gateway, autenticación y al menos dos microservicios con base propia. RNF-04 requiere controlar el acceso. & Se incorpora servicio-usuarios para registro, inicio de sesión y refresco. Las identidades se separan de eventos y participación; el costo es operar un servicio y una base adicionales. & ADR-003; \path{src/servicio-usuarios/}.\\
+Acceso directo a los puertos 8080 y 8081. & El cliente conocía cada servicio y no existía un control común de entrada. & El Gateway publica el puerto 8000, valida JWT y enruta por prefijos. Los servicios quedan en redes internas; el Gateway añade un salto y constituye un punto único de fallo. & ADR-003; \path{gateway/} y \path{docker-compose.yml}.\\
+Persistencia separada definida como objetivo, sin bases en el esqueleto. & Evitar tablas compartidas y conservar los datos al recrear aplicaciones. & Se definen db-eventos, db-usuarios y db-consulta, con volúmenes propios y migraciones Flyway. Consulta obtiene el evento por API, sin leer db-eventos; su tabla de inscripciones no acredita todavía el flujo REST de inscripción. & ADR-003 y ADR-005; Compose y migraciones de los tres servicios.\\
+Consulta de un registro fijo por REST, con 500~ms de conexión y 1000~ms de lectura. & R-04 y RNF-02: controlar la dependencia de consulta respecto de eventos. & INT-01 pasa a consultar por identificador: \texttt{GET} \path|/api/consultas/evento/{id}| solicita \path|/api/v1/eventos/{id}|. Se conservan los límites internos y se distinguen errores de parámetro, recurso inexistente e indisponibilidad. & ADR-002 y ADR-003; \texttt{Consulta\allowbreak Controller} y OpenAPI.\\
+Protección de fallos limitada a INT-01. & El cliente también necesita un límite al llamar al servicio y un rechazo rápido tras fallos repetidos. & El Gateway incorpora 500~ms de conexión, 1800~ms de respuesta, \texttt{TimeLimiter} de 2~s, un reintento GET ante fallo de conexión, \texttt{series: []} para no repetir respuestas 5xx y circuit breaker por ruta. Devuelve 503 o 504 según la causa; los resultados se analizan en la Sección~\ref{sec:e2-resiliencia}. & ADR-003; \path{gateway/src/main/resources/application.yml} y \texttt{Configuracion\allowbreak Resiliencia}.\\
+REST síncrono como mecanismo de la consulta inicial. & La consulta necesita respuesta inmediata, pero propagar cambios por llamadas encadenadas aumenta el acoplamiento temporal. & Se conserva REST para INT-01 y se acuerda RabbitMQ con exchange \texttt{srei.eventos}, tipo \texttt{topic}, para eventos aprobado, actualizado y cancelado. El broker no figura en Compose: es una decisión de diseño sin integración operativa acreditada. & ADR-004; \path{api/eventos.schema.json} y \path{docs/fuentes/acuerdo-mensajeria-E2.txt}.\\
+Arranque manual de aplicaciones en terminales distintas. & Reproducir versiones, dependencias, almacenamiento y orden de inicio. & Compose define siete contenedores: Gateway, tres microservicios y tres bases. Se añaden Dockerfiles multi-stage, redes internas, volúmenes y configuración por entorno. La presencia de RabbitMQ en el diseño no se cuenta como un octavo contenedor desplegado. & ADR-005 como decisión; estado efectivo en \path{docker-compose.yml} y Dockerfiles.\\
+\bottomrule
+\end{longtable}}
+
+El contrato \path{api/openapi.yaml}, versión 2.3.0, precisa las rutas que sustituyen la consulta fija de E1 y añade autenticación y borradores al diseño. No todas sus operaciones están implementadas: los borradores siguen siendo especificación. La ruta de consulta mantiene \path{/api/consultas/evento/} como prefijo efectivo, aunque las rutas de eventos y autenticación emplean \path{/api/v1/}; el registro conserva esa diferencia para contrastar contrato, Gateway y código, sin presentar un versionado uniforme inexistente.
+
+\subsection{Correcciones derivadas de la evaluación de E1}
+La evaluación proporcionada al equipo señaló la organización en cinco capítulos, la ausencia de resúmenes de ADR, los indicadores sin meta y el nombre institucional incorrecto. Estas correcciones documentales no cambian por sí solas la arquitectura y, por ello, no se les atribuye un ADR nuevo.
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Orden y apartados propios.} La Parte I se reorganiza según la guía de E1, con apartados de decisiones, esqueleto y uso de IA. La Parte II separa los productos de E2 mediante archivos incluidos desde \path{docs/main.tex}.
+\item \textbf{Opciones y consecuencias.} El apartado de ADR de la Parte I resume ADR-001 y ADR-002, incluyendo alternativas descartadas y costos. Los registros nuevos explican la entrada única, la propiedad de datos y los canales de comunicación.
+\item \textbf{Metas de los indicadores.} Los objetivos incorporan valores esperados en la revisión de E2. Se expresan como metas del proyecto; no se atribuyen al documento original ni se presentan como resultados medidos.
+\item \textbf{Justificación de la distribución.} ADR-003 relaciona la separación con RNF-01 (1~s) y RNF-02 (503 en 2~s), y explicita los costos: más contenedores, saltos de red, ausencia de JOIN entre bases y dependencia del Gateway.
+\item \textbf{Identificación institucional.} La portada del informe utiliza ``Facultad de Ciencias de la Computación''.
+\end{itemize}
+
+\subsection{Decisiones conservadas y límites de aplicación}
+No se sustituye REST por mensajería en INT-01: la operación debe devolver el detalle solicitado y RabbitMQ no reemplaza directamente esa respuesta. Tampoco se mueve la integración externa de IA al Gateway o a consulta; se conserva su responsabilidad en eventos según ADR-001, aunque la llamada externa aún no forma parte de la PoC.
+
+La observación de E1 sobre CAP/PACELC requiere revisar cada dato crítico con la arquitectura actual. Incorporar bases separadas no demuestra por sí solo una elección de consistencia o disponibilidad, ni que la propagación asíncrona esté resuelta. Del mismo modo, los resultados de RNF-02 recogidos en ADR-003 incluyen respuestas 504: llegar antes de 2~s no equivale a satisfacer la condición completa de obtener 503. El registro no convierte esa cobertura parcial en cumplimiento general.
+
+El acuerdo de RabbitMQ se conserva, pero su despliegue mínimo (broker operativo y exchange declarado) no se considera aplicado mientras no esté integrado y demostrado. El registro tampoco altera el alcance funcional para justificar ausencias: SyRS-004, SyRS-006 y SyRS-011 permanecen en la trazabilidad, sin que su falta de asignación constituya una exclusión aprobada.

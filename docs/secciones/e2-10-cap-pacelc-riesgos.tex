@@ -1,0 +1,63 @@
+\section{Actualización de CAP, PACELC y riesgos}
+\label{sec:e2-cap-riesgos}
+
+\subsection{Alcance del análisis}
+CAP relaciona consistencia y disponibilidad cuando la comunicación entre nodos queda interrumpida~\cite{gilbert2002}. En SREI, las tres bases PostgreSQL tienen un único nodo y no replican sus tablas entre sí. Por ello no se clasifica globalmente al sistema como CP o AP: se examina qué operación deja de completarse al perder acceso a su fuente de datos. Responder rápidamente con un error no equivale a mantener disponible esa operación.
+
+La revisión modifica dos supuestos de E1. Primero, el Gateway verifica los JWT de acceso localmente mediante firma, vigencia y sus campos, sin ejecutar INT-02 contra usuarios en cada petición. Segundo, la consulta actual no dispone de una copia de eventos: realiza INT-01 por HTTP. La propagación mediante RabbitMQ descrita en ADR-004 es una propuesta de evolución, sin broker integrado en Compose ni consumidores implementados.
+
+\subsection{Datos críticos y comportamiento bajo partición}
+La Tabla~\ref{tab:e2-cap-operaciones} distingue el comportamiento observable en código de las reglas necesarias para funcionalidades futuras. Una caída de proceso y una partición pueden producir errores parecidos, pero detener un contenedor no demuestra el comportamiento ante todas las particiones de red.
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-8\tabcolsep\relax}
+\begin{longtable}{P{0.17\anchotabla}P{0.22\anchotabla}P{0.36\anchotabla}P{0.25\anchotabla}}
+\caption{Decisiones por dato y operación ante pérdida de comunicación.}\label{tab:e2-cap-operaciones}\\
+\toprule Dato y dueño & Enlace interrumpido & Decisión y efecto para el usuario & Evidencia y límite\\\midrule
+\endfirsthead
+\toprule Dato y dueño & Enlace interrumpido & Decisión y efecto para el usuario & Evidencia y límite\\\midrule
+\endhead
+Eventos aprobados; eventos y db-eventos. & Consulta no alcanza eventos, o eventos no alcanza su base. & No se devuelve una copia antigua como si fuera actual. INT-01 falla si no obtiene el detalle; el Gateway puede producir 503 o 504. La consulta pierde disponibilidad, aunque usuarios y otras rutas podrían seguir operando si sus dependencias permanecen accesibles. & \texttt{Consulta\allowbreak Controller}, \texttt{EventoService} y ADR-003. No existe caché de eventos ni réplica de lectura.\\
+Credenciales y estado activo; usuarios y db-usuarios. & Usuarios no alcanza su base. & Registro, login y refresco necesitan la base y no pueden completarse correctamente sin ella. No se emiten tokens basados en una copia antigua de las credenciales. & \texttt{Servicio\allowbreak Autenticacion}. El código consulta la base en login y refresco; no se ha medido aquí una partición de esa conexión.\\
+Identidad y rol del JWT; verificación en Gateway. & Gateway no alcanza usuarios, pero sí al servicio solicitado. & Un JWT de acceso vigente puede seguir validándose localmente sin contactar al emisor. Se acepta la información firmada al emitirlo, no una comprobación actual del estado de la cuenta. Sin acceso a usuarios no se obtiene ni refresca el token. & \texttt{FiltroJwt} y \texttt{ServicioToken}; acceso de 15~min. Un cambio posterior de rol o estado no revoca inmediatamente el JWT existente.\\
+Inscripciones y cupos; consulta y eventos. & Consulta no puede confirmar vigencia o aforo del evento. & Regla propuesta: no confirmar una nueva inscripción sin una reserva de cupo autorizada. Leer un aforo y después insertar no evita que dos solicitudes ocupen el último lugar. & Existe tabla de inscripciones, pero no endpoint de inscripción ni protocolo de reserva. No se acredita consistencia distribuida ni resolución de carreras.\\
+\bottomrule
+\end{longtable}}
+
+La base propia protege la autonomía de los datos; no crea una transacción entre db-eventos y db-consulta. Para incorporar inscripciones se necesita acordar un único dueño de la reserva, una actualización atómica que impida exceder el cupo y una recuperación ante fallos entre reserva y confirmación. Esa coordinación aún no está definida por los GET actuales ni por los eventos aprobado, actualizado y cancelado.
+
+\subsection{Latencia y consistencia en operación normal: PACELC}
+PACELC añade al análisis de particiones el compromiso entre latencia y consistencia en operación normal, especialmente en sistemas con datos replicados~\cite{abadi2012}. Como la PoC no replica bases, las siguientes decisiones describen dependencias y copias de información a nivel de aplicación; no certifican una clasificación PACELC del motor PostgreSQL.
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Lectura de eventos desde su dueño.} INT-01 espera el GET de eventos en lugar de responder desde una copia local. Esto agrega una llamada de red y mantiene la dependencia temporal del proveedor. La respuesta representa una lectura del dueño, no una garantía de que el evento no cambie inmediatamente después ni una transacción con la inscripción.
+\item \textbf{Validación local del JWT.} El Gateway evita una consulta adicional a usuarios en cada solicitud. El costo es una ventana de información de autorización potencialmente antigua, limitada por la vigencia del token de acceso de 15~min. Login y refresco sí consultan el estado activo actual. Una revocación inmediata exigiría otro mecanismo y aumentaría las dependencias de cada solicitud.
+\item \textbf{Proyección asíncrona de eventos, propuesta.} ADR-004 permitiría que consulta atienda lecturas desde datos propagados por RabbitMQ, reduciendo llamadas síncronas a eventos a cambio de desfase. El retraso no tiene una cota demostrada: incluye espera en cola, indisponibilidad y reprocesamiento. Esta proyección no existe todavía y no autoriza confirmar cupos ni anunciar como vigente un evento cancelado sin reglas de verificación.
+\end{itemize}
+
+En la captura \texttt{washington-24}, las 30 peticiones secuenciales a \path{/api/consultas/evento/101} devolvieron 200 con promedio de 0,0201~s y máximo de 0,0399~s. Ese resultado respalda RNF-01 para esa sesión local, no una comparación entre lectura síncrona y mensajería ni una garantía bajo concurrencia. Los límites de espera y el circuit breaker de ADR-003 acotan fallos, pero no convierten una lectura fallida en información disponible.
+
+\subsection{Evolución de riesgos y mitigaciones}
+La Tabla~\ref{tab:e2-riesgos} conserva R-01 a R-05 y añade los riesgos introducidos por el Gateway, JWT, propiedad separada de datos y mensajería. El impacto se expresa mediante la operación afectada; no se asignan probabilidades numéricas sin observaciones que las sustenten.
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-8\tabcolsep\relax}
+\begin{longtable}{P{0.08\anchotabla}P{0.29\anchotabla}P{0.35\anchotabla}P{0.28\anchotabla}}
+\caption{Riesgos de E2: controles presentes y exposición residual.}\label{tab:e2-riesgos}\\
+\toprule ID & Fallo e impacto & Mitigación y estado & Exposición residual\\\midrule
+\endfirsthead
+\toprule ID & Fallo e impacto & Mitigación y estado & Exposición residual\\\midrule
+\endhead
+R-01 & URL o red incorrecta interrumpe INT-01 y la consulta de eventos. & Compose usa nombres de servicio y \path{SERVICIO_EVENTOS_URL}; el README contiene la comprobación por Gateway. Control implementado. & Una variable o ruta equivocada aún puede romper la integración; comprobar 200, 400 y 404 después de cada cambio.\\
+R-02 & Una migración incompatible impide arrancar o deteriora datos. & Flyway versiona cambios en las tres bases y cada servicio posee sus tablas. Implementado. & Una migración destructiva no se revierte por reiniciar el contenedor. Respaldos, restauración y compatibilidad entre versiones requieren comprobación específica.\\
+R-03 & Una actualización defectuosa deja un componente fuera de servicio. & Imágenes multi-stage, sondas de salud y arranque condicionado a dependencias sanas en Compose. Implementado. & \texttt{restart} no restaura una versión anterior ni corrige una aplicación defectuosa. No existe rollback automático o despliegue sin interrupción acreditado.\\
+R-04 & Eventos lento o inaccesible bloquea la consulta. & INT-01: conexión 500~ms y lectura 1000~ms. Gateway: respuesta 1800~ms, límite de 2~s, circuit breaker por ruta y \texttt{series: []} para evitar repetir respuestas 5xx. Implementado y medido con contenedor detenido. & \texttt{washington-25} registra tres 503 y dos 504: 5/5 antes de 2~s, pero solo 3/5 con el código exigido por RNF-02. El PR~\#43 documenta 5/5 respuestas 503 al pausar eventos tras desactivar reintentos de 5xx (\texttt{series: []}); al pausar consulta hay tres 504 y dos 503. Son mediciones del equipo, sin evidencia de saturación concurrente.\\
+R-05 & La IA externa demora o falla al solicitar una imagen. & ADR-001 reserva esa integración a eventos. Tiempo límite y tratamiento independiente propuestos para la futura integración. & INT-03 no está implementado; no se atribuyen pruebas ni aislamiento efectivo de esa llamada a esta PoC.\\
+R-06 & Gateway caído deja inaccesibles todas las rutas públicas. & Sonda de salud y reinicio del contenedor configurados. & Hay una sola instancia y un solo equipo. Recuperar un proceso no proporciona alta disponibilidad; no se midió el tiempo de recuperación de este fallo.\\
+R-07 & Un JWT vigente conserva permisos anteriores tras un cambio de cuenta. & Firma y expiración verificadas; acceso de 15~min y consulta del estado activo al refrescar. Implementado. & No hay revocación inmediata acreditada. Reducir vigencia o incorporar un mecanismo de revocación requiere evaluar latencia y disponibilidad adicionales.\\
+R-08 & Propagación perdida, duplicada o fuera de orden deja una proyección de eventos incorrecta. & ADR-004 propone salida transaccional, cola durable, confirmaciones, deduplicación por \texttt{eventId}, versión y cola de fallos. & Broker y flujo no integrados; son controles propuestos, no garantías medidas. La cola y sus enlaces deben existir antes de conservar mensajes para consulta.\\
+R-09 & Inscripciones concurrentes exceden el aforo o usan un evento cancelado. & Propuesta: reserva atómica bajo un dueño de cupos, idempotencia y compensación ante confirmación incompleta. & La tabla local y el GET de eventos no resuelven la carrera entre servicios. Sin protocolo y pruebas concurrentes no se acredita el control de cupos.\\
+\bottomrule
+\end{longtable}}
+
+Los resultados existentes permiten analizar una consulta normal y la indisponibilidad de eventos, no confirmar tolerancia general a particiones ni conservación de todas las reglas de negocio. La siguiente validación técnica debe separar pérdida de enlace, proceso detenido y proceso bloqueado, registrar código y latencia, y comprobar tanto recuperación como efectos sobre datos. Para cupos, además, debe incluir solicitudes concurrentes sobre el último lugar; para mensajería, interrupción, repetición y cancelación antes de reanudar el consumidor. Estos escenarios definen la comprobación de las mitigaciones propuestas, sin presentarlas como pruebas ya ejecutadas.
