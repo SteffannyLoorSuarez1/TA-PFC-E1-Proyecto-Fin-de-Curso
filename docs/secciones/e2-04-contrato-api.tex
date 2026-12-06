@@ -2,18 +2,18 @@
 \label{sec:e2-contrato}
 
 \subsection{Contrato versionado y dominio del servicio}
-El contrato de referencia de E2 se conserva en \path{api/openapi.yaml}, con OpenAPI 3.0.3 y versión documental 2.1.0. El servidor de la prueba de concepto es \url{http://localhost:8000}: las rutas externas se resuelven en el Gateway y no en los puertos internos de los servicios. La versión del documento distingue revisiones del contrato; el segmento \path{/api/v1} identifica la versión pública de sus recursos. Una modificación de un ejemplo puede cambiar la versión documental sin exigir otra ruta; un cambio incompatible en nombres, tipos o significado de campos requiere una decisión de compatibilidad antes de publicarse.
+El contrato de referencia de E2 se conserva en \path{api/openapi.yaml}, con OpenAPI 3.0.3 y versión documental 2.3.0. El servidor de la prueba de concepto es \url{http://localhost:8000}: las rutas externas se resuelven en el Gateway y no en los puertos internos de los servicios. La versión del documento distingue revisiones del contrato; el segmento \path{/api/v1} identifica la versión de eventos, borradores y autenticación. La consulta integrada conserva la ruta \path|/api/consultas/evento/{id}|, sin ese segmento; es una excepción presente tanto en código como en el contrato, no un recurso v1 uniforme. Una modificación de un ejemplo puede cambiar la versión documental sin exigir otra ruta; un cambio incompatible en nombres, tipos o significado de campos requiere una decisión de compatibilidad antes de publicarse.
 
-El contrato disponible describe seis operaciones del dominio de eventos: listado y detalle de eventos aprobados y creación, consulta, sustitución y eliminación de borradores. El código de \path{src/servicio-eventos} implementa los dos GET de eventos con PostgreSQL y Flyway. Las operaciones de borradores se especifican como diseño para su desarrollo posterior. Esta diferencia delimita la cobertura de la implementación y evita atribuir resultados de ejecución a los ejemplos del contrato.
+El contrato integrado describe diez operaciones: seis de eventos y borradores, tres de autenticación y una de consulta entre servicios. Se implementan los dos GET de eventos con PostgreSQL y Flyway, registro, login, refresco y GET de consulta por identificador. Las cuatro operaciones de borradores siguen como diseño para desarrollo posterior. La tabla distingue la cobertura ejecutable de la especificación; la validación estática no demuestra por sí sola esas seis implementaciones.
 
 El calendario y el trabajo editorial usan recursos distintos. Un evento aprobado puede consultarse sin revelar un borrador; un borrador mantiene propietario, estado y datos que todavía no forman parte del calendario. El detalle de un evento no aprobado responde 404, igual que un identificador inexistente, de modo que la consulta pública del recurso no permite distinguir un borrador oculto de una ausencia. La autenticación de la entrada sigue siendo obligatoria en ambas consultas.
 
 \subsection{Recursos, métodos y representación}
-Los nombres son sustantivos plurales, en minúsculas, y no contienen verbos de operación. La acción se expresa con el método HTTP. El diseño adopta la semántica de HTTP para separar lectura, creación, sustitución y eliminación~\cite{rfc9110}.
+Los recursos de eventos y borradores usan sustantivos plurales en minúsculas y expresan la acción mediante el método HTTP. Las rutas de autenticación representan acciones de sesión (registro, login y refresh); la ruta de consulta conserva su nombre de integración. Estas excepciones se documentan para no atribuir a todo el contrato una convención que solo cumplen sus recursos principales. El diseño adopta la semántica de HTTP para separar lectura, creación, sustitución y eliminación~\cite{rfc9110}.
 
 {\small
 \begin{longtable}{@{}P{0.10\textwidth}P{0.33\textwidth}P{0.49\textwidth}@{}}
-\caption{Operaciones de servicio-eventos en el contrato de E2.}\label{tab:e2-operaciones}\\
+\caption{Operaciones del contrato integrado v2.3.0; borradores solo especificados.}\label{tab:e2-operaciones}\\
 \toprule Método & Ruta externa & Regla y resultado de éxito\\\midrule
 \endfirsthead
 \toprule Método & Ruta externa & Regla y resultado de éxito\\\midrule
@@ -24,6 +24,10 @@ POST & \path{/api/v1/borradores} & Crea un borrador: 201 y Location. Un reintent
 GET & \path|/api/v1/borradores/{id}| & Devuelve 200 si el usuario tiene permiso sobre ese borrador.\\
 PUT & \path|/api/v1/borradores/{id}| & Sustituye los campos editables, conservando identidad y metadatos del servidor.\\
 DELETE & \path|/api/v1/borradores/{id}| & Elimina el borrador editable con respuesta 200. Si ya no existe, responde 404.\\
+POST & \path{/api/v1/auth/registro} & Usuarios: registro público de ASISTENTE; 201. Conflicto de correo o cédula: 409. Implementado.\\
+POST & \path{/api/v1/auth/login} & Usuarios: credenciales válidas producen 200 con tokens; inválidas, 401. Implementado.\\
+POST & \path{/api/v1/auth/refresh} & Usuarios: recibe token de refresco y devuelve 200 con acceso renovado; token inválido, 401. Implementado.\\
+GET & \path|/api/consultas/evento/{id}| & Consulta pide el detalle a eventos por INT-01; 200, 400 o 404, y 503/504 ante indisponibilidad. Implementado.\\
 \bottomrule
 \end{longtable}}
 
@@ -39,9 +43,9 @@ El objeto \texttt{PaginaEventos} contiene \texttt{contenido}, \texttt{pagina}, \
 Los parámetros opcionales \texttt{desde} y \texttt{hasta} seleccionan \texttt{fechaInicio} en el intervalo $[\mathrm{desde},\mathrm{hasta})$. El límite inferior es inclusivo y el superior exclusivo; así pueden encadenarse intervalos sin contar dos veces un evento situado en la frontera. Los valores deben incluir zona horaria y se comparan como instantes. Si se proporcionan los dos, \texttt{hasta} debe ser posterior a \texttt{desde}. La implementación valida esta relación, que no se expresa únicamente mediante el formato de cada campo del esquema OpenAPI 3.0.
 
 \subsection{Autenticación y formato común de errores}
-Las seis operaciones heredan \texttt{bearerAuth}. El cliente envía el token de acceso en Authorization con el prefijo Bearer. El Gateway verifica firma, expiración e identidad y reemplaza los encabezados \texttt{X-Usuario-Id} y \texttt{X-Usuario-Rol} recibidos del cliente por valores derivados del token. Los servicios solo pueden confiar en esos encabezados si el despliegue impide que un cliente externo los alcance directamente.
+Siete operaciones heredan \texttt{bearerAuth}: eventos, borradores y consulta. Las tres rutas de autenticación declaran \texttt{security: []}, anulando la seguridad global; ser públicas no evita que login y refresh validen las credenciales o el token recibido en su cuerpo. El cliente envía el token de acceso en Authorization con el prefijo Bearer. El Gateway verifica firma, expiración e identidad y reemplaza los encabezados \texttt{X-Usuario-Id} y \texttt{X-Usuario-Rol} recibidos del cliente por valores derivados del token. Los servicios solo pueden confiar en esos encabezados si el despliegue impide que un cliente externo los alcance directamente.
 
-Los fallos se describen con \texttt{application/problem+json}, siguiendo Problem Details~\cite{rfc9457}. La estructura común utiliza \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}. Los 400 agregan \texttt{errores}, una lista no vacía con campo y mensaje. El cliente puede identificar la clase de error y presentar una explicación sin depender de rastros internos de Java o de mensajes de PostgreSQL.
+Los fallos se describen con \texttt{application/problem+json}, siguiendo Problem Details~\cite{rfc9457}. La estructura común utiliza \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}. Las respuestas que usan \texttt{ErrorValidacion} agregan \texttt{errores}, una lista no vacía con campo y mensaje. Los 400 de consulta y autenticación utilizan el esquema general \texttt{ErrorResponse}, sin exigir esa extensión; no todos los 400 del contrato son idénticos. El cliente puede identificar la clase de error y presentar una explicación sin depender de rastros internos de Java o de mensajes de PostgreSQL.
 
 {\small
 \begin{longtable}{@{}P{0.10\textwidth}P{0.42\textwidth}P{0.40\textwidth}@{}}
@@ -54,7 +58,7 @@ Los fallos se describen con \texttt{application/problem+json}, siguiendo Problem
 401 & Token ausente, inválido o vencido. & Autenticarse o renovar el acceso mediante el servicio de usuarios.\\
 403 & Identidad válida sin permiso sobre la operación. & La repetición con el mismo permiso no resuelve el rechazo.\\
 404 & Recurso inexistente o no visible para esa consulta. & Revisar el identificador y el estado del recurso.\\
-409 & Misma clave de creación con contenido distinto. & No repetir una intención nueva con la clave anterior.\\
+409 & Misma clave de borrador con contenido distinto, o correo/cédula duplicados en registro. & Corregir el conflicto de la operación; una clave nueva no resuelve un usuario ya registrado.\\
 429 & Se supera el límite de solicitudes previsto. & Respetar la política de espera del Gateway. Su presencia en el contrato no demuestra que el limitador esté implementado.\\
 503 & Servicio o dependencia no disponible. & Informar indisponibilidad sin presentar la operación como completada.\\
 504 & El Gateway agota el tiempo de espera. & Evitar asumir que una escritura se confirmó; comprobar su resultado antes de repetirla.\\
@@ -62,7 +66,7 @@ Los fallos se describen con \texttt{application/problem+json}, siguiendo Problem
 \end{longtable}}
 
 \subsection{Tres endpoints representativos}
-Los ejemplos siguientes se toman de las representaciones definidas en el contrato. Son datos ficticios ilustrativos: describen el intercambio previsto y no constituyen una transcripción de respuestas obtenidas por el Gateway.
+Los ejemplos siguientes se toman de las representaciones definidas en el contrato. Son ejemplos de contrato con datos ficticios; las capturas de ejecución se analizan por separado en el apartado de prueba de concepto.
 
 \subsubsection{Listado de eventos aprobados}
 La solicitud GET a \path|/api/v1/eventos?page=0&size=10&sort=id,asc| no tiene cuerpo. El Gateway recibe el token de acceso y servicio-eventos aplica estado, filtros y paginación. Una respuesta 200 tiene la siguiente forma:
@@ -116,18 +120,25 @@ La primera creación responde 201 y Location con la ruta del borrador. Durante 2
 
 Esta regla resuelve el caso en que la creación se confirmó pero el cliente perdió su respuesta. No basta guardar claves después de insertar: creación y registro de idempotencia deben ser atómicos para evitar duplicados ante reintentos concurrentes. La autorización debe comprobarse antes de devolver una respuesta almacenada. Se trata de una condición de implementación del contrato de borradores, no de una capacidad ya demostrada por los GET de la PoC.
 
+\subsection{Autenticación pública y consulta integrada}
+\texttt{POST} \path{/api/v1/auth/registro} recibe \texttt{cedula}, \texttt{nombres}, \texttt{apellidos}, \texttt{correo} y \texttt{clave}. Devuelve 201 con \texttt{id}, \texttt{correo} y \texttt{rol}; el código asigna ASISTENTE, sin aceptar que el cliente elija un rol administrativo. La cédula tiene diez dígitos, la clave de 8 a 72 caracteres y los duplicados generan 409. La clave no se devuelve en la representación del usuario.
+
+\texttt{POST} \path{/api/v1/auth/login} recibe correo y clave. La respuesta 200 contiene \texttt{tokenAcceso}, \texttt{tokenRefresco}, \texttt{tipo} y \texttt{expiraEn: 900}. El acceso dura 15~min y el refresco, siete días. \texttt{POST} \path{/api/v1/auth/refresh} recibe \texttt{tokenRefresco} en el cuerpo, verifica su tipo y vigencia y consulta si la cuenta sigue activa; devuelve un nuevo token de acceso, sin emitir otro de refresco. No se presenta ese comportamiento como rotación o revocación inmediata de tokens.
+
+\texttt{GET} \path{/api/consultas/evento/101} no recibe cuerpo y exige el JWT de acceso. Consulta solicita \path{/api/v1/eventos/101} a eventos mediante INT-01 y devuelve el objeto \texttt{Evento}, sin el envoltorio de página. Un identificador no positivo produce 400; un evento inexistente o no aprobado, 404; una falla de comunicación produce 503 desde consulta o 503/504 desde el Gateway. La operación no lee db-eventos directamente ni crea una inscripción en db-consulta.
+
 \subsection{Procedencia y adaptación del taller}
 El contrato del taller GA-TL-04 de Jordan, versión 0.2.0, se conserva en \path{docs/api/openapi.yaml}, junto con Postman y su evidencia. Su procedencia es el commit \href{https://github.com/jloors13/GA-TL-04-SREI/commit/25a5cc8ed99060a73142b05e33681f7d38f0fcd4}{25a5cc8} del repositorio individual. La adaptación a E2 se registra en \path{api/README.md} y en el commit \href{https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/0b3662d035b25a0c6e3eab3ec7c548c4945110b6}{0b3662d} del PFC.
 
 La adaptación cambia el servidor directo 8080 por el Gateway 8000, usa JWT en las operaciones de eventos, transforma la paginación a \texttt{page/size} desde cero y fija \texttt{nombre/ubicacion}. Los errores se unifican con Problem Details y los borradores pasan a su prefijo propio. Conservar el original permite explicar esas decisiones sin atribuir al taller un contrato distinto del que se entregó. La captura de Swagger del taller acredita esa versión archivada y no la validación de E2.
 
 \subsection{Validación y alcance de las comprobaciones}
-La validación estática ejecutada sobre \path{api/openapi.yaml} utilizó Redocly CLI 2.87.0:
+La validación estática del contrato se ejecuta con Redocly CLI 2.87.0:
 \begin{lstlisting}
 npx --yes @redocly/cli@2.87.0 lint api/openapi.yaml
 \end{lstlisting}
-El validador terminó sin errores y con dos advertencias: ausencia del campo de licencia y servidor local. El resultado acredita que la descripción es válida para ese conjunto de reglas; no demuestra que estén implementadas sus seis operaciones ni que los cuerpos devueltos por el Gateway coincidan con los esquemas.
+La captura \path{evidencias/ejecucion/washington-26-contrato-validado-v23.png} corresponde al contrato v2.3.0. Se distinguen errores de validación de advertencias por licencia no indicada y servidor local. La nueva comprobación estática del 6 de diciembre se conserva en \path{docs/fuentes/validacion-openapi-v2.3.0.txt}, sin errores y con esas dos advertencias. El resultado comprueba la descripción para las reglas del validador; no prueba la ejecución de las diez operaciones.
 
-La comprobación funcional integrada debe comparar código HTTP, tipo de contenido y cuerpo de una operación implementada con su respuesta declarada. El rechazo sin token debe observarse por el puerto 8000, porque el servicio de eventos aislado no implementa el filtro del Gateway. Las pruebas locales descritas en \path{src/servicio-eventos/README.md} corresponden al servicio con PostgreSQL y no se presentan como prueba de autenticación entre componentes.
+Las evidencias de registro, autenticación y paso por Gateway se conservan en \texttt{washington-14} y \texttt{washington-15}; la consulta por identificador y sus mediciones vigentes, en \texttt{washington-24} y \texttt{washington-25}. Las capturas anteriores de una ruta sin identificador se conservan como antecedente y no se confunden con la versión final. Las comprobaciones del esquema y los errores deben contrastarse con el contenido realmente devuelto, además del código HTTP y el tipo de contenido.
 
-El límite técnico de la versión revisada es la cobertura del contrato principal: contiene eventos y borradores, mientras que el código del servicio de usuarios ya expone autenticación. La coincidencia completa entre el sistema integrado y el contrato requiere describir también las operaciones de los restantes dominios. Esta limitación afecta la cobertura del diseño; la validación sintáctica, por sí sola, no la elimina.
+El alcance del diseño sigue siendo parcial: se describen diez operaciones y seis tienen código, pero no existen operaciones de administración de roles, inscripción, asistencia, revisión de propuestas ni varias funciones de SyRS. Los cuatro métodos de borradores no están implementados. Por ello el contrato permite probar la integración mínima, sin acreditar la cobertura funcional completa del proyecto.
