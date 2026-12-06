@@ -1,0 +1,67 @@
+\section{Arquitectura de microservicios y contenerización}
+\label{sec:e2-arquitectura}
+
+\subsection{Topología de contenedores (proyecto \texttt{srei})}
+La Entrega~2 organiza el Sistema de Registro de Eventos Interculturales (SREI) como un conjunto de siete contenedores orquestados en \path{docker-compose.yml} bajo el nombre de proyecto \texttt{srei}. Todos los servicios se implementan en Java~21 con Spring Boot~4.1.3 y persisten sus datos en instancias independientes de PostgreSQL~18 (\texttt{postgres:18-alpine}), aplicando el patrón \emph{database-per-service} definido en el \texttt{ADR-003}~\cite{laigner2021}. La Tabla~\ref{tab:e2-arq-contenedores} resume cada contenedor, su puerto, su base o volumen y su función en la prueba de concepto (PoC).
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Topología de los siete contenedores de la PoC en \texttt{docker-compose.yml}.}
+\label{tab:e2-arq-contenedores}
+\begin{tabularx}{\textwidth}{@{}l c l >{\raggedright\arraybackslash\hspace{0pt}}X@{}}
+\toprule
+Contenedor & Puerto & Base / volumen & Función y alcance en E2\\
+\midrule
+\texttt{gateway} & \texttt{8000} (host) & Sin base & Único punto de entrada (\texttt{Spring Cloud Gateway WebFlux}); valida JWT \texttt{HS256}, enruta, aplica reintentos en \texttt{GET} y circuit breaker.\\
+\texttt{servicio-usuarios} & \texttt{8082} (interno) & \texttt{db-usuarios} & Registro (\texttt{ASISTENTE}), inicio de sesión, refresco y emisión de JWT con BCrypt y Flyway.\\
+\texttt{servicio-eventos} & \texttt{8080} (interno) & \texttt{db-eventos} & Consulta paginada, ordenada y filtrada (\texttt{GET} \path{/api/v1/eventos}) y detalle por ID; perfil \texttt{poc} con eventos ficticios \texttt{101}, \texttt{102} y \texttt{104}.\\
+\texttt{servicio-consulta} & \texttt{8081} (interno) & \texttt{db-consulta} & Expone \texttt{GET} \path|/api/consultas/evento/{id}| vía \texttt{INT-01}; BD migrada con Flyway para \texttt{inscripciones}, aún sin endpoints de participación ni informes.\\
+\texttt{db-usuarios} & \texttt{5432} (interno) & \texttt{datos-usuarios} & Instancia \texttt{postgres:18-alpine} exclusiva de \texttt{servicio-usuarios}.\\
+\texttt{db-eventos} & \texttt{5432} (interno) & \texttt{datos-eventos} & Instancia \texttt{postgres:18-alpine} exclusiva de \texttt{servicio-eventos}.\\
+\texttt{db-consulta} & \texttt{5432} (interno) & \texttt{datos-consulta} & Instancia \texttt{postgres:18-alpine} exclusiva de \texttt{servicio-consulta}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+En \texttt{servicio-eventos}, el perfil \texttt{poc} carga mediante \path{V2__eventos_ficticios.sql} tres eventos en estado \texttt{APROBADO} (\texttt{101}, \texttt{102} y \texttt{104}) y un registro oculto en estado \texttt{BORRADOR} (\texttt{103}); las operaciones de escritura sobre borradores y el flujo de propuestas quedan especificados únicamente en el contrato OpenAPI (Sección~\ref{sec:e2-contrato}). Por su parte, \texttt{servicio-consulta} incorpora la migración \path{V1__crear_tabla_inscripciones.sql}, la entidad JPA \texttt{Inscripcion} y el repositorio \texttt{InscripcionRepository}, pero en esta PoC solo expone \texttt{GET} \path|/api/consultas/evento/{id}|: las rutas de inscripciones, asistencias, comentarios, encuestas, estadísticas e informes están reservadas en el Gateway sin endpoints implementados aún.
+
+\subsection{Redes, arranque y comprobaciones de salud}
+La comunicación entre contenedores se segmenta en cinco redes Docker de tipo \texttt{bridge}: \texttt{red-publica} es la única red con salida hacia el host y aloja exclusivamente a \texttt{gateway} (que publica el puerto \texttt{8000:8000}); las otras cuatro redes tienen \texttt{internal: true} para aislar el tráfico interno:
+
+\begin{itemize}[leftmargin=*]
+    \item \texttt{red-servicios}: conecta a \texttt{gateway}, \texttt{servicio-usuarios}, \texttt{servicio-eventos} y \texttt{servicio-consulta}.
+    \item \texttt{red-usuarios}: vincula únicamente a \texttt{servicio-usuarios} con \texttt{db-usuarios}.
+    \item \texttt{red-eventos}: vincula únicamente a \texttt{servicio-eventos} con \texttt{db-eventos}.
+    \item \texttt{red-consulta}: vincula únicamente a \texttt{servicio-consulta} con \texttt{db-consulta}.
+\end{itemize}
+
+Todos los servicios definen \texttt{restart: unless-stopped} y ordenan su arranque mediante \texttt{depends\_on} con \texttt{condition: service\_healthy}: \texttt{servicio-usuarios} espera a \texttt{db-usuarios}; \texttt{servicio-eventos} espera a \texttt{db-eventos}; \texttt{servicio-consulta} espera a \texttt{db-consulta} y a \texttt{servicio-eventos}; y \texttt{gateway} arranca cuando los tres microservicios están saludables.
+
+Las tres bases PostgreSQL verifican su disponibilidad con \texttt{pg\_isready} (usando \path{$POSTGRES_USER} y \path{$POSTGRES_DB}, con \texttt{interval: 10s}, \texttt{timeout: 5s}, \texttt{retries: 5} y \texttt{start\_period: 15s}). En los contenedores Java, los \texttt{Dockerfile} consultan \path{/actuator/health} mediante \texttt{wget}: \texttt{gateway}, \texttt{servicio-usuarios} y \texttt{servicio-eventos} usan \texttt{interval: 15s}, \texttt{timeout: 3s}, \texttt{start\_period: 40s} y \texttt{retries: 5}, mientras \texttt{servicio-consulta} usa \texttt{interval: 30s}, \texttt{timeout: 5s}, \texttt{start\_period: 40s} y \texttt{retries: 3}. Por seguridad, los cuatro módulos Spring Boot exponen únicamente el endpoint \texttt{health} sin detalles (\texttt{show-details: never}).
+
+\subsection{Integraciones, variables y decisiones arquitectónicas}
+La Tabla~\ref{tab:e2-arq-integraciones} detalla las integraciones activas implementadas y probadas en la Entrega~2. En particular, \texttt{INT-08} enlaza \texttt{servicio-consulta} con \texttt{db-consulta} mediante JDBC y Flyway, validado tanto en contenedores como en la prueba de contexto \texttt{ServicioConsultaApplicationTests} con Testcontainers sobre \texttt{postgres:18-alpine}.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Integraciones activas e implementadas en la PoC de la Entrega 2.}
+\label{tab:e2-arq-integraciones}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash\hspace{0pt}}X P{0.21\textwidth} P{0.28\textwidth}@{}}
+\toprule
+Identificador & Flujo & Protocolo & Estado y verificación\\
+\midrule
+\texttt{INT-01} & \texttt{gateway} $\rightarrow$ \texttt{servicio-consulta} $\rightarrow$ \texttt{servicio-eventos} (\texttt{GET} \path|/api/consultas/evento/{id}|) & REST/HTTP síncrono (JWT en borde) & Implementado y probado (\texttt{RestClient} + \texttt{ProblemDetail}).\\
+\texttt{INT-07} & \texttt{servicio-eventos} $\rightarrow$ \texttt{db-eventos} & JDBC + Flyway & Implementado y probado (\texttt{26} pruebas).\\
+\texttt{INT-08} & \texttt{servicio-consulta} $\rightarrow$ \texttt{db-consulta} & JDBC + Flyway & Implementado y probado (incluye Testcontainers \texttt{postgres:18-alpine}).\\
+\texttt{INT-09} & \texttt{servicio-usuarios} $\rightarrow$ \texttt{db-usuarios} & JDBC + Flyway & Implementado y probado (\texttt{12} pruebas).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El direccionamiento interno evita direcciones rígidas mediante variables de entorno: \path{SERVICIO_EVENTOS_URL} (\path{http://servicio-eventos:8080} en Compose) en \texttt{servicio-consulta}, y \path{URI_SERVICIO_USUARIOS}, \path{URI_SERVICIO_EVENTOS} y \path{URI_SERVICIO_CONSULTA} en el Gateway. Los secretos y credenciales se declaran en la plantilla \path{.env.example} (\path{JWT_SECRETO} con mínimo de \texttt{32}~bytes, además de \path{USUARIOS_DB_*}, \path{EVENTOS_DB_*} y \path{CONSULTA_DB_*}), que cada desarrollador copia a un archivo local \path{.env} excluido del repositorio mediante \path{.gitignore}.
+
+El conjunto materializa los registros de decisión vigentes y los diagramas C4 versión~1.3 disponibles en \path{docs/diagramas/}: \texttt{ADR-001} mantiene restringida a \texttt{servicio-eventos} la futura integración con IA (aún no implementada); \texttt{ADR-002} sostiene el enlace síncrono \texttt{INT-01}; \texttt{ADR-003} rige la descomposición en tres microservicios detrás del Gateway; \texttt{ADR-004} registra el acuerdo de usar RabbitMQ en entregas posteriores (sin integrarse aún en Compose); y \texttt{ADR-005} establece la estrategia de contenerización. En consecuencia, no forman parte de esta implementación operativa el broker RabbitMQ, el límite de solicitudes HTTP~\texttt{429}, los endpoints CRUD de borradores y propuestas, los endpoints REST de inscripciones y asistencias, la integración con IA ni la interfaz web en Angular~21.

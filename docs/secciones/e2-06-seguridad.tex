@@ -1,0 +1,66 @@
+\section{Seguridad y autenticación}
+\label{sec:e2-seguridad}
+
+\subsection{Modelo de autenticación y registro}
+La gestión de identidades recae en el módulo \path{src/servicio-usuarios/} (puerto interno~\texttt{8082}), conectado a su base PostgreSQL propia mediante la migración \path{V1__crear_usuarios.sql}. El registro público en \path{POST /api/v1/auth/registro} (\texttt{AuthController} y \texttt{ServicioAutenticacion}) asigna siempre el rol fijo \texttt{ASISTENTE}, sin aceptar un rol enviado por el cliente para evitar la autoasignación de privilegios. En la tabla \texttt{usuarios}, la columna \texttt{rol} incluye una restricción \texttt{CHECK} cerrada a los valores \texttt{ASISTENTE}, \texttt{DOCENTE}, \texttt{COORDINADOR} y \texttt{DECANO}, junto con el indicador booleano \texttt{activo} (\texttt{DEFAULT TRUE}) y restricciones \texttt{UNIQUE} sobre \texttt{cedula} y \texttt{correo}.
+
+Las reglas de validación de entrada en \texttt{RegistroRequest} exigen una cédula de exactamente \texttt{10}~dígitos (\texttt{\textbackslash d\{10\}}), nombres y apellidos no vacíos de hasta \texttt{100}~caracteres, un correo electrónico con formato válido de hasta \texttt{150}~caracteres y una clave de \texttt{8} a \texttt{72}~caracteres (límite superior impuesto por el algoritmo BCrypt). Al registrar o autenticar, \texttt{ServicioAutenticacion} recorta espacios laterales en cédula, nombres, apellidos y correo, y normaliza el correo en minúsculas (\texttt{Locale.ROOT}). Si la cédula o el correo ya existen (\texttt{existsByCedula}, \texttt{existsByCorreo} o violación de integridad única), el servicio lanza \texttt{ConflictoUsuarioException} con código HTTP~\texttt{409}. Tanto el inicio de sesión como el refresco verifican además que el usuario mantenga \texttt{activo = true}.
+
+\subsection{Almacenamiento de claves}
+En \texttt{ConfiguracionSeguridad}, el componente registra un bean \texttt{PasswordEncoder} respaldado por \texttt{BCryptPasswordEncoder}. Al crear una cuenta en \texttt{ServicioAutenticacion}, la contraseña recibida en texto plano nunca se persiste: se codifica mediante \path{passwordEncoder.encode} y en la base de datos se almacena únicamente el resultado en la columna \texttt{clave\_hash}. Durante el inicio de sesión (\texttt{login}), la comprobación se efectúa mediante \path{passwordEncoder.matches} comparando la clave suministrada frente al hash almacenado.
+
+\subsection{Tokens JWT}
+La emisión y verificación de tokens se implementan en \texttt{ServicioToken} con firma simétrica \texttt{HS256}:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Token de acceso:} tiene una vigencia de \texttt{15}~minutos (reportada en \texttt{TokensResponse} como \texttt{expiraEn: 900} segundos y \texttt{tipo: Bearer}) y contiene el \texttt{UUID} del usuario en \texttt{sub} junto con la reclamación \texttt{rol}.
+    \item \textbf{Token de refresco:} tiene una vigencia de \texttt{7}~días, incluye el \texttt{UUID} en \texttt{sub} y añade la reclamación \texttt{tipo} con valor \texttt{refresh}, omitiendo la reclamación \texttt{rol}.
+    \item \textbf{Renovación restringida:} el endpoint \path{POST /api/v1/auth/refresh} ejecuta \texttt{validarTokenRefresco}, que acepta únicamente tokens firmados y vigentes cuyo campo \texttt{tipo} sea exactamente \texttt{refresh} y cuyo \texttt{sub} corresponda a un \texttt{UUID} de un usuario activo; si la validación tiene éxito, devuelve solo un nuevo \texttt{tokenAcceso} (con \texttt{tokenRefresco} nulo).
+    \item \textbf{Gestión del secreto:} la clave de firma se inyecta mediante \path{seguridad.jwt.secreto} desde la variable de entorno \path{JWT_SECRETO}, definida localmente en el archivo \path{.env} (excluido del control de versiones en \path{.gitignore}, con plantilla en \path{.env.example}). En el borde, \texttt{FiltroJwt} construye la clave HMAC exigiendo un mínimo de \texttt{32}~bytes (\texttt{256}~bits) al arranque de la aplicación.
+\end{itemize}
+
+\subsection{Errores y respuesta uniforme}
+\texttt{ManejadorErrores} (\texttt{@RestControllerAdvice}) captura las excepciones de dominio de \path{servicio-usuarios} y responde siempre en formato \texttt{application/problem+json} conforme a Problem Details~\cite{rfc9457} (\texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}):
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Credenciales inválidas (\texttt{401}):} en el inicio de sesión, ya sea por correo inexistente, contraseña incorrecta o cuenta inactiva, el servicio responde estado~\texttt{401} con el detalle genérico ``Correo o clave incorrectos.'', evitando revelar qué correos existen registrados.
+    \item \textbf{Registro duplicado (\texttt{409}):} ante cédula o correo repetidos, \texttt{Conflicto\allowbreak Usuario\allowbreak Exception} responde estado~\texttt{409} con ``La cedula o el correo ya estan registrados.''.
+    \item \textbf{Token inválido (\texttt{401}):} ante un token de refresco ausente, caducado, mal firmado o de tipo incorrecto, \texttt{TokenInvalidoException} responde estado~\texttt{401} con ``Token de refresco invalido.''. En el borde, el Gateway rechaza igualmente con~\texttt{401} en \texttt{application/problem+json}~\cite{rfc9457} cualquier petición protegida sin token de acceso válido, incluyendo el intento de emplear un token de refresco como portador.
+\end{itemize}
+
+\subsection{Defensa en profundidad}
+La protección de los recursos combina validación centralizada en el borde y aislamiento de red en contenedores, en coordinación con el API Gateway descrito en la Sección~\ref{sec:e2-gateway}. Por un lado, \texttt{FiltroJwt} valida la firma \texttt{HS256}, la vigencia y la presencia no vacía del sujeto (\texttt{sub}) y la reclamación \texttt{rol} en cada token de acceso, descarta cualquier cabecera \texttt{X-Usuario-Id} o \texttt{X-Usuario-Rol} enviada por el cliente (tanto en rutas públicas como en protegidas) y propaga únicamente los valores extraídos del JWT validado.
+
+Por otro lado, en \path{docker-compose.yml}, \texttt{servicio-usuarios}, \texttt{servicio-eventos}, \texttt{servicio-consulta} y sus tres bases PostgreSQL permanecen aislados en redes internas (\texttt{red-servicios}, \texttt{red-usuarios}, \texttt{red-eventos} y \texttt{red-consulta}) sin puertos publicados hacia el host. Así se impide el acceso directo externo a los microservicios y la inyección fraudulenta de cabeceras internas eludiendo al Gateway.
+
+\subsection{Resultados medidos}
+Las pruebas unitarias automáticas de \path{src/servicio-usuarios} aprobaron los \texttt{12}~casos ejecutados (\texttt{0}~fallos, \texttt{0}~errores, \texttt{0}~omitidas): \texttt{8}~pruebas en \texttt{ServicioAutenticacionTest} y \texttt{4}~en \texttt{ServicioTokenTest}, registradas en \path{evidencias/ejecucion/washington-23-tests-con-consulta-bd.png} (\texttt{washington-23}). La Tabla~\ref{tab:e2-seguridad-resultados} resume la verificación unitaria y las comprobaciones funcionales ejecutadas sobre el Gateway.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Evidencias de verificación de autenticación, tokens y control de acceso en el borde.}
+\label{tab:e2-seguridad-resultados}
+\begin{tabularx}{\textwidth}{@{}P{0.27\textwidth}>{\raggedright\arraybackslash\hspace{0pt}}X P{0.23\textwidth}@{}}
+\toprule
+Comprobación & Resultado observado & Evidencia\\
+\midrule
+Pruebas automáticas de \path{servicio-usuarios} & \texttt{12}~pruebas aprobadas: \texttt{8} en \texttt{ServicioAutenticacionTest} (registro, duplicado~\texttt{409}, login, errores uniformes~\texttt{401}, inactivos y refresco) y \texttt{4} en \texttt{ServicioTokenTest} (emisión de acceso/refresco, expiración, firma y rechazo de acceso como refresh). & \path{evidencias/ejecucion/washington-23-tests-con-consulta-bd.png}\\
+Validación JWT previa en local (Gateway) & Rechazo HTTP~\texttt{401} en \texttt{application/problem+json} sin token o con token inválido (\texttt{abc.def.ghi}) y acceso~\texttt{200} a \path{/actuator/health}. & \path{evidencias/ejecucion/washington-10-gateway-401-sin-token.png}\\
+Registro y login en contenedores & Alta~\texttt{201} con rol \texttt{ASISTENTE}, conflicto~\texttt{409} ante duplicado, login~\texttt{200} (\texttt{expiraEn: 900}) y rechazo~\texttt{401} con ``Correo o clave incorrectos.''. & \path{evidencias/ejecucion/washington-14-registro-y-login.png}\\
+Acceso por Gateway con token de acceso y refresco & Con \texttt{tokenAcceso} no se rechaza con~\texttt{401}: supera el filtro JWT y el Gateway responde~\texttt{503} (\path{/fallback/eventos}, con \texttt{servicio-eventos} detenido en esa prueba). Sin token y al enviar el token de refresco, rechaza con~\texttt{401} e incluye la cabecera \texttt{WWW-Authenticate: Bearer}. & \path{evidencias/ejecucion/washington-15-token-pasa-gateway.png}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Limitaciones}
+El diseño implementado en la PoC presenta cinco limitaciones de seguridad identificadas para iteraciones posteriores:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tokens de refresco sin rotación ni revocación:} cada token de refresco conserva validez durante~\texttt{7}~días sin rotarse al renovarse ni existir una lista de revocación explícita al cerrar sesión; solo deja de emitir nuevos accesos si caduca o si la cuenta se marca con \texttt{activo = false}.
+    \item \textbf{Firma simétrica compartida (\texttt{HS256}):} \path{servicio-usuarios} y \path{gateway} comparten la misma clave secreta \path{JWT_SECRETO}, lo que obliga a resguardar ese secreto en ambos servicios.
+    \item \textbf{Transporte HTTP local sin TLS:} la PoC atiende solicitudes en \url{http://localhost:8000} sin cifrado en tránsito; un entorno expuesto a red pública requiere terminación TLS delante del Gateway.
+    \item \textbf{Sin bloqueo por intentos fallidos:} el inicio de sesión no incorpora bloqueo temporal de cuentas ni limitación de frecuencia ante intentos repetidos de autenticación.
+    \item \textbf{Autorización por rol y propietario en borradores:} aunque las reglas de autorización por propietario y rol para borradores constan especificadas en el contrato OpenAPI (Sección~\ref{sec:e2-contrato}), todavía no se aplican en código porque las operaciones de borradores aún no están implementadas.
+\end{itemize}

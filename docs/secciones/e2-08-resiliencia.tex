@@ -1,0 +1,37 @@
+\section{Resiliencia y tolerancia a fallos}
+\label{sec:e2-resiliencia}
+
+\subsection{Mecanismos implementados en código y contenedores}
+La estrategia de resiliencia combina controles en el API Gateway (descritos en detalle en la Sección~\ref{sec:e2-gateway}), límites de espera propios en \texttt{INT-01}, tiempos acotados de conexión en PostgreSQL y comprobaciones de salud de Docker. En el borde, el Gateway fija \texttt{connect-timeout} en \texttt{500~ms}, \texttt{response-timeout} en \texttt{1800~ms} y un \texttt{TimeLimiter} de \texttt{2~s}; aplica \texttt{1}~reintento exclusivo para \texttt{GET} ante \texttt{ConnectException}; protege cada ruta con un circuit breaker independiente (ventana de \texttt{10}~llamadas, mínimo \texttt{5}, umbral del \texttt{50}~\% y \texttt{10~s} en estado abierto); y genera respuestas \texttt{503} o \texttt{504} en \texttt{application/problem+json}~\cite{rfc9457} desde \path|/fallback/{servicio}|.
+
+En el tramo interno \texttt{INT-01}, \texttt{ConsultaController} dentro de \texttt{servicio-consulta} configura \texttt{SimpleClientHttpRequestFactory} con \texttt{500~ms} para conexión (\path{servicio.eventos.timeout-conexion-ms}) y \texttt{1000~ms} para lectura (\path{servicio.eventos.timeout-respuesta-ms}). Ante peticiones erróneas o fallas del proveedor, el controlador devuelve \texttt{application/problem+json}~\cite{rfc9457} con mensajes acotados: HTTP~\texttt{400} (``Identificador invalido'') si \texttt{id <= 0}; HTTP~\texttt{404} (``Evento no encontrado'') ante \texttt{NotFound}; HTTP~\texttt{503} (``Servicio no disponible'' con detalle ``No fue posible consultar el servicio de eventos.'') ante \texttt{RestClientException}; y HTTP~\texttt{503} (``Respuesta vacia'') si el proveedor responde sin cuerpo.
+
+Para evitar bloqueos ante caídas de base de datos, los tres microservicios fijan explícitamente en el pool HikariCP un \texttt{connection-timeout} de \texttt{1000~ms} y un \texttt{validation-timeout} de \texttt{500~ms}. A nivel de infraestructura, todos los contenedores utilizan \texttt{restart: unless-stopped} y dependen de las sondas \texttt{pg\_isready} o \path{/actuator/health} descritas en la Sección~\ref{sec:e2-arquitectura}.
+
+\subsection{Mediciones en contenedores}
+Las pruebas se ejecutaron sobre el despliegue completo en Docker Compose entrando por \url{http://localhost:8000} con un token JWT válido, en un solo equipo local y mediante peticiones secuenciales desde PowerShell. Para las mediciones vigentes se emplearon los endpoints finales de la entrega (\path{/api/consultas/evento/101} y \path{/api/v1/eventos}); las capturas iniciales \texttt{washington-16} y \texttt{washington-17} corresponden a la ruta previa sin identificador y no se reportan como mediciones actuales. La Tabla~\ref{tab:e2-resiliencia-resultados} reúne los resultados observados.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Mediciones de desempeño, tolerancia a fallos y pruebas automáticas en E2.}
+\label{tab:e2-resiliencia-resultados}
+\begin{tabularx}{\textwidth}{@{}P{0.27\textwidth}>{\raggedright\arraybackslash\hspace{0pt}}X P{0.23\textwidth}@{}}
+\toprule
+Requisito / escenario & Resultado observado & Evidencia\\
+\midrule
+\texttt{RNF-01} (\texttt{GET} \path{/api/consultas/evento/101}, \texttt{30}~peticiones) & \texttt{30/30} en HTTP~\texttt{200}; promedio \texttt{0,0201~s} (\texttt{0,0200853~s}) y máximo \texttt{0,0399~s} (\texttt{0,039947~s}), debajo del límite de \texttt{1,0~s}. & \path{evidencias/ejecucion/washington-24-rnf01-consulta-por-id.png}\\
+\texttt{RNF-02} (\texttt{servicio-eventos} detenido, \texttt{5}~peticiones a \path{/api/consultas/evento/101}) & Respuestas HTTP~\texttt{504} en \texttt{1,8914~s} y \texttt{1,8146~s}, seguidas de \texttt{503} en \texttt{1,2316~s}, \texttt{0,0183~s} y \texttt{0,0181~s}; todas bajo \texttt{2,0~s} en \texttt{application/problem+json}. & \path{evidencias/ejecucion/washington-25-rnf02-consulta-por-id.png}\\
+Gateway en \path{/api/v1/eventos} con \texttt{servicio-eventos} detenido & Primeras llamadas en \texttt{504} de \texttt{1,8079} a \texttt{1,8229~s} y un \texttt{503} a \textasciitilde\texttt{0,47~s}. Con el circuito abierto, \texttt{503} entre \texttt{6,1} y \texttt{24,5~ms}. Tras \texttt{docker start} y espera de \textasciitilde\texttt{25~s}, recuperación con \texttt{8/8} respuestas~\texttt{200}. & \path{evidencias/ejecucion/washington-18}, \path{washington-19}, \path{washington-20}\\
+Suite automática de los cuatro módulos & \texttt{61}~pruebas ejecutadas y aprobadas (\texttt{15}~gateway, \texttt{12}~usuarios, \texttt{26}~eventos, \texttt{8}~consulta). & \path{evidencias/ejecucion/washington-23-tests-con-consulta-bd.png}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+En la prueba \texttt{RNF-02} (\texttt{washington-25}), las cinco peticiones se completaron por debajo de \texttt{2,0~s}, combinando códigos \texttt{504} y \texttt{503}. Dado que la medición desde PowerShell registró únicamente el código y la latencia total en el cliente, no se afirma cuál de los códigos \texttt{503} provino directamente de \texttt{servicio-consulta} y cuál del fallback del Gateway. Asimismo, en las pruebas sobre \path{/api/v1/eventos} tampoco se midió el número exacto de petición en que el circuit breaker cambió a estado abierto.
+
+\subsection{Cobertura del riesgo R-04 y limitaciones}
+El riesgo \texttt{R-04} de E1 contemplaba el bloqueo indefinido o la devolución de errores genéricos \texttt{500} ante fallas de \texttt{servicio-eventos}. La combinación de tiempos límite en \texttt{INT-01} (\texttt{500~ms} + \texttt{1000~ms}), tiempos límite en el Gateway (\texttt{500~ms} + \texttt{1800~ms} y \texttt{TimeLimiter} de \texttt{2~s}) y el circuit breaker por ruta acota el tiempo de respuesta bajo el umbral de \texttt{2,0~s} y produce respuestas en Problem Details cuando el servicio está caído. No obstante, estas pruebas se realizaron deteniendo el contenedor mediante \texttt{docker stop}; el escenario de servicio bloqueado o colgado mediante \texttt{docker compose pause} no ha sido ejecutado todavía.
+
+Subsisten cuatro limitaciones principales: las mediciones provienen de un solo equipo local sin concurrencia; el cliente \texttt{RestClient} de \texttt{INT-01} utiliza únicamente timeouts y no dispone de un circuit breaker interno propio frente a saturación de hilos en \texttt{servicio-consulta}; el límite de solicitudes (\texttt{429}) no está implementado en la PoC; y, por diseño, las operaciones de escritura no realizan reintentos automáticos para evitar efectos duplicados.
