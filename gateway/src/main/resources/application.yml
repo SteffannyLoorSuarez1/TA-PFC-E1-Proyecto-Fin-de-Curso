@@ -46,7 +46,7 @@ spring:
               uri: ${URI_SERVICIO_CONSULTA:http://localhost:8081}
               predicates:
                 # No incluye /api/v1/eventos/** para no chocar con servicio-eventos
-                - Path=/api/v1/inscripciones/**, /api/v1/asistencias/**, /api/v1/comentarios/**, /api/v1/encuestas/**, /api/v1/estadisticas/**, /api/v1/informes/**
+                - Path=/api/consultas/**, /api/v1/inscripciones/**, /api/v1/asistencias/**, /api/v1/comentarios/**, /api/v1/encuestas/**, /api/v1/estadisticas/**, /api/v1/informes/**
               filters:
                 - name: CircuitBreaker
                   args:
