@@ -11,3 +11,8 @@
 
 # Archivos locales
 .env
+
+# Archivos locales de configuracion y secretos
+.env
+.env.*
+!.env.example
