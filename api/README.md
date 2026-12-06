@@ -1,6 +1,6 @@
 # Contrato REST de E2 - SREI
 
-`api/openapi.yaml` (versión `2.2.0`) define el contrato REST integrado de la entrega 2 a través del API Gateway (`http://localhost:8000`). Incluye las operaciones de `servicio-usuarios` (autenticación pública con JWT), `servicio-eventos` (consulta de eventos aprobados y preparación de borradores) y `servicio-consulta` (verificación PoC `INT-01`). Ya están implementadas y probadas a través del Gateway las tres rutas de autenticación, `GET /api/v1/eventos`, `GET /api/v1/eventos/{id}` y `GET /api/consultas/evento`; quedan incluidas en el contrato, pero aún sin implementar, las operaciones `POST`, `PUT` y `DELETE` de borradores y las futuras operaciones de propuestas.
+`api/openapi.yaml` (versión `2.3.0`) define el contrato REST integrado de la entrega 2 a través del API Gateway (`http://localhost:8000`). Incluye las operaciones de `servicio-usuarios` (autenticación pública con JWT), `servicio-eventos` (consulta de eventos aprobados y preparación de borradores) y `servicio-consulta` (consulta integrada `INT-01`). Ya están implementadas y probadas a través del Gateway las tres rutas de autenticación, `GET /api/v1/eventos`, `GET /api/v1/eventos/{id}` y `GET /api/consultas/evento/{id}`; quedan incluidas en el contrato, pero aún sin implementar, las operaciones `POST`, `PUT` y `DELETE` de borradores y las futuras operaciones de propuestas.
 
 | Método | Ruta externa | Servicio | Seguridad | Uso |
 | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@
 | GET | `/api/v1/borradores/{id}` | `servicio-eventos` | JWT Bearer | Consultar un borrador con autorización. |
 | PUT | `/api/v1/borradores/{id}` | `servicio-eventos` | JWT Bearer | Reemplazar su contenido editable. |
 | DELETE | `/api/v1/borradores/{id}` | `servicio-eventos` | JWT Bearer | Eliminar un borrador no enviado. |
-| GET | `/api/consultas/evento` | `servicio-consulta` | JWT Bearer | Verificación de integración `INT-01` en la PoC (sin prefijo `/api/v1/`). |
+| GET | `/api/consultas/evento/{id}` | `servicio-consulta` | JWT Bearer | Detalle de evento aprobado vía integración `INT-01` (implementado en la PoC, sin prefijo `/api/v1/`). |
 
 ## Reglas para implementar
 
@@ -94,7 +94,7 @@ Los bloques de autoría en `api/openapi.yaml` separan las operaciones de
 `servicio-eventos` (Jordan), `servicio-consulta` y `servicio-usuarios`
 (Washington Apunte) sin duplicar `paths` ni `components`. Las operaciones
 implementadas en los tres microservicios y enrutadas por el API Gateway
-cuentan con contratos alineados en la versión `2.2.0`.
+cuentan con contratos alineados en la versión `2.3.0`.
 
 ## Asistencia de IA
 
