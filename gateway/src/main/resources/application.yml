@@ -26,6 +26,7 @@ spring:
                     retries: 1
                     methods: GET
                     exceptions: [java.net.ConnectException]
+                    series: []
 
             - id: servicio-eventos
               uri: ${URI_SERVICIO_EVENTOS:http://localhost:8080}
@@ -41,6 +42,7 @@ spring:
                     retries: 1
                     methods: GET
                     exceptions: [java.net.ConnectException]
+                    series: []
 
             - id: servicio-consulta
               uri: ${URI_SERVICIO_CONSULTA:http://localhost:8081}
@@ -57,6 +59,7 @@ spring:
                     retries: 1
                     methods: GET
                     exceptions: [java.net.ConnectException]
+                    series: []
 
 management:
   endpoints:
