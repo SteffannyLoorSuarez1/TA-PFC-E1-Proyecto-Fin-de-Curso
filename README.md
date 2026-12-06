@@ -351,8 +351,8 @@ Stop-Process -Id <PID>
 ├── gateway/                        API Gateway Spring Cloud (puerto 8000)
 ├── docs/
 │   ├── main.tex, main.pdf          Informe del proyecto (fuente LaTeX y PDF)
-│   ├── secciones/                  Secciones 01 a 05 del informe
-│   ├── adr/                        ADR-001, ADR-002, ADR-003 y ADR-005
+│   ├── secciones/                  Parte I de E1 en secciones/e1/ y archivos e2-*.tex de la Parte II
+│   ├── adr/                        ADR-001 a ADR-005
 │   ├── api/                        Copia archivada del taller GA-TL-04
 │   ├── diagramas/                  Diagramas C4 en .drawio y .pdf
 │   └── referencias/                Bibliografía BibTeX (estilo IEEE)
@@ -368,11 +368,12 @@ Stop-Process -Id <PID>
 
 ## Informe
 
-El informe del proyecto es [`docs/main.pdf`](docs/main.pdf), organizado en `docs/secciones/` (`01-contexto.tex` a `05-plan-aportes.tex`), y se complementa con las decisiones de arquitectura en `docs/adr/`:
+El informe del proyecto es [`docs/main.pdf`](docs/main.pdf), un documento acumulativo compuesto por la Parte I (E1) y la Parte II (E2) en `docs/secciones/`, y se complementa con las decisiones de arquitectura en `docs/adr/`:
 
 - [`ADR-001`](docs/adr/ADR-001-estilo.md): estilo arquitectónico.
 - [`ADR-002`](docs/adr/ADR-002-comunicacion.md): comunicación síncrona REST/HTTP entre servicios.
 - [`ADR-003`](docs/adr/ADR-003-descomposicion.md): descomposición en tres microservicios detrás del API Gateway.
+- [ADR-004](docs/adr/ADR-004-comunicacion-sincrona-asincrona.md): comunicación síncrona y asíncrona (el uso de RabbitMQ está confirmado por el equipo, aunque todavía no está incluido en el Compose de esta PoC).
 - [`ADR-005`](docs/adr/ADR-005-contenerizacion.md): estrategia de contenerización con Docker Compose.
 
 Para compilar el documento acumulativo se utiliza pdfLaTeX, archivo principal
@@ -406,7 +407,7 @@ OpenAPI como evidencia de ejecución integrada de E2.
 
 La Entrega 2 cuenta con el flujo integrado en contenedores Docker Compose a través del API Gateway: registro y autenticación con JWT HS256 (`servicio-usuarios` con PostgreSQL y Flyway), consulta paginada de eventos aprobados (`servicio-eventos` con PostgreSQL, Flyway y datos de prueba del perfil `poc`), consulta integrada `INT-01` (`servicio-consulta`) y resiliencia en el Gateway (`401`, `503`, `504` y circuit breaker en Problem Details).
 
-No están implementados en esta entrega: las operaciones de escritura (`POST`, `PUT`, `DELETE`) de borradores, el flujo de propuestas, la base de datos propia de `servicio-consulta` con inscripciones y asistencias, ni la interfaz web en Angular 21. Los datos actuales son de prueba y no corresponden a usuarios reales.
+No están implementados en esta entrega: las operaciones de escritura (`POST`, `PUT`, `DELETE`) de borradores, el flujo de propuestas, la base de datos propia de `servicio-consulta` con inscripciones y asistencias, la mensajería asíncrona con RabbitMQ (`ADR-004`) ni la interfaz web en Angular 21. Los datos actuales son de prueba y no corresponden a usuarios reales.
 
 ## Forma de trabajo con Git
 
