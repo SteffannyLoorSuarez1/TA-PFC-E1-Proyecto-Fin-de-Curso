@@ -1,0 +1,21 @@
+\section{Análisis CAP y PACELC}
+
+El teorema CAP~\cite{gilbert2002} dice que, si se corta la comunicación entre partes de un sistema distribuido (partición, P), hay que elegir entre consistencia (C) y disponibilidad (A). PACELC~\cite{abadi2012} agrega que, si no hay partición (E, del inglés \emph{else}), hay que elegir entre baja latencia (L) y consistencia (C). En SREI cada servicio tendrá una sola base PostgreSQL, sin réplicas, así que la partición que nos importa es la que ocurre entre servicios, no entre copias de una base. Laigner et al. encontraron que, al manejar los datos en microservicios, aparecen retos que no se resuelven solo con ingeniería de software~\cite{laigner2021}. En la Tabla~\ref{tab:cap} analizamos los tres datos críticos, uno por cada base de datos del diagrama de contenedores (Figura~\ref{fig:c4-contenedores}).
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Análisis CAP y PACELC de los datos críticos de SREI. Fuente: elaboración propia.}
+\label{tab:cap}
+\setlength{\anchotabla}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{tabular}{P{0.18440\anchotabla}P{0.16312\anchotabla}P{0.17021\anchotabla}P{0.17021\anchotabla}P{0.31206\anchotabla}}
+\toprule
+Dato crítico & Dónde vive & Con partición (CAP) & Sin partición (PACELC) & Justificación \\
+\midrule
+Estado de los eventos (propuesto, aprobado, publicado) & BD de eventos, propia de servicio-eventos (prevista) & PC: mejor un error que un evento desactualizado. & EC: cada consulta lee el estado actual. & Un evento desactualizado puede llevar a un estudiante a confirmar asistencia con datos que ya cambiaron. Hoy servicio-consulta no guarda copia y, si no alcanza a servicio-eventos, devuelve un error (\mbox{ADR-001}, \mbox{RNF-02}). El costo es la latencia de \mbox{INT-01} (\mbox{RNF-01}). \\
+Inscripciones y confirmación de asistencia & BD de inscripciones, propia de servicio-consulta (prevista) & PC: mejor no inscribir que inscribir sin comprobar. & EC: la segunda inscripción espera a la primera. & Si un evento tiene cupo y queda uno solo, de dos inscripciones a la vez solo una debe confirmarse. Previsto: revisar el cupo y guardar la inscripción en una sola transacción. Sin servicio-eventos no se inscribe, porque no se puede comprobar que el evento sigue publicado. \\
+Usuarios y credenciales & BD de usuarios, propia de servicio-usuarios (prevista) & PC: mejor rechazar que aceptar datos viejos. & EC: cada validación lee el usuario actual. & Un usuario deshabilitado o con otro rol no debe seguir actuando con datos viejos. Previsto: servicio-consulta valida al usuario en cada petición con servicio-usuarios (\mbox{INT-02}) y, si no lo alcanza, la rechaza. El costo es una llamada más por petición. \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,107 @@
+\section{Comunicación síncrona y asíncrona}
+\label{sec:e2-mensajeria}
+\subsection{Decisión del equipo y alcance de E2}
+El equipo mantiene RabbitMQ como broker, el exchange \texttt{srei.eventos} de tipo \texttt{topic} y los eventos \texttt{evento.aprobado}, \texttt{evento.actualizado} y \texttt{evento.cancelado}. La confirmación transmitida para esta revisión se conserva en \path{docs/fuentes/acuerdo-mensajeria-E2.txt}. Su alcance mínimo de prueba de concepto es disponer del broker operativo y declarar el exchange; la publicación y el consumo completos corresponden a una etapa posterior.
+
+La decisión tecnológica y ese alcance están confirmados. Los campos de los mensajes y las políticas de recuperación que siguen son una propuesta técnica registrada en \path{docs/adr/ADR-004-comunicacion-sincrona-asincrona.md}. El Compose integrado revisado no contiene RabbitMQ, aunque la encargada informa que estuvo incluido en su versión inicial. Por ello, la elección del broker se distingue de la evidencia de ejecución del entorno integrado.
+
+\subsection{Responsabilidades y canales}
+Servicio-eventos es dueño del evento académico y productor previsto de sus cambios. Servicio-consulta es consumidor previsto para mantener datos de lectura. Gateway conserva las llamadas HTTP: la mensajería no reemplaza el inicio de sesión ni una consulta que necesita una respuesta inmediata. El cliente distingue la confirmación de una solicitud de la propagación posterior de su cambio.
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-8\tabcolsep\relax}
+\begin{longtable}{P{0.14\anchotabla}P{0.27\anchotabla}P{0.17\anchotabla}P{0.42\anchotabla}}
+\caption{Canales de E2 y continuidad de las interacciones de E1.}\\
+\toprule Canal & Origen y destino & Mecanismo & Información y alcance\\\midrule
+\endfirsthead
+\toprule Canal & Origen y destino & Mecanismo & Información y alcance\\\midrule
+\endhead
+E2-CG & Cliente a Gateway. & HTTP síncrono. & Solicitud de API y token; entrada de la PoC por 8000. La presencia de HTTP local no acredita TLS de producción.\\
+E2-GE & Gateway a eventos. & HTTP síncrono. & Rutas de eventos, borradores y propuestas; las operaciones disponibles dependen del contrato y del código.\\
+E2-GU & Gateway a usuarios. & HTTP síncrono. & Registro, login y refresh en código; los prefijos administrativos no demuestran todas sus operaciones.\\
+E2-GC & Gateway a consulta. & HTTP síncrono. & Rutas de participación e informes previstas. El consumidor de E1 conserva \path{/api/consultas/evento}.\\
+INT-01 & Consulta a eventos. & REST/HTTP síncrono. & El código conserva GET \path{/api/eventos/prueba}; migrarlo al recurso v1 no se da por ejecutado. Conserva límites de conexión y lectura.\\
+INT-02 & Consulta a usuarios. & REST/HTTP síncrono previsto. & Validación de usuarios prevista en el análisis histórico; no equivale al filtro JWT ya incorporado al Gateway.\\
+INT-03 & Eventos a proveedor de imágenes. & HTTPS/REST previsto. & La integración externa de imágenes no queda especificada por los tres eventos de cambio del evento académico.\\
+INT-07 y 09 & Eventos y usuarios a sus bases. & JDBC síncrono. & Persistencia en bases propias; estas dependencias están configuradas en el Compose revisado.\\
+INT-08 & Consulta a su base. & JDBC síncrono previsto. & Propiedad de inscripciones en el diseño; su base no está incluida en el Compose revisado.\\
+E2-A1 & Eventos a RabbitMQ. & AMQP asíncrono propuesto. & Publicación de cambios hacia \texttt{srei.eventos}. No forma parte de la ejecución mínima confirmada.\\
+E2-A2 & Cola de consulta a consulta. & AMQP asíncrono propuesto. & Actualización de lectura y confirmación de procesamiento. Depende de declarar cola y bindings además del exchange.\\
+\bottomrule
+\end{longtable}}
+
+Los flujos web de INT-04 a INT-06 conservan su destino de negocio, pero ahora atraviesan E2-CG y el tramo correspondiente del Gateway. Esta descomposición hace explícito el salto intermedio, sin reutilizar los identificadores históricos para otra relación no equivalente. No se mantiene acceso directo del cliente a los puertos internos como entrada de la PoC integrada.
+
+\subsection{Eventos y consumidor previsto}
+La clave de enrutamiento coincide con el nombre del evento. El exchange \texttt{topic} permite vincular colas por claves; se propone enlazar una cola de consulta con las tres claves exactas, evitando depender de que la aplicación comparta una base con eventos~\cite{rabbitExchanges}.
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-6\tabcolsep\relax}
+\begin{longtable}{P{0.26\anchotabla}P{0.37\anchotabla}P{0.37\anchotabla}}
+\caption{Eventos acordados y efecto propuesto en servicio-consulta.}\\
+\toprule Evento & Cuándo lo produce eventos & Para qué lo consume consulta\\\midrule
+\endfirsthead
+\toprule Evento & Cuándo lo produce eventos & Para qué lo consume consulta\\\midrule
+\endhead
+\texttt{evento.aprobado} & Tras confirmar la aprobación del evento en la base del productor. & Incorporar su representación de lectura para consultas y estadísticas.\\
+\texttt{evento.actualizado} & Tras confirmar un cambio en los datos de un evento aprobado. & Sustituir la representación de lectura por la versión más reciente.\\
+\texttt{evento.cancelado} & Tras confirmar la cancelación del evento. & Invalidar su disponibilidad; conservar el historial de participación, sin borrar inscripciones automáticamente.\\
+\bottomrule
+\end{longtable}}
+
+La representación de lectura acepta consistencia eventual. No se usa como garantía de cupo ni como autorización para registrar una inscripción durante una partición. Resolver el último cupo exige una regla de negocio y una operación coherente con el servicio dueño del dato, que estos mensajes por sí solos no proporcionan. Del mismo modo, StRS-006 requiere un disparador temporal y un mecanismo de entrega de notificaciones dentro de treinta días: los cambios de estado no acreditan por sí solos esa funcionalidad.
+
+\subsection{Esquema propuesto de los mensajes}
+El archivo \path{api/eventos.schema.json} expresa las tres variantes mediante JSON Schema 2020-12. No sustituye \path{api/openapi.yaml}, que describe las operaciones HTTP. Cada variante exige un sobre común y restringe su cuerpo de datos; los nombres y tipos son decisiones de contrato propuestas para revisión del equipo.
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-6\tabcolsep\relax}
+\begin{longtable}{P{0.24\anchotabla}P{0.20\anchotabla}P{0.56\anchotabla}}
+\caption{Sobre común de los tres eventos.}\\
+\toprule Campo & Tipo & Regla de diseño\\\midrule
+\endfirsthead
+\toprule Campo & Tipo & Regla de diseño\\\midrule
+\endhead
+\texttt{eventId} & UUID. & Identifica el mensaje lógico. Un reintento conserva este valor.\\
+\texttt{tipo} & Texto cerrado. & Una de las tres claves acordadas; debe coincidir con la clave de enrutamiento.\\
+\texttt{versionEsquema} & Entero, valor 1. & Identifica esta estructura de contrato. Un cambio incompatible exige revisar la versión.\\
+\texttt{ocurridoEn} & Fecha y hora con zona. & Momento del cambio en el productor, no momento de recepción.\\
+\texttt{productor} & Texto fijo. & \texttt{servicio-eventos}; no es una identidad suministrada libremente por clientes HTTP.\\
+\texttt{eventoId} & Entero positivo. & Identificador del evento académico, distinto del identificador del mensaje.\\
+\texttt{versionEvento} & Entero positivo. & Secuencia de cambios del agregado para reconocer información anterior.\\
+\texttt{datos} & Objeto específico. & Campos permitidos para aprobado, actualizado o cancelado.\\
+\bottomrule
+\end{longtable}}
+
+Los mensajes aprobado y actualizado proponen \texttt{nombre}, \texttt{fechaInicio}, \texttt{fechaFin}, \texttt{ubicacion}, \texttt{aforo} y \texttt{estado=APROBADO}. El aforo es positivo y las fechas contienen zona horaria; la relación de fin posterior a inicio es una validación adicional de dominio. La variante cancelado propone \texttt{estado=CANCELADO} y \texttt{motivo} no vacío. No se incluyen tokens, credenciales, cédulas ni listas de asistentes.
+
+El siguiente ejemplo describe la estructura del mensaje de cancelación; no es una salida capturada de RabbitMQ:
+\begin{lstlisting}
+{
+  "eventId": "bc20a310-f3a4-4b8b-935a-10a05d240102",
+  "tipo": "evento.cancelado",
+  "versionEsquema": 1,
+  "ocurridoEn": "2026-12-05T20:02:00-05:00",
+  "productor": "servicio-eventos",
+  "eventoId": 101,
+  "versionEvento": 3,
+  "datos": {
+    "estado": "CANCELADO",
+    "motivo": "Cambio de programacion institucional."
+  }
+}
+\end{lstlisting}
+
+\subsection{Consumidor caído, repetición y errores}
+Para la implementación posterior se propone la cola durable \texttt{srei.consulta.eventos}, el exchange durable y mensajes persistentes, con topología declarada antes de publicar. La intención de publicación se guarda junto con el cambio de negocio en una salida transaccional de eventos; el envío se reintenta con el mismo \texttt{eventId}. Esta es una propuesta de recuperación, no una tabla ni un proceso ya incorporados al código.
+
+Una confirmación del publicador no certifica que consulta haya terminado su trabajo. Consulta confirma después de persistir su actualización; la pérdida de conexión puede provocar una nueva entrega~\cite{rabbitConfirms}. Se propone registrar \texttt{eventId} y aplicar la actualización de lectura de forma atómica. Un identificador ya procesado no repite el efecto y una versión anterior del agregado no reemplaza una posterior.
+
+Si consulta está apagada, los mensajes solo pueden esperar en una cola existente, vinculada y con almacenamiento disponible. Declarar únicamente el exchange en la PoC no demuestra esa conservación. La implementación del publicador debe reconocer mensajes sin destino y conservar su salida para recuperación, en vez de asumir que todo envío llegó a una cola.
+
+Los errores transitorios tendrán repetición acotada. Para mensajes no procesables se propone \texttt{srei.eventos.dlx} con destino \texttt{srei.consulta.eventos.dlq}; la política de dead lettering debe configurarse y verificarse~\cite{rabbitDlx}. Un rechazo no prueba por sí mismo que exista una cola de fallos. Los mensajes rechazados por esquema no deben entrar en un ciclo infinito de reencolado. No se promete una semántica de exactamente una entrega.
+
+\subsection{Comprobación documental y límite de la PoC}
+La comprobación de \path{api/eventos.schema.json} aceptó tres ejemplos válidos y rechazó siete casos negativos: tipo desconocido, UUID inválido, versión del agregado no positiva, versión de esquema distinta, fecha inválida, estado incompatible y un campo extra no permitido. El comando reproducible es \texttt{python api/validar-eventos.py}; el registro de alcance está en \path{docs/fuentes/validacion-esquemas-eventos.json}. Este resultado valida estructuras, no un broker.
+
+La prueba mínima acordada debe mostrar RabbitMQ saludable y el exchange \texttt{srei.eventos} de tipo \texttt{topic} en el entorno de Compose. El archivo integrado consultado no contiene el broker, por lo que esta revisión no acredita su arranque ni la declaración del exchange. Publicación, consumo, caída del consumidor, repetición, persistencia y DLQ requieren evidencia propia cuando se implementen. Ninguna captura de los GET del contrato REST sustituye esas comprobaciones.

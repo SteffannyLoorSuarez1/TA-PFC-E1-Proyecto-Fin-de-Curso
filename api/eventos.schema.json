@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SREI: propuesta de contrato de eventos de E2",
+  "description": "Esquemas propuestos para el diseño confirmado de RabbitMQ. No acreditan publicación o consumo implementados. fechaFin posterior a fechaInicio es validación de dominio adicional.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "tipo",
+        "versionEsquema",
+        "ocurridoEn",
+        "productor",
+        "eventoId",
+        "versionEvento",
+        "datos"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tipo": {
+          "const": "evento.aprobado"
+        },
+        "versionEsquema": {
+          "const": 1
+        },
+        "ocurridoEn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "productor": {
+          "const": "servicio-eventos"
+        },
+        "eventoId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "versionEvento": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "datos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nombre",
+            "fechaInicio",
+            "fechaFin",
+            "ubicacion",
+            "aforo",
+            "estado"
+          ],
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fechaInicio": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "fechaFin": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ubicacion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aforo": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "estado": {
+              "const": "APROBADO"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "tipo",
+        "versionEsquema",
+        "ocurridoEn",
+        "productor",
+        "eventoId",
+        "versionEvento",
+        "datos"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tipo": {
+          "const": "evento.actualizado"
+        },
+        "versionEsquema": {
+          "const": 1
+        },
+        "ocurridoEn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "productor": {
+          "const": "servicio-eventos"
+        },
+        "eventoId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "versionEvento": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "datos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nombre",
+            "fechaInicio",
+            "fechaFin",
+            "ubicacion",
+            "aforo",
+            "estado"
+          ],
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fechaInicio": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "fechaFin": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ubicacion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aforo": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "estado": {
+              "const": "APROBADO"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "tipo",
+        "versionEsquema",
+        "ocurridoEn",
+        "productor",
+        "eventoId",
+        "versionEvento",
+        "datos"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tipo": {
+          "const": "evento.cancelado"
+        },
+        "versionEsquema": {
+          "const": 1
+        },
+        "ocurridoEn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "productor": {
+          "const": "servicio-eventos"
+        },
+        "eventoId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "versionEvento": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "datos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estado",
+            "motivo"
+          ],
+          "properties": {
+            "estado": {
+              "const": "CANCELADO"
+            },
+            "motivo": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "eventId": "bc20a310-f3a4-4b8b-935a-10a05d240100",
+      "tipo": "evento.aprobado",
+      "versionEsquema": 1,
+      "ocurridoEn": "2026-12-05T20:00:00-05:00",
+      "productor": "servicio-eventos",
+      "eventoId": 101,
+      "versionEvento": 1,
+      "datos": {
+        "nombre": "Encuentro de saberes interculturales",
+        "fechaInicio": "2026-12-10T09:00:00-05:00",
+        "fechaFin": "2026-12-10T12:00:00-05:00",
+        "ubicacion": "Auditorio universitario, Quevedo",
+        "aforo": 120,
+        "estado": "APROBADO"
+      }
+    },
+    {
+      "eventId": "bc20a310-f3a4-4b8b-935a-10a05d240101",
+      "tipo": "evento.actualizado",
+      "versionEsquema": 1,
+      "ocurridoEn": "2026-12-05T20:01:00-05:00",
+      "productor": "servicio-eventos",
+      "eventoId": 101,
+      "versionEvento": 2,
+      "datos": {
+        "nombre": "Encuentro de saberes interculturales",
+        "fechaInicio": "2026-12-10T09:00:00-05:00",
+        "fechaFin": "2026-12-10T12:00:00-05:00",
+        "ubicacion": "Auditorio universitario, Quevedo",
+        "aforo": 120,
+        "estado": "APROBADO"
+      }
+    },
+    {
+      "eventId": "bc20a310-f3a4-4b8b-935a-10a05d240102",
+      "tipo": "evento.cancelado",
+      "versionEsquema": 1,
+      "ocurridoEn": "2026-12-05T20:02:00-05:00",
+      "productor": "servicio-eventos",
+      "eventoId": 101,
+      "versionEvento": 3,
+      "datos": {
+        "estado": "CANCELADO",
+        "motivo": "Cambio de programación institucional."
+      }
+    }
+  ]
+}
