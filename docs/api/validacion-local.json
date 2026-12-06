@@ -1,0 +1,30 @@
+{
+  "operaciones": 6,
+  "ejemplos_respuesta": 34,
+  "ejemplos_solicitud": 2,
+  "parametros": 9,
+  "resultado": "sin errores",
+  "openapi": "3.0.3",
+  "coleccion": "válida contra el esquema oficial Postman 2.1",
+  "swagger_editor": {
+    "version": "5.11.3",
+    "contrato": "0.2.0",
+    "carga": "verificada en la interfaz",
+    "errores_visibles": 0,
+    "captura_con_fecha_y_hora": "revisada visualmente",
+    "archivo_captura": "docs/api/validacion-swagger.png",
+    "fecha_visible_sistema": "2026-12-04",
+    "hora_visible_sistema": "20:49",
+    "sha256_captura": "aa249fac73fd1768537b806f76a893bec2a71ddb545491dd4fcf9eccb7d97f8a"
+  },
+  "servidor_ejecutado": false,
+  "postman_exportacion_aplicacion": {
+    "operaciones": 6,
+    "respuestas": 34,
+    "ejemplos_conservados": true,
+    "esquema_postman": "2.1 válido",
+    "token_vacio": true,
+    "exportador": "Postman/11.86.5",
+    "normalizacion": "Postman decodifica los caracteres de fecha en la URL raw; los parámetros conservan sus valores"
+  }
+}

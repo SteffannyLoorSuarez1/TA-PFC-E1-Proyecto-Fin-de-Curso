@@ -1,0 +1,2086 @@
+{
+  "info": {
+    "_postman_id": "874024b0-ac46-4f8d-8e97-debd97e827aa",
+    "name": "SREI - GA-TL-04 - Servicio de eventos",
+    "description": "Contrato de diseño 0.2.0. Importar también el entorno. Ejemplos documentales, no respuestas de un servidor ejecutado. Para POST reutilizar la clave solo en reintentos; elegir otra para una creación nueva. El 404 de POST exige haber eliminado el recurso de una clave vigente; el 404 del listado representa una ruta no disponible en el Gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51796892",
+    "_collection_link": "https://go.postman.co/collection/51796892-874024b0-ac46-4f8d-8e97-debd97e827aa?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GET /api/v1/eventos",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/eventos?pagina=1&limite=10&desde=2026-12-01T00:00:00-05:00&hasta=2027-01-01T00:00:00-05:00",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos"
+          ],
+          "query": [
+            {
+              "key": "pagina",
+              "value": "1"
+            },
+            {
+              "key": "limite",
+              "value": "10"
+            },
+            {
+              "key": "desde",
+              "value": "2026-12-01T00:00:00-05:00"
+            },
+            {
+              "key": "hasta",
+              "value": "2027-01-01T00:00:00-05:00"
+            }
+          ]
+        },
+        "description": "Devuelve únicamente eventos aprobados. Filtra fechaInicio en el intervalo\n[desde, hasta), cuando se proporcionan los límites. Si se envían ambos,\nhasta debe ser posterior a desde. Ordena por fechaInicio ascendente y,\nen caso de empate, por id ascendente. Un resultado vacío devuelve 200.\n"
+      },
+      "response": [
+        {
+          "name": "200 - Página de eventos; datos puede ser un arreglo vacío.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos?pagina=1&limite=10&desde=2026-12-01T00:00:00-05:00&hasta=2027-01-01T00:00:00-05:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-12-01T00:00:00-05:00"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2027-01-01T00:00:00-05:00"
+                }
+              ]
+            },
+            "description": "Devuelve únicamente eventos aprobados. Filtra fechaInicio en el intervalo\n[desde, hasta), cuando se proporcionan los límites. Si se envían ambos,\nhasta debe ser posterior a desde. Ordena por fechaInicio ascendente y,\nen caso de empate, por id ascendente. Un resultado vacío devuelve 200.\n"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"datos\": [\n    {\n      \"id\": 101,\n      \"titulo\": \"Encuentro de saberes interculturales\",\n      \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n      \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n      \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n      \"lugar\": \"Auditorio universitario, Quevedo\",\n      \"aforo\": 120,\n      \"estado\": \"APROBADO\"\n    }\n  ],\n  \"pagina\": 1,\n  \"limite\": 10,\n  \"total\": 1,\n  \"totalPaginas\": 1\n}"
+        },
+        {
+          "name": "400 - Parámetros inválidos o intervalo de fechas inconsistente.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos?pagina=0&limite=10&desde=2026-12-01T00:00:00-05:00&hasta=2027-01-01T00:00:00-05:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-12-01T00:00:00-05:00"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2027-01-01T00:00:00-05:00"
+                }
+              ]
+            },
+            "description": "Devuelve únicamente eventos aprobados. Filtra fechaInicio en el intervalo\n[desde, hasta), cuando se proporcionan los límites. Si se envían ambos,\nhasta debe ser posterior a desde. Ordena por fechaInicio ascendente y,\nen caso de empate, por id ascendente. Un resultado vacío devuelve 200.\n"
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Revise los parámetros de la solicitud.\",\n  \"detalles\": [\n    {\n      \"campo\": \"pagina\",\n      \"mensaje\": \"Debe ser un entero mayor o igual que 1.\"\n    }\n  ],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c001\"\n}"
+        },
+        {
+          "name": "404 - Ruta no disponible en el API Gateway. La ausencia de coincidencias\nen el calendario devuelve 200 con datos vacío.\n",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos?pagina=1&limite=10&desde=2026-12-01T00:00:00-05:00&hasta=2027-01-01T00:00:00-05:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-12-01T00:00:00-05:00"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2027-01-01T00:00:00-05:00"
+                }
+              ]
+            },
+            "description": "Devuelve únicamente eventos aprobados. Filtra fechaInicio en el intervalo\n[desde, hasta), cuando se proporcionan los límites. Si se envían ambos,\nhasta debe ser posterior a desde. Ordena por fechaInicio ascendente y,\nen caso de empate, por id ascendente. Un resultado vacío devuelve 200.\n"
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RUTA_NO_ENCONTRADA\",\n  \"mensaje\": \"La ruta solicitada no está disponible.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c002\"\n}"
+        },
+        {
+          "name": "500 - Error inesperado del servidor, sin detalles internos.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos?pagina=1&limite=10&desde=2026-12-01T00:00:00-05:00&hasta=2027-01-01T00:00:00-05:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-12-01T00:00:00-05:00"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2027-01-01T00:00:00-05:00"
+                }
+              ]
+            },
+            "description": "Devuelve únicamente eventos aprobados. Filtra fechaInicio en el intervalo\n[desde, hasta), cuando se proporcionan los límites. Si se envían ambos,\nhasta debe ser posterior a desde. Ordena por fechaInicio ascendente y,\nen caso de empate, por id ascendente. Un resultado vacío devuelve 200.\n"
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la solicitud.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c006\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/eventos/borradores/{id}",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos",
+            "borradores",
+            "{{borradorId}}"
+          ]
+        },
+        "description": "Requiere un JWT válido. Solo el propietario del borrador o un usuario\nde coordinación autorizado puede consultarlo. La autorización debe\nverificarse en el servidor para cada solicitud.\n"
+      },
+      "response": [
+        {
+          "name": "200 - Borrador recuperado correctamente.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Requiere un JWT válido. Solo el propietario del borrador o un usuario\nde coordinación autorizado puede consultarlo. La autorización debe\nverificarse en el servidor para cada solicitud.\n"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 25,\n  \"propietarioId\": 7,\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\",\n  \"estado\": \"BORRADOR\",\n  \"actualizadoEn\": \"2026-12-04T10:00:00-05:00\"\n}"
+        },
+        {
+          "name": "400 - El identificador no es un entero positivo.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "0"
+              ]
+            },
+            "description": "Requiere un JWT válido. Solo el propietario del borrador o un usuario\nde coordinación autorizado puede consultarlo. La autorización debe\nverificarse en el servidor para cada solicitud.\n"
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Revise el identificador del borrador.\",\n  \"detalles\": [\n    {\n      \"campo\": \"id\",\n      \"mensaje\": \"Debe ser un entero mayor o igual que 1.\"\n    }\n  ],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c007\"\n}"
+        },
+        {
+          "name": "401 - JWT ausente, inválido o vencido.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Requiere un JWT válido. Solo el propietario del borrador o un usuario\nde coordinación autorizado puede consultarlo. La autorización debe\nverificarse en el servidor para cada solicitud.\n"
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c003\"\n}"
+        },
+        {
+          "name": "403 - Usuario autenticado sin permiso para consultar este borrador.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Requiere un JWT válido. Solo el propietario del borrador o un usuario\nde coordinación autorizado puede consultarlo. La autorización debe\nverificarse en el servidor para cada solicitud.\n"
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para consultar este borrador.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c004\"\n}"
+        },
+        {
+          "name": "404 - No existe un borrador con el identificador indicado.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "999999"
+              ]
+            },
+            "description": "Requiere un JWT válido. Solo el propietario del borrador o un usuario\nde coordinación autorizado puede consultarlo. La autorización debe\nverificarse en el servidor para cada solicitud.\n"
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"BORRADOR_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el borrador solicitado.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c005\"\n}"
+        },
+        {
+          "name": "500 - Error inesperado del servidor, sin detalles internos.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Requiere un JWT válido. Solo el propietario del borrador o un usuario\nde coordinación autorizado puede consultarlo. La autorización debe\nverificarse en el servidor para cada solicitud.\n"
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la solicitud.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c006\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "PUT /api/v1/eventos/borradores/{id}",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 150,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos",
+            "borradores",
+            "{{borradorId}}"
+          ]
+        },
+        "description": "Solo el propietario con permiso de edición puede modificarlo. Reemplaza todo el contenido editable; los campos opcionales omitidos se eliminan. Conserva id, propietarioId y estado; actualizadoEn cambia solo cuando cambia el contenido. No crea recursos inexistentes ni envía propuestas. Los cambios simultáneos se resuelven con la última escritura válida."
+      },
+      "response": [
+        {
+          "name": "200 - Contenido reemplazado correctamente.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 150,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de edición puede modificarlo. Reemplaza todo el contenido editable; los campos opcionales omitidos se eliminan. Conserva id, propietarioId y estado; actualizadoEn cambia solo cuando cambia el contenido. No crea recursos inexistentes ni envía propuestas. Los cambios simultáneos se resuelven con la última escritura válida."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 25,\n  \"propietarioId\": 7,\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 150,\n  \"correoContacto\": \"organizacion@example.com\",\n  \"estado\": \"BORRADOR\",\n  \"actualizadoEn\": \"2026-12-04T10:15:00-05:00\"\n}"
+        },
+        {
+          "name": "400 - Identificador o cuerpo inválido.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 0,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de edición puede modificarlo. Reemplaza todo el contenido editable; los campos opcionales omitidos se eliminan. Conserva id, propietarioId y estado; actualizadoEn cambia solo cuando cambia el contenido. No crea recursos inexistentes ni envía propuestas. Los cambios simultáneos se resuelven con la última escritura válida."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Revise el contenido del borrador.\",\n  \"detalles\": [\n    {\n      \"campo\": \"aforo\",\n      \"mensaje\": \"Debe ser un entero mayor o igual que 1.\"\n    }\n  ],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c013\"\n}"
+        },
+        {
+          "name": "401 - JWT ausente, inválido o vencido.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 150,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de edición puede modificarlo. Reemplaza todo el contenido editable; los campos opcionales omitidos se eliminan. Conserva id, propietarioId y estado; actualizadoEn cambia solo cuando cambia el contenido. No crea recursos inexistentes ni envía propuestas. Los cambios simultáneos se resuelven con la última escritura válida."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c003\"\n}"
+        },
+        {
+          "name": "403 - El usuario no es propietario o carece del permiso de edición.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 150,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de edición puede modificarlo. Reemplaza todo el contenido editable; los campos opcionales omitidos se eliminan. Conserva id, propietarioId y estado; actualizadoEn cambia solo cuando cambia el contenido. No crea recursos inexistentes ni envía propuestas. Los cambios simultáneos se resuelven con la última escritura válida."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para modificar este borrador.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c004\"\n}"
+        },
+        {
+          "name": "404 - No existe un borrador con el identificador indicado.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 150,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "999999"
+              ]
+            },
+            "description": "Solo el propietario con permiso de edición puede modificarlo. Reemplaza todo el contenido editable; los campos opcionales omitidos se eliminan. Conserva id, propietarioId y estado; actualizadoEn cambia solo cuando cambia el contenido. No crea recursos inexistentes ni envía propuestas. Los cambios simultáneos se resuelven con la última escritura válida."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"BORRADOR_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el borrador solicitado.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c005\"\n}"
+        },
+        {
+          "name": "500 - Error inesperado del servidor, sin detalles internos.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 150,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de edición puede modificarlo. Reemplaza todo el contenido editable; los campos opcionales omitidos se eliminan. Conserva id, propietarioId y estado; actualizadoEn cambia solo cuando cambia el contenido. No crea recursos inexistentes ni envía propuestas. Los cambios simultáneos se resuelven con la última escritura válida."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la solicitud.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c006\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/v1/eventos/borradores/{id}",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos",
+            "borradores",
+            "{{borradorId}}"
+          ]
+        },
+        "description": "Solo el propietario con permiso de eliminación puede eliminar un borrador. No elimina eventos publicados ni propuestas enviadas. Un borrador eliminado deja de ser consultable; repetir DELETE devuelve 404 y mantiene el estado eliminado."
+      },
+      "response": [
+        {
+          "name": "200 - Borrador eliminado.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de eliminación puede eliminar un borrador. No elimina eventos publicados ni propuestas enviadas. Un borrador eliminado deja de ser consultable; repetir DELETE devuelve 404 y mantiene el estado eliminado."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 25,\n  \"mensaje\": \"Borrador eliminado correctamente.\"\n}"
+        },
+        {
+          "name": "400 - El identificador no es un entero positivo.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "0"
+              ]
+            },
+            "description": "Solo el propietario con permiso de eliminación puede eliminar un borrador. No elimina eventos publicados ni propuestas enviadas. Un borrador eliminado deja de ser consultable; repetir DELETE devuelve 404 y mantiene el estado eliminado."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Revise el identificador del borrador.\",\n  \"detalles\": [\n    {\n      \"campo\": \"id\",\n      \"mensaje\": \"Debe ser un entero mayor o igual que 1.\"\n    }\n  ],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c007\"\n}"
+        },
+        {
+          "name": "401 - JWT ausente, inválido o vencido.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de eliminación puede eliminar un borrador. No elimina eventos publicados ni propuestas enviadas. Un borrador eliminado deja de ser consultable; repetir DELETE devuelve 404 y mantiene el estado eliminado."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c003\"\n}"
+        },
+        {
+          "name": "403 - El usuario no es propietario o carece del permiso de eliminación.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de eliminación puede eliminar un borrador. No elimina eventos publicados ni propuestas enviadas. Un borrador eliminado deja de ser consultable; repetir DELETE devuelve 404 y mantiene el estado eliminado."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para eliminar este borrador.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c004\"\n}"
+        },
+        {
+          "name": "404 - No existe un borrador con el identificador indicado.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "999999"
+              ]
+            },
+            "description": "Solo el propietario con permiso de eliminación puede eliminar un borrador. No elimina eventos publicados ni propuestas enviadas. Un borrador eliminado deja de ser consultable; repetir DELETE devuelve 404 y mantiene el estado eliminado."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"BORRADOR_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el borrador solicitado.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c005\"\n}"
+        },
+        {
+          "name": "500 - Error inesperado del servidor, sin detalles internos.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores/{{borradorId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores",
+                "{{borradorId}}"
+              ]
+            },
+            "description": "Solo el propietario con permiso de eliminación puede eliminar un borrador. No elimina eventos publicados ni propuestas enviadas. Un borrador eliminado deja de ser consultable; repetir DELETE devuelve 404 y mantiene el estado eliminado."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la solicitud.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c006\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET /api/v1/eventos/{id}",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/eventos/{{eventoId}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos",
+            "{{eventoId}}"
+          ]
+        },
+        "description": "Solo devuelve eventos aprobados. Si el identificador no existe o corresponde a un evento no publicado, responde 404."
+      },
+      "response": [
+        {
+          "name": "200 - Evento aprobado recuperado.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/{{eventoId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "{{eventoId}}"
+              ]
+            },
+            "description": "Solo devuelve eventos aprobados. Si el identificador no existe o corresponde a un evento no publicado, responde 404."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 101,\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"estado\": \"APROBADO\"\n}"
+        },
+        {
+          "name": "400 - Identificador inválido.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "0"
+              ]
+            },
+            "description": "Solo devuelve eventos aprobados. Si el identificador no existe o corresponde a un evento no publicado, responde 404."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Revise el identificador del evento.\",\n  \"detalles\": [\n    {\n      \"campo\": \"id\",\n      \"mensaje\": \"Debe ser un entero mayor o igual que 1.\"\n    }\n  ],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c008\"\n}"
+        },
+        {
+          "name": "404 - Evento inexistente o no publicado.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "999999"
+              ]
+            },
+            "description": "Solo devuelve eventos aprobados. Si el identificador no existe o corresponde a un evento no publicado, responde 404."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"EVENTO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el evento solicitado.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c009\"\n}"
+        },
+        {
+          "name": "500 - Error inesperado del servidor, sin detalles internos.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/{{eventoId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "{{eventoId}}"
+              ]
+            },
+            "description": "Solo devuelve eventos aprobados. Si el identificador no existe o corresponde a un evento no publicado, responde 404."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la solicitud.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c006\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "POST /api/v1/eventos/borradores",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/eventos/borradores",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos",
+            "borradores"
+          ]
+        },
+        "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+      },
+      "response": [
+        {
+          "name": "201 - Borrador creado.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores"
+              ]
+            },
+            "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/eventos/borradores/25"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 25,\n  \"propietarioId\": 7,\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\",\n  \"estado\": \"BORRADOR\",\n  \"actualizadoEn\": \"2026-12-04T10:00:00-05:00\"\n}"
+        },
+        {
+          "name": "200 - Reintento de la misma creación, sin duplicar el borrador.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores"
+              ]
+            },
+            "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/eventos/borradores/25"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 25,\n  \"propietarioId\": 7,\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\",\n  \"estado\": \"BORRADOR\",\n  \"actualizadoEn\": \"2026-12-04T10:00:00-05:00\"\n}"
+        },
+        {
+          "name": "400 - Cuerpo inválido o clave de idempotencia ausente o inválida.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores"
+              ]
+            },
+            "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Revise el contenido del borrador.\",\n  \"detalles\": [\n    {\n      \"campo\": \"titulo\",\n      \"mensaje\": \"El título es obligatorio y no puede estar vacío.\"\n    }\n  ],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c010\"\n}"
+        },
+        {
+          "name": "401 - JWT ausente, inválido o vencido.",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores"
+              ]
+            },
+            "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c003\"\n}"
+        },
+        {
+          "name": "403 - El usuario carece de permiso para proponer eventos.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores"
+              ]
+            },
+            "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para crear borradores.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c011\"\n}"
+        },
+        {
+          "name": "404 - El borrador asociado a una clave todavía vigente fue eliminado. Utilice una clave nueva para otra creación.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores"
+              ]
+            },
+            "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"BORRADOR_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el borrador solicitado.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c005\"\n}"
+        },
+        {
+          "name": "500 - Error inesperado del servidor, sin detalles internos.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Encuentro de saberes interculturales\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores"
+              ]
+            },
+            "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la solicitud.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c006\"\n}"
+        },
+        {
+          "name": "409 - La clave vigente ya se utilizó con otro contenido.",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "318de75f-e1a5-497a-a676-b1b53f42a916"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Otro evento con la misma clave\",\n  \"descripcion\": \"Jornada de diálogo sobre tradiciones y saberes de las comunidades.\",\n  \"fechaInicio\": \"2026-12-10T09:00:00-05:00\",\n  \"fechaFin\": \"2026-12-10T12:00:00-05:00\",\n  \"lugar\": \"Auditorio universitario, Quevedo\",\n  \"aforo\": 120,\n  \"correoContacto\": \"organizacion@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/eventos/borradores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "eventos",
+                "borradores"
+              ]
+            },
+            "description": "Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR y actualizadoEn los asigna el servidor.\nUn par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin crear otro borrador.\nReutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404. Una clave vencida se trata como nueva.\nLa comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave y la creación deben ser atómicos, incluidos reintentos concurrentes."
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CLAVE_REUTILIZADA\",\n  \"mensaje\": \"La clave de idempotencia ya está asociada a otro contenido.\",\n  \"detalles\": [],\n  \"trazaId\": \"73ef918a-4ba2-4403-9d44-e3afc281c012\"\n}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "borradorId",
+      "value": "25",
+      "type": "string"
+    },
+    {
+      "key": "eventoId",
+      "value": "101",
+      "type": "string"
+    }
+  ]
+}

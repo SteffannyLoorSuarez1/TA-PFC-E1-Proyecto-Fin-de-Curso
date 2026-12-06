@@ -1,0 +1,704 @@
+openapi: 3.0.3
+info:
+  title: SREI - API de servicio-eventos
+  version: 1.0.0
+  description: "API del servicio-eventos del SREI para preparar y enviar propuestas de eventos interculturales, aprobarlas o rechazarlas y consultar los eventos con paginación."
+servers:
+  - url: http://localhost:8080
+    description: Servidor local previsto
+paths:
+  /api/v1/borradores:
+    post:
+      summary: Crea un borrador de evento intercultural
+      description: Requiere rol DOCENTE.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Si se repite la petición con la misma clave, no se crea otro borrador.
+          schema:
+            type: string
+            format: uuid
+          example: 3f2b8c1e-7a4d-4e9b-9c6a-1d5f0a2b7e41
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BorradorSolicitud'
+      responses:
+        '201':
+          description: Borrador creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '200':
+          description: Petición repetida; devuelve el borrador ya creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '400':
+          description: Datos inválidos o clave ausente o reutilizada con otros datos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: La hora de fin debe ser posterior a la hora de inicio.
+                instance: /api/v1/borradores
+                errores:
+                  - campo: horaFin
+                    mensaje: La hora de fin debe ser posterior a la hora de inicio.
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/borradores
+        '403':
+          description: El usuario no tiene rol DOCENTE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo un docente puede crear borradores.
+                instance: /api/v1/borradores
+        '404':
+          description: El tipo de evento o el lugar no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe un lugar con el identificador 999.
+                instance: /api/v1/borradores
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al crear el borrador.
+                instance: /api/v1/borradores
+  /api/v1/borradores/{id}:
+    get:
+      summary: Consulta un borrador por su identificador
+      description: Requiere rol DOCENTE. Solo su propietario puede consultarlo.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador del borrador
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 15
+      responses:
+        '200':
+          description: Borrador encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '400':
+          description: El identificador no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: El id debe ser un entero mayor o igual a 1.
+                instance: /api/v1/borradores/abc
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/borradores/15
+        '403':
+          description: El usuario no es el docente propietario
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo el docente propietario puede consultar este borrador.
+                instance: /api/v1/borradores/15
+        '404':
+          description: El borrador no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe un borrador con el identificador 999.
+                instance: /api/v1/borradores/999
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al consultar el borrador.
+                instance: /api/v1/borradores/15
+  /api/v1/propuestas:
+    post:
+      summary: Envía un borrador a revisión como propuesta
+      description: Requiere rol DOCENTE y ser propietario del borrador. Cada borrador genera una sola propuesta.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PropuestaSolicitud'
+      responses:
+        '201':
+          description: Propuesta creada en estado PENDIENTE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+        '200':
+          description: El borrador ya se había enviado; devuelve la propuesta existente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+        '400':
+          description: La solicitud o el borrador no están completos o no son válidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: El borrador no cumple las condiciones para enviarse.
+                instance: /api/v1/propuestas
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/propuestas
+        '403':
+          description: El usuario no es el docente propietario
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo el docente propietario puede enviar este borrador.
+                instance: /api/v1/propuestas
+        '404':
+          description: El borrador no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe un borrador con el identificador 999.
+                instance: /api/v1/propuestas
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al enviar la propuesta.
+                instance: /api/v1/propuestas
+  /api/v1/propuestas/{id}:
+    patch:
+      summary: Aprueba o rechaza una propuesta pendiente
+      description: Requiere rol COORDINADOR. El rechazo exige una observación.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador de la propuesta
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 8
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionSolicitud'
+      responses:
+        '200':
+          description: Decisión registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+              example:
+                id: 8
+                borradorId: 15
+                estado: RECHAZADO
+                fechaEnvio: "2026-11-30T10:30:00-05:00"
+                fechaResolucion: "2026-12-01T09:00:00-05:00"
+                observacion: Falta precisar las actividades programadas del festival.
+        '400':
+          description: El id o los datos de la decisión no son válidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: La observación es obligatoria al rechazar una propuesta.
+                instance: /api/v1/propuestas/8
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/propuestas/8
+        '403':
+          description: El usuario no tiene rol COORDINADOR
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo un coordinador puede resolver propuestas.
+                instance: /api/v1/propuestas/8
+        '404':
+          description: La propuesta no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe una propuesta con el identificador 999.
+                instance: /api/v1/propuestas/999
+        '409':
+          description: La propuesta ya fue resuelta
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/conflicto
+                title: Conflicto
+                status: 409
+                detail: La propuesta 8 ya no está pendiente.
+                instance: /api/v1/propuestas/8
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al resolver la propuesta.
+                instance: /api/v1/propuestas/8
+  /api/v1/eventos:
+    get:
+      summary: Lista los eventos aprobados con paginación
+      description: Requiere un usuario autenticado. Si no hay eventos, la página 0 se devuelve vacía.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          description: Número de página; empieza en 0.
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            default: 0
+          example: 0
+        - name: tamano
+          in: query
+          required: false
+          description: Cantidad de eventos por página.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        '200':
+          description: Página de eventos aprobados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaEventos'
+        '400':
+          description: Los parámetros de paginación no son válidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: El tamano debe estar entre 1 y 100.
+                instance: /api/v1/eventos
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token válido.
+                instance: /api/v1/eventos
+        '404':
+          description: La página solicitada no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe la página 999 de eventos.
+                instance: /api/v1/eventos
+        '500':
+          description: Error inesperado del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado al listar los eventos.
+                instance: /api/v1/eventos
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorResponse:
+      type: object
+      description: Formato único de error, basado en Problem Details (RFC 9457)
+      required: [type, title, status, detail, instance]
+      properties:
+        type:
+          type: string
+          format: uri
+          example: https://srei.example/problemas/no-encontrado
+        title:
+          type: string
+          example: Recurso no encontrado
+        status:
+          type: integer
+          format: int32
+          example: 404
+        detail:
+          type: string
+          example: No existe un borrador con el identificador 999.
+        instance:
+          type: string
+          format: uri-reference
+          example: /api/v1/borradores/999
+        errores:
+          type: array
+          description: Detalle por campo cuando falla una validación
+          items:
+            type: object
+            required: [campo, mensaje]
+            properties:
+              campo:
+                type: string
+                example: titulo
+              mensaje:
+                type: string
+                example: El título es obligatorio.
+    BorradorSolicitud:
+      type: object
+      required: [titulo, descripcion, tipoEventoId, lugarId, fecha, horaInicio, horaFin, aforo, responsableCorreo]
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: Festival de Saberes Ancestrales
+        descripcion:
+          type: string
+          minLength: 1
+          maxLength: 500
+          example: Encuentro de saberes, música y gastronomía de los pueblos del Ecuador.
+        tipoEventoId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 2
+        lugarId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 4
+        fecha:
+          type: string
+          format: date
+          example: "2026-12-15"
+        horaInicio:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          example: "09:00"
+        horaFin:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          description: Debe ser posterior a la hora de inicio.
+          example: "12:00"
+        aforo:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+          description: Mayor que cero en lugares cerrados; null en lugares abiertos.
+          example: 120
+        responsableCorreo:
+          type: string
+          format: email
+          example: docente.ejemplo@uteq.edu.ec
+    BorradorRespuesta:
+      allOf:
+        - $ref: '#/components/schemas/BorradorSolicitud'
+        - type: object
+          required: [id, fechaCreacion]
+          properties:
+            id:
+              type: integer
+              format: int64
+              minimum: 1
+              example: 15
+            fechaCreacion:
+              type: string
+              format: date-time
+              example: "2026-11-30T10:15:00-05:00"
+    PropuestaSolicitud:
+      type: object
+      required: [borradorId]
+      properties:
+        borradorId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Borrador que se envía a revisión.
+          example: 15
+    PropuestaRespuesta:
+      type: object
+      required: [id, borradorId, estado, fechaEnvio, fechaResolucion, observacion]
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 8
+        borradorId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 15
+        estado:
+          type: string
+          enum: [PENDIENTE, APROBADO, RECHAZADO]
+          example: PENDIENTE
+        fechaEnvio:
+          type: string
+          format: date-time
+          description: La asigna el servidor.
+          example: "2026-11-30T10:30:00-05:00"
+        fechaResolucion:
+          type: string
+          format: date-time
+          nullable: true
+          description: Es null mientras la propuesta está pendiente.
+          example: null
+        observacion:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Motivo del rechazo; null mientras no exista.
+          example: null
+    DecisionSolicitud:
+      type: object
+      required: [estado]
+      properties:
+        estado:
+          type: string
+          enum: [APROBADO, RECHAZADO]
+          example: RECHAZADO
+        observacion:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Obligatoria cuando el estado es RECHAZADO.
+          example: Falta precisar las actividades programadas del festival.
+    EventoRespuesta:
+      type: object
+      required: [id, titulo, descripcion, tipoEventoId, lugarId, fecha, horaInicio, horaFin, aforo]
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 3
+        titulo:
+          type: string
+          maxLength: 150
+          example: Muestra de Danzas de los Pueblos del Ecuador
+        descripcion:
+          type: string
+          maxLength: 500
+          example: Presentación de danzas tradicionales abierta a la comunidad universitaria.
+        tipoEventoId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 2
+        lugarId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 4
+        fecha:
+          type: string
+          format: date
+          example: "2026-12-18"
+        horaInicio:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          example: "10:00"
+        horaFin:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          example: "12:00"
+        aforo:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+          example: 80
+    PaginaEventos:
+      type: object
+      required: [contenido, pagina, tamano, totalElementos, totalPaginas]
+      properties:
+        contenido:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventoRespuesta'
+        pagina:
+          type: integer
+          format: int32
+          minimum: 0
+          example: 0
+        tamano:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          example: 20
+        totalElementos:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 1
+        totalPaginas:
+          type: integer
+          format: int32
+          minimum: 0
+          example: 1

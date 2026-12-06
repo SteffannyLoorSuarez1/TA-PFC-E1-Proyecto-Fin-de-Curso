@@ -3,6 +3,37 @@
 Repositorio del Proyecto Fin de Curso (PFC) de Aplicaciones Distribuidas.
 Primera entrega: **TA-PFC-E1 — Propuesta y análisis del sistema distribuido**.
 
+## GA-TL-04 — Taller OpenAPI: procedencia y transferencia
+
+El taller individual de Jordan Josue Loor Suárez se preparó inicialmente en
+[GA-TL-04-SREI](https://github.com/jloors13/GA-TL-04-SREI).
+Los entregables de la versión **0.2.0** se copian a este repositorio del PFC
+para ubicarlos en las carpetas indicadas en la consigna. Esta transferencia
+conserva el contenido del contrato, Postman, documento técnico y captura.
+
+El trabajo previo puede verificarse en los commits originales:
+
+- [a6e1a81 — Inicio del contrato, 3 de diciembre de 2026](https://github.com/jloors13/GA-TL-04-SREI/commit/a6e1a81cd54e48b570d11148fba1b7117b369598).
+- [25a5cc8 — Contrato, Postman, documentos y evidencia, 4 de diciembre de 2026](https://github.com/jloors13/GA-TL-04-SREI/commit/25a5cc8ed99060a73142b05e33681f7d38f0fcd4).
+
+Estos enlaces identifican la preparación individual y permiten consultar
+sus fechas y autoría en el repositorio de origen. La posterior incorporación
+al PFC se registra como transferencia documental.
+
+- [Contrato del taller](docs/api/openapi.yaml).
+- [Colección Postman](docs/api/SREI.postman_collection.json) y
+  [entorno](docs/api/SREI.postman_environment.json).
+- [Captura de Swagger con fecha y hora](docs/api/validacion-swagger.png).
+- [Documento técnico de dos páginas](docs/ga-tl-04.pdf) y
+  [fuente LaTeX](docs/ga-tl-04.tex).
+- [Carátula SGA con enlace al PFC](docs/caratula-ga-tl-04.pdf).
+- [Detalle y verificación de procedencia](docs/api/README.md).
+
+El contrato `api/openapi.yaml` de E2 conserva su contenido. La transferencia
+del taller a `docs/api/` no resuelve todavía las diferencias de diseño con esa
+base de E2; su conciliación corresponde a una integración posterior del equipo.
+La incorporación está preparada localmente y su publicación está pendiente.
+
 ## Datos de la entrega
 
 | Campo | Detalle |
@@ -234,6 +265,10 @@ Los registros utilizados son de prueba y no provienen de usuarios reales.
 ## Forma de trabajo con Git
 
 Cada integrante trabaja en sus propias ramas (`washington/...`, `jordan/...`, `steffanny/...`). Los cambios llegan a `main` por pull request con *merge commit*, para que el historial conserve quién hizo cada commit.
+
+## Trabajos individuales
+
+La carpeta [individual/washington-apunte/](individual/washington-apunte/) contiene el trabajo individual de Washington German Apunte Pazmiño correspondiente al taller GA-TL-03 de diseño y documentación del API REST con OpenAPI 3.
 
 ## Uso de inteligencia artificial
 

@@ -1,3 +1,4 @@
+# Plantilla de Steffanny, rama steffanny/e2-contenerizacion.
 # Etapa de compilacion
 FROM maven:3.9-eclipse-temurin-21 AS build
 
@@ -23,5 +24,8 @@ COPY --from=build --chown=srei:srei /app/target/*.jar app.jar
 USER srei
 
 EXPOSE 8080
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=40s --retries=5 \
+    CMD wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
