@@ -53,7 +53,9 @@ de compilación del informe del taller se explican en [docs/api/README.md](docs/
 
 ## Video de la entrega
 
-El video de demostración de la Entrega 2 está pendiente de grabación; el enlace se agregará aquí antes de la entrega final.
+Enlace al video de demostración: [ENLACE DEL VIDEO]
+
+El video muestra el levantamiento del sistema con docker compose, el registro e inicio de sesión, la consulta con y sin token JWT, la consulta entre servicios y la respuesta ante una caída de servicio.
 
 ## Cómo ejecutar la PoC (Docker Compose)
 
@@ -193,7 +195,7 @@ Para la Entrega 2 (E2) se implementó y levantó en Docker Compose el ecosistema
 - **`servicio-usuarios`** (puerto interno `8082`): gestiona registro público (rol `ASISTENTE`), inicio de sesión y refresco de tokens JWT con contraseñas encriptadas mediante BCrypt, conectado a su base PostgreSQL propia (`db-usuarios`) con migraciones Flyway.
 - **`servicio-eventos`** (puerto interno `8080`): gestiona la consulta de eventos aprobados, conectado a su base PostgreSQL propia (`db-eventos`) con migraciones Flyway y perfil `poc` (3 eventos de prueba precargados).
 - **`servicio-consulta`** (puerto interno `8081`): expone `GET /api/consultas/evento/{id}` comunicándose por REST/HTTP con `servicio-eventos` (`INT-01`, respondiendo en JSON en el 200 y en `application/problem+json` en los errores 400, 404 y 503), y cuenta con su base PostgreSQL propia (`db-consulta`) con migración Flyway para la tabla `inscripciones`.
-- **Contrato REST**: documentado en OpenAPI `3.0.3` versión `2.2.0` en [`api/openapi.yaml`](api/openapi.yaml).
+- **Contrato REST**: documentado en OpenAPI `3.0.3` versión `2.3.0` en [`api/openapi.yaml`](api/openapi.yaml).
 
 ## Arquitectura
 
@@ -250,6 +252,7 @@ Se midieron los requisitos no funcionales y la resiliencia del sistema en conten
 |---|---|---|---|
 | **RNF-01** Comportamiento temporal | 30 peticiones directas `GET` a `/api/consultas/evento/101`: 30/30 en HTTP `200`, promedio **`0.0201 s`** y máximo **`0.0399 s`** (umbral: máximo `1.0 s`) | Cumple | `washington-24` |
 | RNF-02 Tolerancia a fallos | 5 de 5 respuestas bajo 2 s con `servicio-eventos` detenido (`504` en `1,8914 s` y `1,8146 s`; `503` en `1,2316 s`, `0,0183 s` y `0,0181 s`; la corrida solo registró código y tiempo, aunque en el código los errores se emiten en Problem Details). | Cumple | `washington-25` |
+| Pruebas con servicio pausado (`docker compose pause`) en `/api/consultas/evento/101` | Con `servicio-eventos` pausado (5 peticiones): `5 x 503` de `servicio-consulta` (`application/problem+json`) entre `1,016` y `1,158 s`. Con `servicio-consulta` pausado (5 peticiones): `3 x 504` de `1,812` a `1,814 s` y luego `2 x 503` inmediatos (`0,023` y `0,007 s`) por circuito abierto. | Cumple | medición del 06/12/2026, ver ADR-003 sección 4.3 |
 | **Resiliencia del Gateway** (`GET /api/v1/eventos`) | Con `servicio-eventos` detenido, las primeras llamadas tardan `~1.8 s` (`1.8079`–`1.8229 s`) y devuelven `504` (timeout); alguna devuelve `503` a `~0.47 s` (tiempo de conexión). Tras varias llamadas fallidas, cuando el circuit breaker se abre, responde `503` en `application/problem+json` entre `0.0061` y `0.0245 s` (`6` a `25 ms`). Al reiniciar el servicio, se recupera el `200` | Cumple | `washington-18`, `washington-19`, `washington-20` |
 
 ## Ejecución histórica del prototipo (Entrega 1)
@@ -359,7 +362,7 @@ Stop-Process -Id <PID>
 ├── docker-compose.yml              Orquestación completa de la PoC (7 contenedores)
 ├── .env.example                    Plantilla de variables de entorno locales
 ├── api/
-│   ├── openapi.yaml                Contrato REST OpenAPI 3.0.3 (v2.2.0)
+│   ├── openapi.yaml                Contrato REST OpenAPI 3.0.3 (v2.3.0)
 │   └── README.md                   Resumen de rutas y validación del contrato
 ├── gateway/                        API Gateway Spring Cloud (puerto 8000)
 ├── docs/
@@ -432,4 +435,4 @@ La carpeta [individual/washington-apunte/](individual/washington-apunte/) contie
 
 ## Uso de inteligencia artificial
 
-El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). Todo el contenido de este README, el código y la configuración aportada son de autoría propia de Washington Apunte; se utilizó Claude Sonnet 5.5 como guía para los comandos de Git, prueba y diagnóstico, el análisis del repositorio y la revisión de borradores y ortografía.
+El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). En el aporte de Washington Germán Apunte Pazmiño, el diseño, la implementación, las pruebas, la auditoría técnica y la verificación de todo el trabajo (código, contrato OpenAPI, contenedores y mediciones) fueron realizados por el autor. Claude (Claude Sonnet 5.5) se uso para guiarlo paso a paso con los comandos de Git, revisar los borradores de los informes (`README.md`, `ADR-003` y secciones en LaTeX) frente a lo medido y al código existente (incluida la revisión de la causa del `504` por reintentos `5xx` en el filtro `Retry`), y revisar la ortografía y la gramática.
