@@ -94,6 +94,59 @@ docker compose ps
 
 Deben verse **6 servicios** activos: `db-eventos`, `db-usuarios`, `gateway`, `servicio-eventos` y `servicio-usuarios` en `healthy`, y `servicio-consulta` en `Up` (no tiene *healthcheck* por diseño). Solo `gateway` publica el puerto `8000` hacia afuera; los demás quedan en redes internas.
 
+#### Probar el flujo
+
+Con los contenedores levantados, puedes probar todo el flujo desde PowerShell usando el Gateway en `http://localhost:8000`:
+
+1. **Registrar un usuario** (`POST /api/v1/auth/registro`): envía `cedula` (10 dígitos), `nombres`, `apellidos`, `correo` y `clave` (entre 8 y 72 caracteres). Responde `201 Created` con el usuario creado y rol `ASISTENTE`:
+
+```powershell
+$registro = @{
+    cedula = "0912345678"
+    nombres = "Ana"
+    apellidos = "Perez"
+    correo = "ana.perez@uteq.edu.ec"
+    clave = "ClaveSegura123"
+} | ConvertTo-Json
+
+Invoke-RestMethod -Method Post -Uri "http://localhost:8000/api/v1/auth/registro" -ContentType "application/json" -Body $registro
+```
+
+Si ejecutas este registro dos veces con la misma cédula o correo, devolverá `409 Conflict` porque el usuario ya quedó guardado en la base de datos.
+
+2. **Iniciar sesión** (`POST /api/v1/auth/login`): envía `correo` y `clave`. Responde `200 OK` con `tokenAcceso`, `tokenRefresco`, `tipo` y `expiraEn`, y guarda el token de acceso en `$token`:
+
+```powershell
+$login = @{
+    correo = "ana.perez@uteq.edu.ec"
+    clave = "ClaveSegura123"
+} | ConvertTo-Json
+
+$respuesta = Invoke-RestMethod -Method Post -Uri "http://localhost:8000/api/v1/auth/login" -ContentType "application/json" -Body $login
+$respuesta
+$token = $respuesta.tokenAcceso
+```
+
+3. **Consultar eventos con token** (`GET /api/v1/eventos`): envía la cabecera `Authorization: Bearer $token`. Responde `200 OK` con los 3 eventos ficticios cargados por el perfil `poc`:
+
+```powershell
+curl.exe -i -H "Authorization: Bearer $token" http://localhost:8000/api/v1/eventos
+```
+
+4. **Consultar eventos sin token** (`GET /api/v1/eventos`): ejecuta la misma petición sin cabecera `Authorization`. Debe responder `401 Unauthorized` en formato `application/problem+json`:
+
+```powershell
+curl.exe -i http://localhost:8000/api/v1/eventos
+```
+
+5. **Probar consulta entre servicios** (`GET /api/consultas/evento`): envía `Authorization: Bearer $token` para comprobar la comunicación entre `servicio-consulta` y `servicio-eventos` pasando por el Gateway. Responde `200 OK` con el evento `"Festival Intercultural de Prueba"`:
+
+```powershell
+curl.exe -i -H "Authorization: Bearer $token" http://localhost:8000/api/consultas/evento
+```
+
+> **Vigencia del token:** `tokenAcceso` dura 15 minutos (`900` segundos). Si se vence durante tus pruebas, repite el paso 2 (login) para obtener uno nuevo.
+
 ### Apagar el sistema
 
 - Detener los contenedores conservando los datos:
