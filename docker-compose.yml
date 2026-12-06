@@ -37,6 +37,24 @@ services:
       retries: 5
       start_period: 15s
 
+  db-consulta:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${CONSULTA_DB_NAME}
+      POSTGRES_USER: ${CONSULTA_DB_USER}
+      POSTGRES_PASSWORD: ${CONSULTA_DB_PASSWORD}
+    volumes:
+      - datos-consulta:/var/lib/postgresql
+    networks:
+      - red-consulta
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
   servicio-usuarios:
     build: ./src/servicio-usuarios
     restart: unless-stopped
@@ -80,12 +98,20 @@ services:
     restart: unless-stopped
     environment:
       SERVICIO_EVENTOS_URL: http://servicio-eventos:8080
+      CONSULTA_DB_HOST: db-consulta
+      CONSULTA_DB_PORT: 5432
+      CONSULTA_DB_NAME: ${CONSULTA_DB_NAME}
+      CONSULTA_DB_USER: ${CONSULTA_DB_USER}
+      CONSULTA_DB_PASSWORD: ${CONSULTA_DB_PASSWORD}
     expose:
       - "8081"
     depends_on:
+      db-consulta:
+        condition: service_healthy
       servicio-eventos:
         condition: service_healthy
     networks:
+      - red-consulta
       - red-servicios
 
   gateway:
@@ -104,7 +130,7 @@ services:
       servicio-eventos:
         condition: service_healthy
       servicio-consulta:
-        condition: service_started
+        condition: service_healthy
     networks:
       - red-servicios
       - red-publica
@@ -121,7 +147,11 @@ networks:
   red-usuarios:
     driver: bridge
     internal: true
+  red-consulta:
+    driver: bridge
+    internal: true
 
 volumes:
   datos-eventos:
   datos-usuarios:
+  datos-consulta:
