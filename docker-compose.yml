@@ -19,24 +19,6 @@ services:
       retries: 5
       start_period: 15s
 
-  db-consulta:
-    image: postgres:18-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${CONSULTA_DB_NAME}
-      POSTGRES_USER: ${CONSULTA_DB_USER}
-      POSTGRES_PASSWORD: ${CONSULTA_DB_PASSWORD}
-    volumes:
-      - datos-consulta:/var/lib/postgresql
-    networks:
-      - red-consulta
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
-
   db-usuarios:
     image: postgres:18-alpine
     restart: unless-stopped
@@ -55,77 +37,84 @@ services:
       retries: 5
       start_period: 15s
 
-  rabbitmq:
-    image: rabbitmq:4-management-alpine
+  servicio-usuarios:
+    build: ./src/servicio-usuarios
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
-    volumes:
-      - datos-rabbitmq:/var/lib/rabbitmq
+      USUARIOS_DB_HOST: db-usuarios
+      USUARIOS_DB_PORT: 5432
+      USUARIOS_DB_NAME: ${USUARIOS_DB_NAME}
+      USUARIOS_DB_USER: ${USUARIOS_DB_USER}
+      USUARIOS_DB_PASSWORD: ${USUARIOS_DB_PASSWORD}
+      JWT_SECRETO: ${JWT_SECRETO}
+    expose:
+      - "8082"
+    depends_on:
+      db-usuarios:
+        condition: service_healthy
     networks:
+      - red-usuarios
       - red-servicios
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 15s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
 
   servicio-eventos:
-    build:
-      context: ./src/servicio-eventos
-      dockerfile: Dockerfile
+    build: ./src/servicio-eventos
     restart: unless-stopped
     environment:
-      SERVER_PORT: 8080
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db-eventos:5432/${EVENTOS_DB_NAME}
-      SPRING_DATASOURCE_USERNAME: ${EVENTOS_DB_USER}
-      SPRING_DATASOURCE_PASSWORD: ${EVENTOS_DB_PASSWORD}
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_PORT: 5672
-      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      EVENTOS_DB_HOST: db-eventos
+      EVENTOS_DB_PORT: 5432
+      EVENTOS_DB_NAME: ${EVENTOS_DB_NAME}
+      EVENTOS_DB_USER: ${EVENTOS_DB_USER}
+      EVENTOS_DB_PASSWORD: ${EVENTOS_DB_PASSWORD}
     expose:
       - "8080"
     depends_on:
       db-eventos:
-        condition: service_healthy
-      rabbitmq:
         condition: service_healthy
     networks:
       - red-eventos
       - red-servicios
 
   servicio-consulta:
-    build:
-      context: ./src/servicio-consulta
-      dockerfile: Dockerfile
+    build: ./src/servicio-consulta
     restart: unless-stopped
     environment:
-      SERVER_PORT: 8081
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db-consulta:5432/${CONSULTA_DB_NAME}
-      SPRING_DATASOURCE_USERNAME: ${CONSULTA_DB_USER}
-      SPRING_DATASOURCE_PASSWORD: ${CONSULTA_DB_PASSWORD}
-      EVENTOS_URL: http://servicio-eventos:8080
+      SERVICIO_EVENTOS_URL: http://servicio-eventos:8080
     expose:
       - "8081"
     depends_on:
-      db-consulta:
-        condition: service_healthy
       servicio-eventos:
-        condition: service_started
+        condition: service_healthy
     networks:
-      - red-consulta
       - red-servicios
 
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      JWT_SECRETO: ${JWT_SECRETO}
+      URI_SERVICIO_USUARIOS: http://servicio-usuarios:8082
+      URI_SERVICIO_EVENTOS: http://servicio-eventos:8080
+      URI_SERVICIO_CONSULTA: http://servicio-consulta:8081
+    depends_on:
+      servicio-usuarios:
+        condition: service_healthy
+      servicio-eventos:
+        condition: service_healthy
+      servicio-consulta:
+        condition: service_started
+    networks:
+      - red-servicios
+      - red-publica
+
 networks:
+  red-publica:
+    driver: bridge
   red-servicios:
     driver: bridge
-  red-eventos:
-    driver: bridge
     internal: true
-  red-consulta:
+  red-eventos:
     driver: bridge
     internal: true
   red-usuarios:
@@ -134,6 +123,4 @@ networks:
 
 volumes:
   datos-eventos:
-  datos-consulta:
   datos-usuarios:
-  datos-rabbitmq:
