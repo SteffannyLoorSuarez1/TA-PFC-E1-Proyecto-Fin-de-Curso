@@ -1,0 +1,49 @@
+\section{Esqueleto funcional}
+
+\subsection{Implementación de la comunicación INT-01}
+
+La interacción INT-01 constituye la comunicación implementada y verificada durante esta entrega. El servicio de consulta actúa como consumidor y el servicio de eventos como proveedor de información.
+
+El consumidor realiza una petición HTTP GET al endpoint \path{/api/eventos/prueba}, alojado en el puerto 8080. El proveedor responde con un objeto JSON que contiene el identificador, nombre, ubicación y estado de un evento de prueba.
+
+El consumidor utiliza los datos recibidos para construir su propia respuesta mediante el endpoint \path{/api/consultas/evento}, disponible en el puerto 8081. De esta manera, se comprueba que ambos servicios pueden ejecutarse de forma independiente y que existe un intercambio real de información entre ellos.
+
+La comunicación es síncrona, debido a que el consumidor espera la respuesta del proveedor antes de completar su operación. El mecanismo implementado utiliza REST sobre HTTP y el intercambio de información se realiza en formato JSON.
+
+
+\subsection{Evidencias de ejecución}
+
+La implementación de INT-01 se verificó mediante peticiones realizadas desde PowerShell. Se comprobó la respuesta individual del proveedor y posteriormente la respuesta del consumidor, que contiene información recuperada del servicio de eventos.
+
+Las evidencias de ejecución se conservan en los siguientes archivos:
+
+\begin{itemize}
+    \item \path{evidencias/ejecucion/01-proveedor-eventos.png}: respuesta del servicio proveedor.
+    \item \path{evidencias/ejecucion/02-consumidor-consulta.png}: respuesta del servicio consumidor.
+    \item \path{evidencias/ejecucion/03-servicios-iniciados.png}: ejecución independiente de ambos servicios.
+\end{itemize}
+
+Los enlaces INT-02 a INT-09 representan comunicaciones previstas en la arquitectura. Su implementación y verificación corresponden a las siguientes etapas del proyecto. La descripción definitiva de estos enlaces deberá ajustarse a la versión validada del diagrama C4 de contenedores.
+
+\subsection{Resultados de las mediciones del prototipo}
+\label{sec:resultados}
+Medimos tres requisitos sobre el prototipo actual, en local, en el equipo WASHING-PC. Las pruebas se hicieron el 22/11/2026, entre las 17:41 y las 18:02, con PowerShell 5.1, Java 21.0.13 y Spring Boot 4.1.3. El prototipo solo implementa \mbox{INT-01}, con una respuesta mínima y sin base de datos, así que estos tiempos no representan al sistema completo. Por eso \mbox{RNF-01} se volverá a medir en la Entrega~2, con la confirmación de asistencia. Las capturas están en \path{evidencias/ejecucion/}. Las de \texttt{washington-01} a \texttt{washington-03} muestran que los dos servicios arrancan y que \mbox{INT-01} responde. \mbox{RNF-02} se midió dos veces: la primera, antes de que servicio-consulta manejara el error, dio 500; después de que Steffanny agregó los tiempos de espera y el 503 (PR~\#16), la repetimos a las 22:45 con el mismo método, y esa captura es \texttt{washington-08}. La Tabla~\ref{tab:resultados} resume las mediciones.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Resultados de las mediciones del prototipo (22/11/2026, WASHING-PC). Fuente: elaboración propia.}
+\label{tab:resultados}
+\setlength{\anchotabla}{\dimexpr\textwidth-8\tabcolsep\relax}
+\begin{tabular}{P{0.10000\anchotabla}P{0.47778\anchotabla}P{0.20000\anchotabla}P{0.22222\anchotabla}}
+\toprule
+RNF & Lo medido & Estado & Evidencia \\
+\midrule
+\mbox{RNF-01} & 30 peticiones GET a /api\slash consultas\slash evento, después de una de calentamiento. Promedio 0.0046~s y máximo 0.0148~s (umbral: máximo 1.0~s, deseable 0.1~s). & Cumple & \texttt{washington-04} \\
+\mbox{RNF-06} & Con solo servicio-eventos encendido, GET a /api\slash eventos\slash prueba respondió 200. Con servicio-eventos apagado, servicio-consulta arrancó sola en el puerto~8081. & Cumple & \texttt{washington-05}, \texttt{washington-06} y \texttt{washington-07} \\
+\mbox{RNF-02} (antes) & Con servicio-eventos apagado, las 5 peticiones a /api\slash consultas\slash evento recibieron un error 500, entre 0.005 y 0.16~s. servicio-consulta siguió respondiendo. & No se cumplía (versión anterior, de 17:41 a 18:02). & \texttt{washington-07} \\
+\mbox{RNF-02} (ahora) & Con servicio-eventos apagado, las 5 peticiones a /api\slash consultas\slash evento recibieron un 503 con el mensaje ``El servicio de eventos no esta disponible'', entre 0.018 y 0.039~s (umbral: 2~s). servicio-consulta siguió respondiendo. & Cumple. & \texttt{washington-08} y \texttt{steffanny-04} \\
+\bottomrule
+\end{tabular}
+\end{table}

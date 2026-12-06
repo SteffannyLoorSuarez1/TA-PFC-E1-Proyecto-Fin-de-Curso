@@ -1,4 +1,4 @@
-﻿# SREI — Sistema de Registro de Eventos Interculturales
+# SREI — Sistema de Registro de Eventos Interculturales
 
 Repositorio del Proyecto Fin de Curso (PFC) de Aplicaciones Distribuidas.
 Primera entrega: **TA-PFC-E1 — Propuesta y análisis del sistema distribuido**.
@@ -242,14 +242,25 @@ El informe completo es [`docs/main.pdf`](docs/main.pdf). Sus secciones están en
 4. `04-comunicacion.tex`: integraciones INT-01 a INT-09 y la implementación de INT-01.
 5. `05-plan-aportes.tex`: roles, responsabilidades y aportes de cada integrante.
 
-Para volver a compilarlo hace falta una distribución LaTeX (MiKTeX o TeX Live) con `biblatex` y `biber`. Desde la carpeta `docs/`:
+Para compilar el documento acumulativo se utiliza pdfLaTeX, archivo principal
+`docs/main.tex`, y Biber para la bibliografía IEEE. Se requiere MiKTeX o TeX Live
+con `babel` (español), `fontenc`, `lmodern`, `microtype`, `geometry`, `setspace`,
+`graphicx`, `float`, `booktabs`, `longtable`, `array`, `tabularx`, `enumitem`,
+`csquotes`, `etoolbox`, `xurl`, `hyperref`, `listings`, `biblatex`, `biblatex-ieee`
+y `biber`. Desde la carpeta `docs/`:
 
 ```powershell
-pdflatex main
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
 biber main
-pdflatex main
-pdflatex main
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
+
+La Parte I conserva el análisis de E1, reorganizado según su guía. La Parte II
+incorpora los archivos de E2 por apartado. Las secciones de otros responsables
+se incluyen cuando están disponibles; el apartado de contrato está en
+`docs/secciones/e2-04-contrato-api.tex`. No se reutilizan las capturas del taller
+OpenAPI como evidencia de ejecución integrada de E2.
 
 ## Evidencias
 

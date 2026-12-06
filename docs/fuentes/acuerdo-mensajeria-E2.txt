@@ -1,0 +1,5 @@
+Confirmación de mensajería transmitida por Jordan en este chat, 5 de diciembre de 2026.
+Se mantiene RabbitMQ, exchange srei.eventos de tipo topic, con evento.aprobado, evento.actualizado y evento.cancelado.
+La encargada indica que su Compose inicial incluía RabbitMQ con volumen, variables y healthcheck. Washington completa la integración; la incorporación definitiva del broker al Compose integrado no está confirmada.
+La PoC mínima acordada comprende broker operativo y exchange declarado, sin exigir todavía el flujo completo de publicación y consumo. No se conoce un acuerdo de sustitución por otra tecnología.
+Esta confirmación no acredita ejecución, y no fija los campos de los mensajes ni sus políticas detalladas de entrega.

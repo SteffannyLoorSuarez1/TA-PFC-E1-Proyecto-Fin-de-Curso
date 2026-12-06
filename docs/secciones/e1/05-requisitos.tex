@@ -1,0 +1,246 @@
+\section{Requisitos}
+
+\subsection{Introducción}
+Esta sección presenta los requisitos del Sistema de Registro de Eventos Interculturales (SREI). Se toman como referencia el documento de levantamiento y especificación de requisitos del proyecto y las especificaciones de los módulos de Gestión de Usuarios y Roles y Propuesta del Evento. Se diferencian los identificadores originales del documento fuente de los códigos internos utilizados para detallar los módulos, con el propósito de conservar la trazabilidad.
+
+
+\subsection{Fuentes y técnica de elicitación}
+La entrevista fue la técnica utilizada para conocer las necesidades de las personas relacionadas con la organización y participación en eventos interculturales. El documento fuente organiza los resultados como necesidades de negocio, de interesados, funcionales, no funcionales y restricciones, y presenta los requisitos resultantes de su especificación y validación.
+
+Como evidencias complementarias se conservan grabaciones de entrevistas y validaciones. Los archivos de audio respaldan el proceso de recopilación de información, pero no se consideran transcripciones. También se consultan las especificaciones de Gestión de Usuarios y Roles y Propuesta del Evento para detallar las funcionalidades de esos módulos.
+
+\setlength{\anchotabla}{\dimexpr\textwidth-4\tabcolsep\relax}
+\begin{longtable}{P{0.73333\anchotabla}P{0.26667\anchotabla}}
+\caption{Grabaciones del levantamiento disponibles en el repositorio}\\
+\toprule
+\textbf{Archivo en evidencias/levantamiento/entrevistas/} & \textbf{Duración}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Archivo} & \textbf{Duración}\\
+\midrule
+\endhead
+EntrevistaCoordinadora.mp4 & 10 min 44 s\\
+EntrevistaDecanoFCC.mp4 & 12 min 23 s\\
+Lic.Johanna.mp3 & 19 min 57 s\\
+Validación coordinadora de Software.m4a & 11 min 09 s\\
+Validación de requisitos con el Decano de la FCCDD.m4a & 10 min 40 s\\
+\bottomrule
+\end{longtable}
+
+
+\subsection{Perfiles de los interesados}
+\setlength{\anchotabla}{\dimexpr\textwidth-4\tabcolsep\relax}
+\begin{longtable}{P{0.39130\anchotabla}P{0.60870\anchotabla}}
+\caption{Perfiles de los interesados del SREI}\\
+\toprule
+\textbf{Interesado} & \textbf{Rol y participación}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Interesado} & \textbf{Rol y participación}\\
+\midrule
+\endhead
+Ing. Jéssica Alexandra Ponce Ordóñez & Coordinadora de la carrera de Software de la FCC, UTEQ. Aporta necesidades relacionadas con la gestión y coordinación de eventos.\\
+Ing. Washington Alberto Chiriboga Casanova & Decano de la Facultad de Ciencias de la Computación, UTEQ. Aporta necesidades relacionadas con informes, difusión y gestión institucional.\\
+Msc. Elizabeth Johanna Contreras Jara & Docente de Educación Inicial de la Facultad de Ciencias de la Educación, UTEQ. Aporta necesidades relacionadas con propuestas y seguimiento de eventos.\\
+Estudiantes y asistentes & Usuarios que consultan eventos, se registran y participan en las actividades.\\
+Geovanny Ochoa & Estudiante entrevistado que aportó su perspectiva sobre las necesidades de participación en los eventos.\\
+Dr. Gleiston Cicerón Guerrero Ulloa & Scrum Master y tutor académico del proceso.\\
+Washington Germán Apunte Pazmiño, Jordan Josue Loor Suárez y Steffanny del Rocío Loor Suárez & Integrantes del equipo responsable del análisis, diseño, desarrollo y documentación del SREI.\\
+\bottomrule
+\end{longtable}
+
+
+\subsection{Clasificación de los requisitos}
+El documento fuente utiliza las siguientes categorías:
+\begin{itemize}
+\item \textbf{BRS:} requisitos de negocio relacionados con los objetivos institucionales.
+\item \textbf{StRS:} requisitos de interesados que expresan sus necesidades y expectativas.
+\item \textbf{SyRS:} requisitos funcionales del sistema.
+\item \textbf{QR:} requisitos de calidad o no funcionales.
+\item \textbf{USARS, PERS, SECRS y COMRS:} categorías específicas de usabilidad, rendimiento, seguridad y compatibilidad.
+\item \textbf{C:} restricciones que condicionan el funcionamiento o las características del sistema.
+\end{itemize}
+Los identificadores de las tablas siguientes corresponden al documento fuente, salvo cuando se indica expresamente que son códigos internos de los módulos.
+
+
+\subsection{Requisitos de negocio}
+El documento fuente establece dos requisitos de negocio:
+\begin{itemize}
+\item \textbf{BRS-001:} cuando el usuario pertenece a la docencia de la facultad correspondiente, el sistema debe habilitar el registro de un evento con tema, fecha, lugar, responsable y asistentes.
+\item \textbf{BRS-002:} cuando la coordinación aprueba la propuesta enviada por un docente, el sistema debe habilitar la planificación del evento, incluyendo título, fecha, aporte cultural, lugar y recursos.
+\end{itemize}
+
+
+\subsection{Requisitos de los interesados}
+\setlength{\anchotabla}{\dimexpr\textwidth-6\tabcolsep\relax}
+\begin{longtable}{P{0.14444\anchotabla}P{0.65556\anchotabla}P{0.20000\anchotabla}}
+\caption{Requisitos de los interesados}\\
+\toprule
+\textbf{ID} & \textbf{Requisito resumido} & \textbf{Fuente}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito resumido} & \textbf{Fuente}\\
+\midrule
+\endhead
+StRS-001 & La coordinación debe poder aprobar o rechazar una propuesta de evento enviada por un docente. & Coordinación.\\
+StRS-002 & El sistema debe mostrar estadísticas actualizadas después de finalizar un evento académico. & Coordinación.\\
+StRS-003 & El sistema debe generar informes de estadísticas y logros a partir de eventos interculturales realizados. & Decanato.\\
+StRS-004 & Los organizadores deben consultar el estado actualizado de revisión de las solicitudes enviadas. & Organización.\\
+StRS-005 & Estudiantes y usuarios externos registrados deben poder confirmar su asistencia a eventos programados. & Estudiantes.\\
+StRS-006 & Notificar a cada usuario los eventos próximos dentro de treinta días, con título, aporte cultural y fecha. & Estudiantes.\\
+\bottomrule
+\end{longtable}
+
+
+\subsection{Requisitos funcionales del sistema}
+El documento fuente contiene los siguientes doce requisitos funcionales. La revisión acumulativa recupera la lista completa de su matriz funcional para conservar el alcance original:
+\begin{itemize}
+\item \textbf{SyRS-001:} permitir a la coordinación editar la información de eventos registrados, incluyendo título, fecha, lugar, responsable y asistentes.
+\item \textbf{SyRS-002:} mostrar un historial en formato de calendario con eventos realizados y próximos.
+\item \textbf{SyRS-003:} habilitar la asignación de nuevos usuarios administrativos.
+\item \textbf{SyRS-004:} publicar automáticamente la información de los nuevos eventos en las redes sociales vinculadas a la universidad.
+\item \textbf{SyRS-005:} recoger retroalimentación mediante comentarios, encuestas y formularios.
+\item \textbf{SyRS-006:} incorporar trivias para participantes al terminar el evento y mostrar su lista de puntuaciones.
+\item \textbf{SyRS-007:} habilitar para el docente la creación de imágenes de arte y cultura mediante IA.
+
+\item \textbf{SyRS-008:} mostrar el formulario de inscripción a estudiantes o usuarios externos que deseen asistir a un evento.
+\item \textbf{SyRS-009:} mostrar el formulario para que un asistente confirme su asistencia.
+\item \textbf{SyRS-010:} permitir el registro de usuarios internos o externos.
+\item \textbf{SyRS-011:} transmitir el evento en vivo y permitir la descarga de su video una vez finalizado.
+\item \textbf{SyRS-012:} permitir que un usuario con rol docente envíe una propuesta con información como fecha, tema, campus o lugar, público objetivo, asistentes y organizadores.
+\end{itemize}
+Los identificadores se conservan aunque una operación no esté implementada en la PoC. La correspondencia de cada requisito con los servicios y el contrato de E2 se analiza en la sección~ef{sec:e2-trazabilidad}; la lista no certifica cumplimiento funcional.
+
+
+\subsection{Historias de usuario de los módulos especificados}
+Las historias siguientes se derivan de las especificaciones de Gestión de Usuarios y Roles y Propuesta del Evento. Los códigos RF son identificadores internos de esas especificaciones; no sustituyen ni renumeran los identificadores SyRS del documento fuente.
+
+\setlength{\anchotabla}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{longtable}{P{0.08889\anchotabla}P{0.33333\anchotabla}P{0.35556\anchotabla}P{0.08889\anchotabla}P{0.13333\anchotabla}}
+\caption{Historias de usuario y criterios de aceptación}\\
+\toprule
+\textbf{ID} & \textbf{Historia de usuario} & \textbf{Criterios de aceptación} & \textbf{Prio-\newline ridad} & \textbf{RF interno}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Historia de usuario} & \textbf{Criterios de aceptación} & \textbf{Prio-\newline ridad} & \textbf{RF interno}\\
+\midrule
+\endhead
+HU-01 & Como Administrador, quiero registrar usuarios con sus datos personales y correo institucional para mantener organizada la información. & El formulario solicita cédula, nombres, apellidos, correo, contraseña y rol. Se valida el formato de cédula y el dominio institucional definido para el registro. & Alta & RF-01 a RF-03\\
+HU-02 & Como Administrador, quiero evitar registros duplicados para mantener información única. & El sistema comprueba que cédula y correo no estén registrados. Si existe un duplicado, rechaza el registro e informa el motivo. & Alta & RF-04\\
+HU-03 & Como Administrador, quiero modificar y desactivar usuarios para mantener actualizada la información y controlar el acceso. & El sistema permite modificar datos y cambiar el estado de una cuenta. La desactivación no equivale a eliminar el historial asociado. & Alta & RF-06 y RF-07\\
+HU-04 & Como Administrador, quiero consultar y filtrar usuarios para encontrar rápidamente una cuenta. & El listado permite filtrar por rol, estado, nombre, apellido o cédula, según la especificación del módulo. & Media & RF-08\\
+HU-05 & Como Administrador, quiero administrar roles y permisos para controlar las acciones de cada tipo de usuario. & El sistema permite gestionar roles y permisos, así como asignar o revocar permisos de acuerdo con las reglas del módulo. & Alta & RF-09 a RF-14\\
+HU-06 & Como Docente, quiero registrar una propuesta de evento con sus datos principales para enviarla a revisión. & El formulario solicita lugar, tipo, título, descripción, fecha y horas de inicio y fin. La hora final debe ser posterior a la inicial. & Alta & RF-17 a RF-21\\
+HU-07 & Como Docente, quiero adjuntar una imagen e indicar su origen para identificar si fue cargada o generada mediante IA. & El sistema permite indicar el origen. Cuando se selecciona generación mediante IA, se registra el prompt correspondiente según la especificación del módulo. & Media & RF-22 a RF-24\\
+HU-08 & Como Docente, quiero agregar información específica según el tipo de evento para registrar sus características. & El sistema permite registrar campos adicionales como pares de nombre y valor y evita nombres repetidos dentro de una propuesta. & Media & RF-25 y RF-26\\
+HU-09 & Como Docente, quiero adjuntar el informe PDF y enviar la propuesta para que la Coordinación pueda revisarla. & El informe PDF se adjunta a la propuesta. Al enviarla, el sistema registra la solicitud y utiliza el estado inicial definido por la especificación del módulo. & Alta & RF-27 a RF-31\\
+HU-10 & Como Coordinador, quiero revisar las propuestas y consultar su documentación de respaldo para gestionar su aprobación o rechazo. & El sistema permite revisar la propuesta y su documentación y restringe estas operaciones al rol autorizado según la especificación del módulo. & Alta & RF-32 y RF-33\\
+\bottomrule
+\end{longtable}
+
+\noindent\textit{Nota:} las historias HU-01 a HU-10 describen el alcance de los dos módulos detallados; no representan la totalidad de los requisitos funcionales del SREI.
+
+
+\subsection{Requisitos de calidad y no funcionales}
+La siguiente tabla resume los identificadores originales. No se sustituyen por métricas que no constan en la especificación.
+
+\setlength{\anchotabla}{\dimexpr\textwidth-6\tabcolsep\relax}
+\begin{longtable}{P{0.20455\anchotabla}P{0.63636\anchotabla}P{0.15909\anchotabla}}
+\caption{Requisitos de calidad del documento fuente}\\
+\toprule
+\textbf{ID original} & \textbf{Requisito resumido} & \textbf{Prio-\newline ridad}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID original} & \textbf{Requisito resumido} & \textbf{Prio-\newline ridad}\\
+\midrule
+\endhead
+QR-001 / USARS-001 & La interfaz debe ser amigable, fácil de usar y permitir una interacción intuitiva. & Alta\\
+QR-002 / PERS-001 & El sistema debe funcionar sin grandes fallos durante los días laborables. & Alta\\
+QR-003 / SECRS-001 & Se debe proteger la integridad de fotos y videos mediante marcas de agua institucionales que permitan detectar modificaciones no autorizadas. & Alta\\
+QR-004 / COMRS-001 & El sistema debe ser compatible con distintos dispositivos, incluidos computadores y teléfonos inteligentes. & Media\\
+QR-005 / PERS-002 & Las consultas deben ofrecer tiempos de respuesta rápidos; la especificación validada menciona de 0,1 a 1,0 segundos para la retroalimentación. & Media\\
+SECRS-002 & El sistema debe garantizar la integridad de los datos personales de los usuarios. & Alta\\
+\bottomrule
+\end{longtable}
+
+Los requisitos anteriores proceden del documento fuente. Su inclusión no significa que hayan sido verificados mediante pruebas. En particular, el intervalo de PERS-002 debe evaluarse con pruebas de rendimiento antes de declarar su cumplimiento.
+
+
+\subsection{Restricciones del sistema}
+El documento fuente establece las siguientes restricciones:
+\begin{itemize}
+\item \textbf{C-1 de QR-001:} las interfaces de usuarios administradores o externos no deben contener imágenes ofensivas o inapropiadas.
+\item \textbf{C-2 de SyRS-005:} cuando se habiliten comentarios sobre un evento, el sistema debe asegurar la censura de comentarios malintencionados.
+\end{itemize}
+Las tecnologías y versiones concretas utilizadas en el desarrollo se describen en la sección de arquitectura o tecnologías; no se presentan aquí como restricciones originales si no constan en la especificación.
+
+
+
+\subsection{Trazabilidad de los requisitos}
+La matriz conserva los identificadores y las relaciones entre requisitos e historias de la documentación del proyecto. Las necesidades generales que no corresponden a los dos módulos detallados se distinguen del alcance de HU-01 a HU-10. Las referencias a grabaciones identifican fuentes de consulta; la existencia del archivo no acredita por sí sola aprobación ni consentimiento para su difusión.
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{longtable}{P{0.19565\anchotabla}P{0.19565\anchotabla}P{0.23913\anchotabla}P{0.13043\anchotabla}P{0.23913\anchotabla}}
+\caption{Matriz de trazabilidad de requisitos}\\
+\toprule
+\textbf{Fuente documental} & \textbf{ID del registro} & \textbf{Necesidad} & \textbf{Historia} & \textbf{Grabación relacionada}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Fuente documental} & \textbf{ID del registro} & \textbf{Necesidad} & \textbf{Historia} & \textbf{Grabación relacionada}\\
+\midrule
+\endhead
+Especificación general; Gestión de Usuarios y Roles & NRF-004 / SyRS-003 & Asignar usuarios administrativos y controlar funciones. & HU-01, HU-05 & Entrevista al Decano: roles y responsabilidades.\\
+Especificación general; Gestión de Usuarios y Roles & NRF-009 / SyRS-010 & Registrar usuarios internos o externos. & HU-01, HU-02 & Gestión de Usuarios y Roles, RF-01 a RF-04 (relación documental).\\
+Especificación general; Propuesta del Evento & NRB-001 / BRS-001 & Registrar eventos propuestos por docentes de la facultad. & HU-06 a HU-09 & Entrevista a la coordinadora: registro de eventos, ubicación y resultados.\\
+Especificación general; Propuesta del Evento & StRS-001 & Aprobar o rechazar propuestas de docentes. & HU-10 & Validación con la coordinadora y validación con el Decano.\\
+Especificación general; Propuesta del Evento & NRF-012 / SyRS-012 & Enviar propuestas con información del evento. & HU-06, HU-08, HU-09 & Propuesta del Evento, RF-17 a RF-31 (relación documental).\\
+Especificación general & QR-001 / USARS-001 & Facilitar una interfaz amigable e interacción intuitiva. & HU-01 a HU-10 & Criterio transversal de calidad.\\
+Especificación general & QR-002 / PERS-001 & Mantener funcionamiento estable durante días laborables. & HU-01 a HU-10 & Criterio transversal de calidad.\\
+Especificación general & StRS-003 & Obtener informes de estadísticas y logros de los eventos. & Alcance general & Entrevista al Decano: informes de logros y participación.\\
+Especificación general & QR-003 / SECRS-001 & Proteger los recursos audiovisuales mediante identificación institucional. & Alcance general & Entrevista al Decano: marcas de agua en fotografías.\\
+Especificación general & QR-004 / COMRS-001 & Acceder desde computadores y dispositivos móviles. & Transversal & Entrevista al Decano: adaptación a dispositivos.\\
+\bottomrule
+\end{longtable}
+}
+
+
+\subsection{Consideraciones de validación}
+Los requisitos e historias de usuario permiten organizar el alcance funcional y establecer condiciones que podrán comprobarse durante las pruebas. Su inclusión no significa, por sí sola, que todas las funcionalidades o características de calidad hayan superado pruebas de aceptación.
+
+Las grabaciones de entrevistas y validaciones se conservan como evidencias del levantamiento. Cualquier observación posterior deberá registrarse junto con su fuente, el requisito afectado y el cambio realizado, sin modificar silenciosamente los identificadores originales.
+
+\subsection{Requisitos no funcionales}
+La Tabla~\ref{tab:rnf} resume qué se mide en SREI, cómo se prueba y qué umbral debe cumplir cada requisito. Los umbrales salen del artículo de SREI cuando este da un número, y los demás los define el equipo, como se indica en cada fila. El artículo clasifica algunos requisitos con categorías distintas a las de ISO/IEC 25010:2023, por eso aquí se reclasificaron: NRNF-002 pasa de rendimiento a fiabilidad, y NRNF-005, de compatibilidad a flexibilidad. Además, el artículo habla de usabilidad (NRNF-001), que en la edición 2023 de la norma se llama capacidad de interacción.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\anchotabla}{\dimexpr\textwidth-12\tabcolsep\relax}
+\begin{longtable}{P{0.09790\anchotabla}P{0.17483\anchotabla}P{0.23077\anchotabla}P{0.17483\anchotabla}P{0.16084\anchotabla}P{0.16084\anchotabla}}
+\caption{Requisitos no funcionales de SREI (ISO/IEC 25010:2023). Fuente: elaboración propia.}\label{tab:rnf}\\
+\toprule
+ID & Característica & Condición de prueba & Métrica & Umbral & Fuente \\
+\midrule
+\endfirsthead
+\toprule
+ID & Característica & Condición de prueba & Métrica & Umbral & Fuente \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RNF-01 & Eficiencia de desempeño (comportamiento temporal) & Con servicio-eventos y servicio-consulta corriendo en local, enviar desde PowerShell 30 peticiones GET a /api\slash consultas\slash evento, después de una petición de calentamiento. Medición sobre el prototipo \mbox{INT-01}. En la Entrega 2 se mide la confirmación de asistencia. & Tiempo de respuesta de cada petición, en segundos. Se reportan el promedio y el máximo. & Máximo 1.0~s por petición (deseable 0.1~s). & PERS-002 / NRNF-006 (artículo de SREI, Tabla~15). \\
+RNF-02 & Fiabilidad (tolerancia a fallos) & Con servicio-eventos detenido y servicio-consulta corriendo, enviar 5 peticiones GET a /api\slash consultas\slash evento (\mbox{INT-01}). Implementado: servicio-consulta espera 0.5~s para conectar y 1~s para leer, y si servicio-eventos no responde devuelve un 503 con mensaje (\mbox{ADR-002}). Antes devolvía un error 500 (\mbox{ADR-001}, seguimiento). & Código HTTP y mensaje que recibe el usuario, y tiempo hasta recibirlos, en segundos. & Respuesta 503 con mensaje claro en máximo 2~s, sin que se caiga servicio-consulta. & PERS-001 / NRNF-002 (artículo de SREI, Tabla~15). Umbral definido por el equipo. \\
+RNF-03 & Flexibilidad (adaptabilidad) & Abrir la aplicación web en un celular Android con Chrome, a 360~px de ancho, y en una laptop con Chrome y con Firefox, a 1366~px. Requisito por implementar: la aplicación web aún no existe. & Pantallas principales (inicio de sesión, lista de eventos y confirmación de asistencia) que se ven completas y funcionan en cada combinación. & Cumple si las 3 pantallas se ven completas y funcionan en las 3 combinaciones, sin desplazamiento horizontal. & COMRS-001 / NRNF-005 (artículo de SREI, Tabla~17). Umbral definido por el equipo. \\
+RNF-04 & Seguridad (confidencialidad e integridad) & Con la sesión de un estudiante, intentar 5 veces leer y 5 veces modificar los datos personales (correo y cédula) de otro usuario en servicio-usuarios. Repetir sin iniciar sesión. Requisito por implementar: servicio-usuarios y el inicio de sesión aún no existen. & Código HTTP de cada intento y si se devolvió o se cambió algún dato. & Cumple si se rechaza el 100~\% de los intentos (401 o 403) y ningún dato se lee ni se cambia. & SECRS-002 (artículo de SREI, Tabla~16). Umbral definido por el equipo. \\
+RNF-05 & Capacidad de interacción & Pedir a 12 estudiantes de la UTEQ, sin capacitación previa, que inicien sesión, busquen un evento y confirmen su asistencia en la aplicación web. Al terminar, cada uno responde el cuestionario SUS de 10 preguntas (escala de 1 a 5). Requisito por implementar: la aplicación web aún no existe. & Puntaje SUS promedio de los 12 estudiantes, de 0 a 100. & Promedio mínimo de~70, el inicio del rango ``Aceptable'' del artículo de SREI. & USARS-001 / NRNF-001 (artículo de SREI). Referencia: 79.79 del SREI original (promedio de la Tabla~29). \\
+RNF-06 & Manteni\-bilidad (modularidad) & Con solo servicio-eventos encendido, enviar una petición GET a /api\slash eventos\slash prueba (puerto~8080). Luego, con servicio-eventos apagado, encender solo servicio-consulta y comprobar que arranca en el puerto~8081. Prueba sobre el esqueleto de la Entrega~1. & Código HTTP de la respuesta, y si cada servicio arranca solo (sí o no). & Cumple si servicio-eventos responde 200~OK y servicio-consulta arranca, cada uno con el otro apagado. & Definido por el equipo (\mbox{ADR-001}, consecuencias positivas). \\
+\end{longtable}
+}
+
+En \mbox{RNF-05}, el 79.79 es el promedio SUS que obtuvieron las interfaces del SREI original con 12 estudiantes de la UTEQ. Lo usamos solo como referencia, no como resultado del PFC.

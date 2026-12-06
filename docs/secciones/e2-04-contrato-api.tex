@@ -1,0 +1,133 @@
+\section{Contrato del API REST}
+\label{sec:e2-contrato}
+
+\subsection{Contrato versionado y dominio del servicio}
+El contrato de referencia de E2 se conserva en \path{api/openapi.yaml}, con OpenAPI 3.0.3 y versión documental 2.1.0. El servidor de la prueba de concepto es \url{http://localhost:8000}: las rutas externas se resuelven en el Gateway y no en los puertos internos de los servicios. La versión del documento distingue revisiones del contrato; el segmento \path{/api/v1} identifica la versión pública de sus recursos. Una modificación de un ejemplo puede cambiar la versión documental sin exigir otra ruta; un cambio incompatible en nombres, tipos o significado de campos requiere una decisión de compatibilidad antes de publicarse.
+
+El contrato disponible describe seis operaciones del dominio de eventos: listado y detalle de eventos aprobados y creación, consulta, sustitución y eliminación de borradores. El código de \path{src/servicio-eventos} implementa los dos GET de eventos con PostgreSQL y Flyway. Las operaciones de borradores se especifican como diseño para su desarrollo posterior. Esta diferencia delimita la cobertura de la implementación y evita atribuir resultados de ejecución a los ejemplos del contrato.
+
+El calendario y el trabajo editorial usan recursos distintos. Un evento aprobado puede consultarse sin revelar un borrador; un borrador mantiene propietario, estado y datos que todavía no forman parte del calendario. El detalle de un evento no aprobado responde 404, igual que un identificador inexistente, de modo que la consulta pública del recurso no permite distinguir un borrador oculto de una ausencia. La autenticación de la entrada sigue siendo obligatoria en ambas consultas.
+
+\subsection{Recursos, métodos y representación}
+Los nombres son sustantivos plurales, en minúsculas, y no contienen verbos de operación. La acción se expresa con el método HTTP. El diseño adopta la semántica de HTTP para separar lectura, creación, sustitución y eliminación~\cite{rfc9110}.
+
+{\small
+\begin{longtable}{@{}P{0.10\textwidth}P{0.33\textwidth}P{0.49\textwidth}@{}}
+\caption{Operaciones de servicio-eventos en el contrato de E2.}\label{tab:e2-operaciones}\\
+\toprule Método & Ruta externa & Regla y resultado de éxito\\\midrule
+\endfirsthead
+\toprule Método & Ruta externa & Regla y resultado de éxito\\\midrule
+\endhead
+GET & \path{/api/v1/eventos} & Devuelve una página de eventos aprobados; también usa 200 para contenido vacío.\\
+GET & \path|/api/v1/eventos/{id}| & Devuelve 200 con el evento aprobado; 404 si no existe o no está publicado.\\
+POST & \path{/api/v1/borradores} & Crea un borrador: 201 y Location. Un reintento válido de la misma creación devuelve 200.\\
+GET & \path|/api/v1/borradores/{id}| & Devuelve 200 si el usuario tiene permiso sobre ese borrador.\\
+PUT & \path|/api/v1/borradores/{id}| & Sustituye los campos editables, conservando identidad y metadatos del servidor.\\
+DELETE & \path|/api/v1/borradores/{id}| & Elimina el borrador editable con respuesta 200. Si ya no existe, responde 404.\\
+\bottomrule
+\end{longtable}}
+
+Las representaciones JSON utilizan \texttt{nombre} y \texttt{ubicacion}, comunes al listado, detalle y borradores. Un evento incorpora descripción, fechas con zona horaria, aforo y estado. Los campos administrados por el servidor, como identificador, propietario y estado del borrador, no se aceptan como decisiones libres del cliente. La autorización de negocio debe verificar propietario y rol además de la autenticación del Gateway; validar una firma no concede por sí solo permiso para modificar una propuesta.
+
+Los errores de validación se responden con 400, sin corregir silenciosamente una página negativa, un tamaño excesivo o una fecha mal formada. Esto permite detectar que el cliente construyó una solicitud incompatible, en lugar de devolverle otra consulta sin explicarlo.
+
+\subsection{Paginación, orden y filtros temporales}
+La colección usa \texttt{page} desde cero y \texttt{size} con valor predeterminado 10, mínimo 1 y máximo 50. El límite evita respuestas sin cota que consuman memoria y ancho de banda. \texttt{sort} admite \texttt{id} o \texttt{nombre} y las direcciones \texttt{asc} o \texttt{desc}; el valor predeterminado es \texttt{id,asc}. Cuando se ordena por nombre, los empates se resuelven por identificador ascendente. El orden determinista reduce la variación entre páginas con datos que no han cambiado, aunque no proporciona una instantánea transaccional entre solicitudes realizadas en momentos distintos.
+
+El objeto \texttt{PaginaEventos} contiene \texttt{contenido}, \texttt{pagina}, \texttt{tamanio}, \texttt{totalElementos} y \texttt{totalPaginas}. Se define un objeto propio para desacoplar la API de la serialización de \texttt{Page} de Spring. El total se calcula sobre los registros filtrados; el número de páginas es el techo del cociente entre total y tamaño, o cero cuando no hay elementos. Solicitar una página fuera del total produce 200 con una lista vacía, conservando el índice solicitado.
+
+Los parámetros opcionales \texttt{desde} y \texttt{hasta} seleccionan \texttt{fechaInicio} en el intervalo $[\mathrm{desde},\mathrm{hasta})$. El límite inferior es inclusivo y el superior exclusivo; así pueden encadenarse intervalos sin contar dos veces un evento situado en la frontera. Los valores deben incluir zona horaria y se comparan como instantes. Si se proporcionan los dos, \texttt{hasta} debe ser posterior a \texttt{desde}. La implementación valida esta relación, que no se expresa únicamente mediante el formato de cada campo del esquema OpenAPI 3.0.
+
+\subsection{Autenticación y formato común de errores}
+Las seis operaciones heredan \texttt{bearerAuth}. El cliente envía el token de acceso en Authorization con el prefijo Bearer. El Gateway verifica firma, expiración e identidad y reemplaza los encabezados \texttt{X-Usuario-Id} y \texttt{X-Usuario-Rol} recibidos del cliente por valores derivados del token. Los servicios solo pueden confiar en esos encabezados si el despliegue impide que un cliente externo los alcance directamente.
+
+Los fallos se describen con \texttt{application/problem+json}, siguiendo Problem Details~\cite{rfc9457}. La estructura común utiliza \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}. Los 400 agregan \texttt{errores}, una lista no vacía con campo y mensaje. El cliente puede identificar la clase de error y presentar una explicación sin depender de rastros internos de Java o de mensajes de PostgreSQL.
+
+{\small
+\begin{longtable}{@{}P{0.10\textwidth}P{0.42\textwidth}P{0.40\textwidth}@{}}
+\caption{Semántica de errores del contrato.}\\
+\toprule Código & Situación & Consecuencia para el cliente\\\midrule
+\endfirsthead
+\toprule Código & Situación & Consecuencia para el cliente\\\midrule
+\endhead
+400 & Parámetro, identificador o cuerpo inválido. & Corregir los campos indicados antes de repetir.\\
+401 & Token ausente, inválido o vencido. & Autenticarse o renovar el acceso mediante el servicio de usuarios.\\
+403 & Identidad válida sin permiso sobre la operación. & La repetición con el mismo permiso no resuelve el rechazo.\\
+404 & Recurso inexistente o no visible para esa consulta. & Revisar el identificador y el estado del recurso.\\
+409 & Misma clave de creación con contenido distinto. & No repetir una intención nueva con la clave anterior.\\
+429 & Se supera el límite de solicitudes previsto. & Respetar la política de espera del Gateway. Su presencia en el contrato no demuestra que el limitador esté implementado.\\
+503 & Servicio o dependencia no disponible. & Informar indisponibilidad sin presentar la operación como completada.\\
+504 & El Gateway agota el tiempo de espera. & Evitar asumir que una escritura se confirmó; comprobar su resultado antes de repetirla.\\
+\bottomrule
+\end{longtable}}
+
+\subsection{Tres endpoints representativos}
+Los ejemplos siguientes se toman de las representaciones definidas en el contrato. Son datos ficticios ilustrativos: describen el intercambio previsto y no constituyen una transcripción de respuestas obtenidas por el Gateway.
+
+\subsubsection{Listado de eventos aprobados}
+La solicitud GET a \path|/api/v1/eventos?page=0&size=10&sort=id,asc| no tiene cuerpo. El Gateway recibe el token de acceso y servicio-eventos aplica estado, filtros y paginación. Una respuesta 200 tiene la siguiente forma:
+\begin{lstlisting}
+{
+  "contenido": [{
+    "id": 101,
+    "nombre": "Encuentro de saberes interculturales",
+    "descripcion": "Jornada de dialogo intercultural.",
+    "fechaInicio": "2026-12-10T09:00:00-05:00",
+    "fechaFin": "2026-12-10T12:00:00-05:00",
+    "ubicacion": "Auditorio universitario, Quevedo",
+    "aforo": 120,
+    "estado": "APROBADO"
+  }],
+  "pagina": 0,
+  "tamanio": 10,
+  "totalElementos": 1,
+  "totalPaginas": 1
+}
+\end{lstlisting}
+La misma operación documenta 400 por parámetros inválidos, 401 por autenticación y errores de disponibilidad. Una lista vacía es una respuesta válida y no un 404: la colección existe aunque ningún elemento satisfaga el filtro.
+
+\subsubsection{Detalle de un evento}
+GET a \path{/api/v1/eventos/101} devuelve la representación \texttt{Evento}, sin el envoltorio de página. El identificador debe ser entero positivo. El 404 tiene el mismo esquema tanto para un identificador ausente como para un evento no publicado:
+\begin{lstlisting}
+{
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "No se encontro el evento solicitado.",
+  "instance": "/api/v1/eventos/101"
+}
+\end{lstlisting}
+El código permite al cliente diferenciar un recurso no disponible para consulta de un parámetro inválido, que corresponde a 400. La consulta no modifica el estado del evento ni incrementa una inscripción.
+
+\subsubsection{Creación idempotente de un borrador}
+POST a \path{/api/v1/borradores} recibe los datos editables y exige \texttt{Idempotency-Key}, un UUID nuevo por creación lógica. No se envía \texttt{propietarioId}: el servidor debe obtenerlo de la identidad autenticada. El cuerpo de ejemplo es:
+\begin{lstlisting}
+{
+  "nombre": "Encuentro de saberes interculturales",
+  "descripcion": "Jornada de dialogo intercultural.",
+  "fechaInicio": "2026-12-10T09:00:00-05:00",
+  "fechaFin": "2026-12-10T12:00:00-05:00",
+  "ubicacion": "Auditorio universitario, Quevedo",
+  "aforo": 120,
+  "correoContacto": "organizacion@example.com"
+}
+\end{lstlisting}
+La primera creación responde 201 y Location con la ruta del borrador. Durante 24 horas, repetir la misma clave para el mismo usuario, ruta y contenido devuelve 200 con el recurso original, sin crear otro registro. Cambiar el contenido manteniendo la clave produce 409; usarla cuando el borrador asociado fue eliminado produce 404. Una clave vencida se considera nueva.
+
+Esta regla resuelve el caso en que la creación se confirmó pero el cliente perdió su respuesta. No basta guardar claves después de insertar: creación y registro de idempotencia deben ser atómicos para evitar duplicados ante reintentos concurrentes. La autorización debe comprobarse antes de devolver una respuesta almacenada. Se trata de una condición de implementación del contrato de borradores, no de una capacidad ya demostrada por los GET de la PoC.
+
+\subsection{Procedencia y adaptación del taller}
+El contrato del taller GA-TL-04 de Jordan, versión 0.2.0, se conserva en \path{docs/api/openapi.yaml}, junto con Postman y su evidencia. Su procedencia es el commit \href{https://github.com/jloors13/GA-TL-04-SREI/commit/25a5cc8ed99060a73142b05e33681f7d38f0fcd4}{25a5cc8} del repositorio individual. La adaptación a E2 se registra en \path{api/README.md} y en el commit \href{https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/0b3662d035b25a0c6e3eab3ec7c548c4945110b6}{0b3662d} del PFC.
+
+La adaptación cambia el servidor directo 8080 por el Gateway 8000, usa JWT en las operaciones de eventos, transforma la paginación a \texttt{page/size} desde cero y fija \texttt{nombre/ubicacion}. Los errores se unifican con Problem Details y los borradores pasan a su prefijo propio. Conservar el original permite explicar esas decisiones sin atribuir al taller un contrato distinto del que se entregó. La captura de Swagger del taller acredita esa versión archivada y no la validación de E2.
+
+\subsection{Validación y alcance de las comprobaciones}
+La validación estática ejecutada sobre \path{api/openapi.yaml} utilizó Redocly CLI 2.87.0:
+\begin{lstlisting}
+npx --yes @redocly/cli@2.87.0 lint api/openapi.yaml
+\end{lstlisting}
+El validador terminó sin errores y con dos advertencias: ausencia del campo de licencia y servidor local. El resultado acredita que la descripción es válida para ese conjunto de reglas; no demuestra que estén implementadas sus seis operaciones ni que los cuerpos devueltos por el Gateway coincidan con los esquemas.
+
+La comprobación funcional integrada debe comparar código HTTP, tipo de contenido y cuerpo de una operación implementada con su respuesta declarada. El rechazo sin token debe observarse por el puerto 8000, porque el servicio de eventos aislado no implementa el filtro del Gateway. Las pruebas locales descritas en \path{src/servicio-eventos/README.md} corresponden al servicio con PostgreSQL y no se presentan como prueba de autenticación entre componentes.
+
+El límite técnico de la versión revisada es la cobertura del contrato principal: contiene eventos y borradores, mientras que el código del servicio de usuarios ya expone autenticación. La coincidencia completa entre el sistema integrado y el contrato requiere describir también las operaciones de los restantes dominios. Esta limitación afecta la cobertura del diseño; la validación sintáctica, por sí sola, no la elimina.

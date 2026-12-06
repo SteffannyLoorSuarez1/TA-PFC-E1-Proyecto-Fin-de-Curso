@@ -1,0 +1,7 @@
+{
+  "scope": "Validacion documental de JSON Schema; no es una prueba de broker o de consumidor",
+  "validExamples": 3,
+  "invalidExamplesRejected": 7,
+  "formatChecker": true,
+  "schemaSha256": "5554c99260d86f589729ff8646073fd671993e6198e9eb85c3146fce1d9d6784"
+}

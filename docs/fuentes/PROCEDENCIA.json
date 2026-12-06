@@ -1,0 +1,15 @@
+{
+  "sourceFile": "SISTEMA SREI.pdf",
+  "sourceSha256": "740f205adb2168359d4e89b8637fe15b5266b025cfef95d377c19e5a19f5c3d7",
+  "extractedPhysicalPages": [
+    15,
+    16,
+    20,
+    21,
+    22
+  ],
+  "outputFile": "SREI-requisitos-base.pdf",
+  "outputSha256": "7c0f84fb79e654c3c77f4501a77ff98076597fe1e67ce0dae662fdd974f8a67c",
+  "reviewDate": "2026-12-05",
+  "scope": "Requisitos historicos del SREI; no es una nueva validacion con los interesados ni una aprobacion docente de cambios de alcance."
+}

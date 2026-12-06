@@ -1,0 +1,134 @@
+\section{Modelo de comunicación entre servicios}
+
+\subsection{Descripción general}
+
+La comunicación entre los componentes del Sistema de Registro de Eventos Interculturales (SREI) permite intercambiar información y coordinar las operaciones del sistema. Para esta primera entrega se implementó una interacción entre dos servicios independientes mediante REST sobre HTTP, mientras que los demás enlaces corresponden a la arquitectura prevista.
+
+Se distingue entre las comunicaciones implementadas y aquellas que todavía deben desarrollarse. Esta separación permite documentar el diseño sin presentar como funcionales componentes que aún no han sido implementados.
+
+
+
+\subsection{Registro de enlaces de comunicación}
+
+La Tabla~\ref{tab:comunicacion} presenta los enlaces identificados en el diagrama C4 de contenedores. Se diferencia entre la comunicación implementada y probada y las conexiones previstas para las siguientes etapas del proyecto. Los enlaces INT-02 a INT-09 corresponden a la arquitectura objetivo.
+
+\small
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.3}
+
+\setlength{\anchotabla}{\dimexpr\textwidth-16\tabcolsep\relax}
+\begin{longtable}{P{0.06522\anchotabla}P{0.10870\anchotabla}P{0.11957\anchotabla}P{0.16304\anchotabla}P{0.13043\anchotabla}P{0.10870\anchotabla}P{0.17391\anchotabla}P{0.13043\anchotabla}}
+\caption{Registro de enlaces de comunicación del SREI. Fuente: elaboración propia.}
+\label{tab:comunicacion}\\
+
+\toprule
+\textbf{ID} &
+\textbf{Origen} &
+\textbf{Destino} &
+\textbf{Información} &
+\textbf{Mec.} &
+\textbf{Tipo} &
+\textbf{Justifi-\allowbreak cación} &
+\textbf{Estado}\\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{ID} &
+\textbf{Origen} &
+\textbf{Destino} &
+\textbf{Información} &
+\textbf{Mec.} &
+\textbf{Tipo} &
+\textbf{Justifi-\allowbreak cación} &
+\textbf{Estado}\\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+INT-01 &
+servicio-\allowbreak consulta &
+servicio-\allowbreak eventos &
+Solicitud y respuesta con información del evento. &
+REST/\allowbreak HTTP &
+Síncrona &
+Permite consultar información del evento y utilizar la respuesta recibida. &
+Implemen-\allowbreak tado y probado.\\
+
+INT-02 &
+servicio-\allowbreak consulta &
+servicio-\allowbreak usuarios &
+Solicitudes de validación de usuarios. &
+REST/\allowbreak HTTP &
+Por definir &
+Permite verificar usuarios antes de ejecutar operaciones que requieran validación. &
+Previsto.\\
+
+INT-03 &
+servicio-\allowbreak eventos &
+Servicio de IA &
+Solicitud relacionada con la generación de imágenes. &
+HTTPS/\allowbreak REST &
+Por definir &
+Permite incorporar la generación de imágenes como servicio externo. &
+Previsto.\\
+
+INT-04 &
+Aplica\-ción\newline web &
+servicio-\allowbreak eventos &
+Solicitudes relacionadas con la gestión de eventos. &
+REST/\allowbreak HTTPS &
+Por definir &
+Permite que la aplicación web acceda a las operaciones de gestión de eventos. &
+Previsto.\\
+
+INT-05 &
+Aplica\-ción\newline web &
+servicio-\allowbreak consulta &
+Solicitudes de consulta de información. &
+REST/\allowbreak HTTPS &
+Por definir &
+Permite consultar información del sistema desde la aplicación web. &
+Previsto.\\
+
+INT-06 &
+Aplica\-ción\newline web &
+servicio-\allowbreak usuarios &
+Solicitudes relacionadas con usuarios y autenticación. &
+REST/\allowbreak HTTPS &
+Por definir &
+Permite integrar las operaciones de usuarios y autenticación con la aplicación web. &
+Previsto.\\
+
+INT-07 &
+servicio-\allowbreak eventos &
+Base de datos de eventos &
+Operaciones de consulta y persistencia de eventos. &
+JDBC &
+Síncrona &
+Permite almacenar y recuperar la información de los eventos. &
+Previsto.\\
+
+INT-08 &
+servicio-\allowbreak consulta &
+Base de datos de inscripciones &
+Operaciones de consulta y persistencia de inscripciones. &
+JDBC &
+Síncrona &
+Permite almacenar y recuperar la información de las inscripciones. &
+Previsto.\\
+
+INT-09 &
+servicio-\allowbreak usuarios &
+Base de datos de usuarios &
+Operaciones de consulta y persistencia de usuarios. &
+JDBC &
+Síncrona &
+Permite almacenar y recuperar la información de los usuarios. &
+Previsto.\\
+
+\end{longtable}
+
+\normalsize

@@ -106,3 +106,28 @@ la validación estática. Las comprobaciones realizadas son técnicas; no se afi
 una revisión personal de Jordan ni una reunión del equipo. Las pruebas
 funcionales aisladas de los GET se documentan junto al servicio.
 Esta asistencia debe incorporarse a la declaración acumulativa de E2.
+
+## Contrato propuesto de mensajería
+
+El acuerdo de E2 mantiene RabbitMQ y el exchange topic `srei.eventos`, con
+`evento.aprobado`, `evento.actualizado` y `evento.cancelado`. La PoC mínima
+acordada exige broker operativo y exchange declarado. El Compose integrado
+revisado no contiene el broker; este contrato no acredita su ejecución.
+
+`api/eventos.schema.json` propone el sobre y los cuerpos de esos tres mensajes.
+No forma parte del contrato HTTP ni demuestra publicación o consumo. La decisión
+y las reglas propuestas de recuperación están en
+`docs/adr/ADR-004-comunicacion-sincrona-asincrona.md`. Los campos y las políticas
+detalladas se someten a revisión del equipo; los nombres de los eventos y la
+elección del broker están confirmados.
+
+Validación documental desde la raíz, con Python 3.12 y jsonschema 4.26.0:
+
+```powershell
+python -m pip install jsonschema==4.26.0
+python api/validar-eventos.py
+```
+
+La comprobación acepta tres ejemplos y rechaza siete casos inválidos. El
+verificador de fechas con zona horaria se declara explícitamente para no depender
+de una extensión opcional del validador. No se conecta con RabbitMQ.

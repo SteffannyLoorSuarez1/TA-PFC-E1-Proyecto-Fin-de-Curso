@@ -1,67 +1,73 @@
-
+\pdfminorversion=7
 \documentclass[12pt,a4paper]{article}
-
-% Configuración del documento
 \usepackage[spanish,es-nodecimaldot]{babel}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{geometry}
-\usepackage{setspace}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage{booktabs}
-\usepackage{longtable}
-\usepackage{array}
-\usepackage{enumitem}
-\usepackage{csquotes}
-\usepackage{hyperref}
-
-
-\geometry{
-    left=2.5cm,
-    right=2.5cm,
-    top=2.5cm,
-    bottom=2.5cm
-}
-
-\onehalfspacing
-
-
-\usepackage[
-    backend=biber,
-    style=ieee,
-    sorting=none
-]{biblatex}
-
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace,graphicx,float,booktabs,longtable,array,tabularx,enumitem,csquotes,etoolbox}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
 \addbibresource{referencias/jordan.bib}
 \addbibresource{referencias/washington.bib}
-
-
-\title{Sistema de Registro de Eventos Interculturales (SREI)}
-\author{Proyecto Fin de Curso}
-\date{Noviembre de 2026}
-
+\IfFileExists{referencias/steffanny.bib}{\addbibresource{referencias/steffanny.bib}}{}
+\newlength{\anchotabla}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+\setlength{\tabcolsep}{3pt}
+\setlength{\emergencystretch}{2em}
+\onehalfspacing\raggedbottom
+\makeatletter
+\patchcmd{\LT@output}{\vss}{\vskip 0pt plus 1fil}{}{}
+\patchcmd{\LT@output}{\vss}{\vskip 0pt plus 1fil}{}{}
+\makeatother
+\DefineBibliographyStrings{spanish}{artno={artículo}}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,aboveskip=0.8em,belowskip=0.8em}
 \begin{document}
-
-\maketitle
-
-\begin{center}
-    \textbf{Aplicaciones Distribuidas}\\
-    Universidad Técnica Estatal de Quevedo\\
-    Periodo académico 2026--2027
-\end{center}
-
-\tableofcontents
-\newpage
-
-\input{secciones/01-contexto}
-\input{secciones/02-requisitos}
-\input{secciones/03-arquitectura}
-\input{secciones/04-comunicacion}
-\input{secciones/05-plan-aportes}
-
-\newpage
-\printbibliography[title={Referencias bibliográficas}]
-
+\hypersetup{pageanchor=false}
+\input{secciones/00-portada}
+\hypersetup{pageanchor=true}\pagenumbering{roman}
+\tableofcontents\clearpage\pagenumbering{arabic}
+\part{Entrega 1: propuesta y análisis del sistema distribuido}
+La primera parte conserva el análisis y las evidencias históricas de la entrega 1, reorganizados por los apartados de su guía. Los estados y mediciones de noviembre corresponden a esa etapa; la evolución del contrato se presenta en la segunda parte.
+\input{secciones/e1/01-resumen}
+\input{secciones/e1/02-contexto}
+\input{secciones/e1/03-objetivos}
+\input{secciones/e1/04-relacionados}
+\input{secciones/e1/05-requisitos}
+\input{secciones/e1/06-justificacion}
+\input{secciones/e1/07-arquitectura}
+\input{secciones/e1/08-comunicacion}
+\input{secciones/e1/09-cap}
+\input{secciones/e1/10-adr}
+\input{secciones/e1/11-riesgos}
+\input{secciones/e1/12-plan}
+\input{secciones/e1/13-esqueleto}
+\input{secciones/e1/14-aportes}
+\input{secciones/e1/15-ia}
+\clearpage
+\part{Entrega 2: arquitectura, contrato y contenerización}
+\label{part:e2}
+% Orden de integración del reparto ALL. Los archivos de otros responsables se
+% incorporan al existir; no se generan encabezados vacíos ni texto provisional.
+\IfFileExists{secciones/e2-01-registro-cambios.tex}{\input{secciones/e2-01-registro-cambios}}{}
+\IfFileExists{secciones/e2-02-arquitectura-microservicios.tex}{\input{secciones/e2-02-arquitectura-microservicios}}{}
+\IfFileExists{secciones/e2-03-api-gateway.tex}{\input{secciones/e2-03-api-gateway}}{}
+\input{secciones/e2-04-contrato-api}
+\IfFileExists{secciones/e2-05-comunicacion-asincrona.tex}{\input{secciones/e2-05-comunicacion-asincrona}}{}
+\IfFileExists{secciones/e2-06-seguridad.tex}{\input{secciones/e2-06-seguridad}}{}
+\IfFileExists{secciones/e2-07-contenerizacion.tex}{\input{secciones/e2-07-contenerizacion}}{}
+\IfFileExists{secciones/e2-08-resiliencia.tex}{\input{secciones/e2-08-resiliencia}}{}
+\IfFileExists{secciones/e2-09-trazabilidad.tex}{\input{secciones/e2-09-trazabilidad}}{}
+\IfFileExists{secciones/e2-10-cap-pacelc-riesgos.tex}{\input{secciones/e2-10-cap-pacelc-riesgos}}{}
+\IfFileExists{secciones/e2-11-adr-washington.tex}{\input{secciones/e2-11-adr-washington}}{}
+\IfFileExists{secciones/e2-11-adr-jordan.tex}{\input{secciones/e2-11-adr-jordan}}{}
+\IfFileExists{secciones/e2-11-adr-steffanny.tex}{\input{secciones/e2-11-adr-steffanny}}{}
+\IfFileExists{secciones/e2-12-prueba-concepto.tex}{\input{secciones/e2-12-prueba-concepto}}{}
+\IfFileExists{secciones/e2-13-aportes.tex}{\input{secciones/e2-13-aportes}}{}
+\input{secciones/e2-14-ia-jordan}
+\IfFileExists{secciones/e2-14-ia-washington.tex}{\input{secciones/e2-14-ia-washington}}{}
+\IfFileExists{secciones/e2-14-ia-steffanny.tex}{\input{secciones/e2-14-ia-steffanny}}{}
+\clearpage\printbibliography[heading=bibintoc,title={Referencias}]
 \end{document}
