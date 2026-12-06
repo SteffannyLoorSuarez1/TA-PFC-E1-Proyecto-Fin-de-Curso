@@ -249,7 +249,7 @@ Se midieron los requisitos no funcionales y la resiliencia del sistema en conten
 | Requisito / Prueba | Resultado medido en E2 (contenedores vía Gateway) | Estado | Evidencia |
 |---|---|---|---|
 | **RNF-01** Comportamiento temporal | 30 peticiones directas `GET` a `/api/consultas/evento/101`: 30/30 en HTTP `200`, promedio **`0.0201 s`** y máximo **`0.0399 s`** (umbral: máximo `1.0 s`) | Cumple | `washington-24` |
-| RNF-02 Tolerancia a fallos | Con `servicio-eventos` detenido, 5 peticiones `GET` a `/api/consultas/evento/101` reciben 2 respuestas `504` (`1.8914` y `1.8146 s`) y 3 respuestas `503` (`1.2316`, `0.0183` y `0.0181 s`) en `application/problem+json`, todas por debajo de `2.0 s` (umbral: `2.0 s`) | Cumple | `washington-25` |
+| RNF-02 Tolerancia a fallos | 5 de 5 respuestas bajo 2 s con `servicio-eventos` detenido (`504` en `1,8914 s` y `1,8146 s`; `503` en `1,2316 s`, `0,0183 s` y `0,0181 s`; la corrida solo registró código y tiempo, aunque en el código los errores se emiten en Problem Details). | Cumple | `washington-25` |
 | **Resiliencia del Gateway** (`GET /api/v1/eventos`) | Con `servicio-eventos` detenido, las primeras llamadas tardan `~1.8 s` (`1.8079`–`1.8229 s`) y devuelven `504` (timeout); alguna devuelve `503` a `~0.47 s` (tiempo de conexión). Tras varias llamadas fallidas, cuando el circuit breaker se abre, responde `503` en `application/problem+json` entre `0.0061` y `0.0245 s` (`6` a `25 ms`). Al reiniciar el servicio, se recupera el `200` | Cumple | `washington-18`, `washington-19`, `washington-20` |
 
 ## Ejecución histórica del prototipo (Entrega 1)
@@ -432,4 +432,4 @@ La carpeta [individual/washington-apunte/](individual/washington-apunte/) contie
 
 ## Uso de inteligencia artificial
 
-El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). Todo el contenido de este README es de autoría propia de Washington Apunte; se utilizó Claude como guía para los comandos de Git, prueba y diagnóstico, la navegación del repositorio y la revisión de ortografía y gramática.
+El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). Todo el contenido de este README, el código y la configuración aportada son de autoría propia de Washington Apunte; se utilizó Claude Sonnet 5.5 como guía para los comandos de Git, prueba y diagnóstico, el análisis del repositorio y la revisión de borradores y ortografía.
