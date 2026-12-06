@@ -1,5 +1,5 @@
 {
-  "operacion": "transferencia documental local, sin cambios de contenido",
+  "operacion": "transferencia original del taller 0.2.0 al PFC; huellas históricas de los archivos de origen",
   "version_contrato": "0.2.0",
   "repositorio_origen": "https://github.com/jloors13/GA-TL-04-SREI",
   "revision_origen": "25a5cc8ed99060a73142b05e33681f7d38f0fcd4",
@@ -63,5 +63,18 @@
     "modificado": false
   },
   "evidencia_swagger": "La captura de 0.2.0 corresponde al mismo contrato que se transfiere.",
-  "publicacion_transferencia": "pendiente; no se ha creado commit ni realizado push en el PFC"
+  "publicacion_transferencia": {
+    "commit": "9b6f61195d082065e907d2815061558e706e5ad2",
+    "pull_request": "https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/pull/22",
+    "integracion_ecuador": "2026-12-04T23:28:19-05:00"
+  },
+  "correccion_documental": {
+    "alcance": "Informe LaTeX/PDF, referencias IEEE, trazabilidad auxiliar de DELETE, nombre de facultad y estados de documentación. Contrato, Postman y captura originales conservados.",
+    "huellas": "sha256_origen identifica la transferencia original, no el informe corregido.",
+    "contrato_e2": "api/openapi.yaml; evolución posterior, distinta del taller 0.2.0"
+  },
+  "entrega_sga": {
+    "fecha": "2026-12-04",
+    "fuente": "confirmación de Jordan en este chat; sin inspección del comprobante"
+  }
 }

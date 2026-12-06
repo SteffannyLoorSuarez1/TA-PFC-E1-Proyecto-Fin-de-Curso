@@ -29,17 +29,19 @@ al PFC se registra como transferencia documental.
 - [Carátula SGA con enlace al PFC](docs/caratula-ga-tl-04.pdf).
 - [Detalle y verificación de procedencia](docs/api/README.md).
 
-El contrato `api/openapi.yaml` de E2 conserva su contenido. La transferencia
-del taller a `docs/api/` no resuelve todavía las diferencias de diseño con esa
-base de E2; su conciliación corresponde a una integración posterior del equipo.
-La incorporación está preparada localmente y su publicación está pendiente.
+La transferencia se integró mediante el [PR #22](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/pull/22)
+el 4 de diciembre de 2026 a las 23:28:19 (Ecuador), con el commit
+[`9b6f611`](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/9b6f61195d082065e907d2815061558e706e5ad2).
+`docs/api/openapi.yaml` conserva el taller 0.2.0 y su evidencia original;
+`api/openapi.yaml` contiene la evolución para E2. Sus diferencias y el orden
+de compilación del informe del taller se explican en [docs/api/README.md](docs/api/README.md).
 
 ## Datos de la entrega
 
 | Campo | Detalle |
 |---|---|
 | Universidad | Universidad Técnica Estatal de Quevedo (UTEQ) |
-| Facultad | Ciencias de la Computación y Diseño Digital |
+| Facultad | Ciencias de la Computación |
 | Carrera | Software |
 | Asignatura | Aplicaciones Distribuidas (ISR-701) |
 | Docente | Ing. Gleiston Cicerón Guerrero Ulloa, PhD |
