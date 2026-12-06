@@ -15,8 +15,13 @@ Una vez operativo el entorno, el flujo funcional en \url{http://localhost:8000} 
 \subsection{Verificación en clon limpio (6 de diciembre de 2026)}
 El 6~de diciembre de 2026 se realizó una validación completa partiendo de un clon limpio de la rama \texttt{main} en el commit \texttt{ac97bee} (PR~\#41), copiando \path{.env.example} a \path{.env} sin ediciones manuales. La construcción de las cuatro imágenes tardó alrededor de \texttt{60~s}. Los contenedores alcanzaron el estado \texttt{healthy} de forma escalonada: las tres bases PostgreSQL en \textasciitilde\texttt{7~s}, \texttt{servicio-usuarios} y \texttt{servicio-eventos} en \textasciitilde\texttt{17~s} y \texttt{servicio-consulta} en \textasciitilde\texttt{28~s}; por su parte, \texttt{gateway} inició a los \textasciitilde{}28~s y apareció en estado \texttt{healthy} en la comprobación siguiente. Acto seguido, se ejecutaron comandos equivalentes a los publicados en el \path{README.md}, obteniendo un \texttt{tokenAcceso} de \texttt{196}~caracteres y verificando las respuestas de registro, login, eventos y consulta por ID; finalmente se desmontó el entorno de prueba con \texttt{docker compose down -v}.
 
+\subsection{Comprobación asistida en el equipo local de Jordan}
+El 6 de diciembre se levantó el entorno desde \texttt{main} en \texttt{9fda0b4}, con siete contenedores saludables, y se comprobó el flujo por el Gateway usando cuentas ficticias. El registro \path{evidencias/ejecucion/jordan-e2-verificacion.json} conserva nueve resultados de la última corrida: registro 201; login 200; listado, detalle y consulta integrada 200; consulta con ID no positivo 400; ID inexistente 404; rechazo sin token 401; y refresco 200. Se omiten claves y tokens del registro. La comprobación se realizó con la asistencia indicada en la declaración de uso de IA.
+
+También se conservan dos fallos de los intentos anteriores: 504 al registrar y, en otra corrida, 504 al listar eventos. La corrida posterior satisfizo los nueve códigos esperados, pero eso no demuestra que se haya eliminado la causa de los fallos iniciales. Los contenedores estaban saludables al revisarlos y el Gateway registró el agotamiento de 1,8~s; sin trazas correlacionadas no se atribuye la causa a una operación concreta de la base o al calentamiento. Los tiempos de esta sesión no se mezclan con las mediciones de Washington ni se presentan como un nuevo experimento de rendimiento comparable.
+
 \subsection{Resultados e inventario de evidencias}
-El conjunto integrado cumple los requisitos medidos de desempeño, resiliencia y calidad estática del contrato (cuyo análisis detallado de latencias consta en la Sección~\ref{sec:e2-resiliencia}). La Tabla~\ref{tab:e2-poc-resumen} consolida las verificaciones globales de la entrega y la Tabla~\ref{tab:e2-poc-capturas} inventaría las capturas conservadas en \path{evidencias/ejecucion/}.
+El conjunto integrado aporta evidencia de desempeño, resiliencia y validación estática del contrato; el cumplimiento de RNF-02 se distingue por escenario y código de respuesta (cuyo análisis detallado de latencias consta en la Sección~\ref{sec:e2-resiliencia}). La Tabla~\ref{tab:e2-poc-resumen} consolida las verificaciones globales de la entrega y la Tabla~\ref{tab:e2-poc-capturas} inventaría las capturas conservadas en \path{evidencias/ejecucion/}.
 
 \begin{table}[H]
 \centering
@@ -55,8 +60,27 @@ Contrato OpenAPI \texttt{3.0.3} (\texttt{v2.3.0}) & Validación con Redocly CLI 
 \texttt{washington-23} & Suite Maven (vigente) & Ejecución de las \texttt{61}~pruebas automáticas en los cuatro módulos, incluyendo \texttt{servicio-consulta} con Testcontainers.\\
 \texttt{washington-24}, \texttt{25} & Contenedores vía Gateway & Mediciones vigentes de \texttt{RNF-01} y \texttt{RNF-02} sobre \path{/api/consultas/evento/101}.\\
 \texttt{washington-26} & Validación local (Redocly) & Validación vigente del contrato OpenAPI \texttt{v2.3.0} (\texttt{0}~errores, \texttt{2}~advertencias).\\
+\texttt{jordan-01} & Validación local en VS Code & Redocly valida \path{api/openapi.yaml} v2.3.0 sin errores y con dos advertencias. Se muestran usuario Jordan, equipo JORDAN, Git \texttt{jloors13} y fecha/hora.\\
+\texttt{jordan-02} & Contenedores vía Gateway & GET \path{/api/consultas/evento/101} autenticado, HTTP~200, \texttt{application/json} y datos del evento aprobado. Token y clave no aparecen en pantalla.\\
 \bottomrule
 \end{longtable}}
 
+\subsection{Capturas personales de Jordan}
+Jordan ejecutó las dos comprobaciones desde la terminal integrada de VS Code el 6 de diciembre de 2026. La Figura~\ref{fig:e2-jordan-openapi} muestra el resultado de Redocly a las 15:35:39 (UTC$-$05:00), con dos advertencias y sin errores. La Figura~\ref{fig:e2-jordan-gateway} muestra la llamada autenticada al Gateway, iniciada a las 15:39:43 y concluida a las 15:39:45, con HTTP~200 y el detalle del evento~101. Las imágenes originales se conservan en \path{evidencias/ejecucion/jordan-01-openapi-validado.png} y \path{evidencias/ejecucion/jordan-02-gateway-con-token.png}; no se alteraron sus datos visibles. Las huellas de integridad se registran en \path{docs/fuentes/capturas-jordan-E2.json}; \path{scripts/capturas-e2.ps1} conserva el procedimiento con los modos \texttt{Validacion} y \texttt{Gateway}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../evidencias/ejecucion/jordan-01-openapi-validado.png}
+\caption{Validación de OpenAPI v2.3.0 ejecutada por Jordan. Redocly declara el contrato válido con dos advertencias; se conservan los datos de identidad y tiempo de la sesión.}
+\label{fig:e2-jordan-openapi}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../evidencias/ejecucion/jordan-02-gateway-con-token.png}
+\caption{Consulta autenticada por el Gateway ejecutada por Jordan: HTTP~200 y representación JSON del evento~101. La autenticación usa el token en memoria, sin mostrarlo en pantalla.}
+\label{fig:e2-jordan-gateway}
+\end{figure}
+
 \subsection{Alcance no implementado y video}
-Permanecen fuera del alcance implementado en la Entrega~2: las operaciones \texttt{POST}, \texttt{PUT} y \texttt{DELETE} sobre borradores, el flujo completo de propuestas, los endpoints REST para crear o consultar inscripciones y asistencias dentro de \path{servicio-consulta}, la mensajería asíncrona con RabbitMQ (\texttt{ADR-004}), la interfaz web en Angular~21 y la integración externa de generación de imágenes con IA. Todos los registros almacenados y devueltos corresponden a datos ficticios del perfil \texttt{poc} y cuentas de prueba, nunca a usuarios reales. El enlace del video demostrativo de la entrega se encuentra en la sección ``Video de la entrega'' de \path{README.md}.
+Permanecen fuera del alcance implementado en la Entrega~2: las operaciones \texttt{POST}, \texttt{PUT} y \texttt{DELETE} sobre borradores, el flujo completo de propuestas, los endpoints REST para crear o consultar inscripciones y asistencias dentro de \path{servicio-consulta}, la mensajería asíncrona con RabbitMQ (\texttt{ADR-004}), la interfaz web en Angular~21 y la integración externa de generación de imágenes con IA. Todos los registros almacenados y devueltos corresponden a datos ficticios del perfil \texttt{poc} y cuentas de prueba, nunca a usuarios reales.

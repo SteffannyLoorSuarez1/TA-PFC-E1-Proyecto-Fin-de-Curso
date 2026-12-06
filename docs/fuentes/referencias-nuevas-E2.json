@@ -1,0 +1,374 @@
+{
+  "fecha": "2026-12-06",
+  "alcance": "Metadatos y pertinencia de cuatro articulos nuevos; no certifica lectura personal del estudiante.",
+  "articulos": [
+    {
+      "key": "usman2022observability",
+      "doi": "10.1109/ACCESS.2022.3193102",
+      "title": [
+        "A Survey on Observability of Distributed Edge &amp; Container-Based Microservices"
+      ],
+      "journal": [
+        "IEEE Access"
+      ],
+      "author": [
+        {
+          "ORCID": "https://orcid.org/0000-0002-9598-0704",
+          "authenticated-orcid": false,
+          "given": "Muhammad",
+          "family": "Usman",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "Department of Computer Science, Karlstad University, Karlstad, Sweden"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-0722-2656",
+          "authenticated-orcid": false,
+          "given": "Simone",
+          "family": "Ferlin",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Department of Computer Science, Karlstad University, Karlstad, Sweden"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0001-7311-9334",
+          "authenticated-orcid": false,
+          "given": "Anna",
+          "family": "Brunstrom",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Department of Computer Science, Karlstad University, Karlstad, Sweden"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0001-9194-010X",
+          "authenticated-orcid": false,
+          "given": "Javid",
+          "family": "Taheri",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "Department of Computer Science, Karlstad University, Karlstad, Sweden"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      },
+      "volume": "10",
+      "issue": null,
+      "page": "86904-86919",
+      "article-number": null
+    },
+    {
+      "key": "nasab2023security",
+      "doi": "10.1016/j.jss.2022.111563",
+      "title": [
+        "An empirical study of security practices for microservices systems"
+      ],
+      "journal": [
+        "Journal of Systems and Software"
+      ],
+      "author": [
+        {
+          "given": "Ali",
+          "family": "Rezaei Nasab",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Mojtaba",
+          "family": "Shahin",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-9487-2744",
+          "authenticated-orcid": false,
+          "given": "Seyed Ali",
+          "family": "Hoseyni Raviz",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-2056-5346",
+          "authenticated-orcid": false,
+          "given": "Peng",
+          "family": "Liang",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0002-1612-3094",
+          "authenticated-orcid": false,
+          "given": "Amir",
+          "family": "Mashmool",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Valentina",
+          "family": "Lenarduzzi",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2023,
+            4
+          ]
+        ]
+      },
+      "volume": "198",
+      "issue": null,
+      "page": "111563",
+      "article-number": "111563"
+    },
+    {
+      "key": "bacao2026consistency",
+      "doi": "10.1007/s00607-026-01701-5",
+      "title": [
+        "Consistency challenges in event-driven microservices: a literature review on data, process, and system evolution"
+      ],
+      "journal": [
+        "Computing"
+      ],
+      "author": [
+        {
+          "given": "Joaquim Luz",
+          "family": "Bação",
+          "sequence": "first",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Sérgio",
+          "family": "Guerreiro",
+          "sequence": "additional",
+          "affiliation": [],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2026,
+            6,
+            29
+          ]
+        ]
+      },
+      "volume": "108",
+      "issue": "7",
+      "page": null,
+      "article-number": "110"
+    },
+    {
+      "key": "jayalath2024vulnerabilities",
+      "doi": "10.1109/ACCESS.2024.3481374",
+      "title": [
+        "Microservice Vulnerability Analysis: A Literature Review With Empirical Insights"
+      ],
+      "journal": [
+        "IEEE Access"
+      ],
+      "author": [
+        {
+          "ORCID": "https://orcid.org/0009-0005-4802-1382",
+          "authenticated-orcid": false,
+          "given": "Raveen",
+          "family": "Kanishka Jayalath",
+          "sequence": "first",
+          "affiliation": [
+            {
+              "name": "School of Computer and Mathematical Sciences, The University of Adelaide, Adelaide, SA, Australia"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0001-8815-7587",
+          "authenticated-orcid": false,
+          "given": "Hussain",
+          "family": "Ahmad",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "School of Computer and Mathematical Sciences, The University of Adelaide, Adelaide, SA, Australia"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0001-8212-8793",
+          "authenticated-orcid": false,
+          "given": "Diksha",
+          "family": "Goel",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "CSIRO&#x2019;s Data61, Clayton, VIC, Australia"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "ORCID": "https://orcid.org/0000-0003-4812-4654",
+          "authenticated-orcid": false,
+          "given": "Muhammad",
+          "family": "Shuja Syed",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "SLB, Houston, TX, USA"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        },
+        {
+          "given": "Faheem",
+          "family": "Ullah",
+          "sequence": "additional",
+          "affiliation": [
+            {
+              "name": "School of Computer and Mathematical Sciences, The University of Adelaide, Adelaide, SA, Australia"
+            }
+          ],
+          "role": [
+            {
+              "vocabulary": "crossref",
+              "role": "author"
+            }
+          ]
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      },
+      "volume": "12",
+      "issue": null,
+      "page": "155168-155204",
+      "article-number": null
+    }
+  ],
+  "indexacion": {
+    "IEEE Access": "https://ieeeaccess.ieee.org/about/bibliometrics/",
+    "Journal of Systems and Software": "https://dblp.org/rec/journals/jss/NasabSRLML23",
+    "Computing": "https://link.springer.com/journal/607"
+  },
+  "fuentes_contenido": [
+    "https://www.sciencedirect.com/science/article/pii/S0164121222002394",
+    "https://doi.org/10.1109/ACCESS.2024.3481374",
+    "https://kau.diva-portal.org/smash/get/diva2%3A1690165/FULLTEXT01.pdf",
+    "https://link.springer.com/article/10.1007/s00607-026-01701-5"
+  ]
+}

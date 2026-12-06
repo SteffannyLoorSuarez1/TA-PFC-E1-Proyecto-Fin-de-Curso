@@ -1,0 +1,20 @@
+{
+  "fecha": "2026-12-06",
+  "aportante": "Jordan Loor",
+  "ejecucion": "Terminal integrada de VS Code; usuario visible Jordan, equipo JORDAN, Git jloors13.",
+  "scriptReproducible": "scripts/capturas-e2.ps1",
+  "originales": [
+    {
+      "archivo": "evidencias/ejecucion/jordan-01-openapi-validado.png",
+      "horaVisible": "15:35:39-05:00",
+      "sha256": "73b4ce4764386f5ffa827fb88fba7c3a0e4218146f8d6f5b9ab2a1321eb94cea",
+      "transformaciones": "ninguna"
+    },
+    {
+      "archivo": "evidencias/ejecucion/jordan-02-gateway-con-token.png",
+      "horaVisible": "15:39:43 a 15:39:45-05:00",
+      "sha256": "d1a162c7fab2bab4f9f079b2ea42dba3448cc68f16e50f79f65d3549f6359899",
+      "transformaciones": "ninguna"
+    }
+  ]
+}
