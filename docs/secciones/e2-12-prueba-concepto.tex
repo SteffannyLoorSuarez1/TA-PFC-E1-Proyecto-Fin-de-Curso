@@ -1,0 +1,62 @@
+\section{Prueba de concepto integrada y evidencias}
+\label{sec:e2-poc}
+
+\subsection{Requisitos y flujo documentado en el README}
+La prueba de concepto (PoC) descrita en \path{README.md} requiere únicamente Docker Desktop con Docker Compose~v2, el puerto~\texttt{8000} disponible y conexión a Internet en el primer arranque para descargar dependencias durante la compilación dentro de los contenedores; no exige instalar Java ni Maven en la máquina anfitriona. El procedimiento de despliegue consta de cuatro pasos: clonar el repositorio (\texttt{git clone}), copiar \path{.env.example} a \path{.env}, ejecutar \texttt{docker compose up --build -d} y comprobar con \texttt{docker compose ps} que los siete contenedores aparezcan en estado \texttt{healthy}, con \texttt{gateway} como único servicio publicando \texttt{0.0.0.0:8000->8000}.
+
+Una vez operativo el entorno, el flujo funcional en \url{http://localhost:8000} comprueba la cadena completa:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Registro y conflicto (\path{POST /api/v1/auth/registro}):} devuelve HTTP~\texttt{201} con rol asignado \texttt{ASISTENTE} (y \texttt{409} si se repite cédula o correo).
+    \item \textbf{Inicio de sesión (\path{POST /api/v1/auth/login}):} devuelve HTTP~\texttt{200} con \texttt{tokenAcceso}, \texttt{tokenRefresco}, \texttt{tipo: Bearer} y \texttt{expiraEn: 900}.
+    \item \textbf{Eventos autenticados (\path{GET /api/v1/eventos}):} responde HTTP~\texttt{200} con token válido (eventos ficticios del perfil \texttt{poc}) y HTTP~\texttt{401} sin cabecera \texttt{Authorization}.
+    \item \textbf{Consulta integrada (\path{INT-01}):} \texttt{GET} \path{/api/consultas/evento/101} con token responde HTTP~\texttt{200} con el evento~\texttt{101} (``Encuentro de saberes interculturales'', estado \texttt{APROBADO}); la consulta por el identificador~\texttt{999} devuelve HTTP~\texttt{404} y por~\texttt{0} devuelve HTTP~\texttt{400}.
+\end{enumerate}
+
+\subsection{Verificación en clon limpio (6 de diciembre de 2026)}
+El 6~de diciembre de 2026 se realizó una validación completa partiendo de un clon limpio de la rama \texttt{main} en el commit \texttt{ac97bee} (PR~\#41), copiando \path{.env.example} a \path{.env} sin ediciones manuales. La construcción de las cuatro imágenes tardó alrededor de \texttt{60~s}. Los contenedores alcanzaron el estado \texttt{healthy} de forma escalonada: las tres bases PostgreSQL en \textasciitilde\texttt{7~s}, \texttt{servicio-usuarios} y \texttt{servicio-eventos} en \textasciitilde\texttt{17~s} y \texttt{servicio-consulta} en \textasciitilde\texttt{28~s}; por su parte, \texttt{gateway} inició a los \textasciitilde{}28~s y apareció en estado \texttt{healthy} en la comprobación siguiente. Acto seguido, se ejecutaron comandos equivalentes a los publicados en el \path{README.md}, obteniendo un \texttt{tokenAcceso} de \texttt{196}~caracteres y verificando las respuestas de registro, login, eventos y consulta por ID; finalmente se desmontó el entorno de prueba con \texttt{docker compose down -v}.
+
+\subsection{Resultados e inventario de evidencias}
+El conjunto integrado cumple los requisitos medidos de desempeño, resiliencia y calidad estática del contrato (cuyo análisis detallado de latencias consta en la Sección~\ref{sec:e2-resiliencia}). La Tabla~\ref{tab:e2-poc-resumen} consolida las verificaciones globales de la entrega y la Tabla~\ref{tab:e2-poc-capturas} inventaría las capturas conservadas en \path{evidencias/ejecucion/}.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Resumen global de verificación de la Entrega 2.}
+\label{tab:e2-poc-resumen}
+\begin{tabularx}{\textwidth}{@{}P{0.26\textwidth}>{\raggedright\arraybackslash\hspace{0pt}}X P{0.22\textwidth}@{}}
+\toprule
+Comprobación & Resultado verificado & Referencia\\
+\midrule
+\texttt{RNF-01} y \texttt{RNF-02} en \path{/api/consultas/evento/101} & \texttt{RNF-01}: \texttt{30/30} en~\texttt{200} (promedio \texttt{0,0201~s}, máx. \texttt{0,0399~s}). \texttt{RNF-02}: \texttt{5/5} bajo~\texttt{2,0~s} (\texttt{2}~respuestas~\texttt{504} y \texttt{3}~respuestas~\texttt{503}). & Sección~\ref{sec:e2-resiliencia}, \texttt{washington-24}, \texttt{washington-25}\\
+Resiliencia en \path{/api/v1/eventos} & \texttt{504} (\texttt{1,8079}--\texttt{1,8229~s}), \texttt{503} (\textasciitilde\texttt{0,47~s}), circuito abierto (\texttt{6,1}--\texttt{24,5~ms}) y recuperación~\texttt{200}. & \texttt{washington-18} a \texttt{washington-20}\\
+Pruebas automáticas & \texttt{61}~pruebas ejecutadas y aprobadas en los cuatro módulos Maven (\texttt{0}~fallos). & \texttt{washington-23}\\
+Contrato OpenAPI \texttt{3.0.3} (\texttt{v2.3.0}) & Validación con Redocly CLI sin errores y con~\texttt{2} advertencias (falta \texttt{license} y servidor en \texttt{localhost}). & \texttt{washington-26}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-6\tabcolsep\relax}
+\begin{longtable}{P{0.22\anchotabla}P{0.28\anchotabla}P{0.50\anchotabla}}
+\caption{Inventario de capturas de ejecución de la Entrega 2 en \texttt{evidencias/ejecucion/}.}\label{tab:e2-poc-capturas}\\
+\toprule Captura & Escenario / entorno & Qué evidencia\\\midrule
+\endfirsthead
+\toprule Captura & Escenario / entorno & Qué evidencia\\\midrule
+\endhead
+\texttt{washington-09} & Docker Compose & Estado de los contenedores levantados mediante \texttt{docker compose ps}.\\
+\texttt{washington-10}, \texttt{12}, \texttt{13} & Gateway local con Maven (pre-Docker) & Rechazo \texttt{401} sin/con token inválido (\texttt{10}), timeout \texttt{504} ante servidor lento (\texttt{12}) y apertura del circuit breaker (\texttt{13}). La captura \texttt{washington-11} no figura en el repositorio porque exponía un secreto en pantalla.\\
+\texttt{washington-14} & Contenedores vía Gateway & Registro (\texttt{201}), conflicto (\texttt{409}), login (\texttt{200}) y rechazo uniforme (\texttt{401}).\\
+\texttt{washington-15} & Contenedores vía Gateway & Paso del \texttt{tokenAcceso} por \texttt{FiltroJwt} (respuesta~\texttt{503} de respaldo con eventos detenido) y rechazo~\texttt{401} sin token o con \texttt{tokenRefresco}.\\
+\texttt{washington-16}, \texttt{17} & Contenedores (ruta previa) & Mediciones iniciales de \texttt{RNF-01} y \texttt{RNF-02} sobre la ruta anterior \path{/api/consultas/evento}, antes de integrar \texttt{db-consulta}.\\
+\texttt{washington-18} a \texttt{20} & Contenedores vía Gateway & Fallback ante servicio detenido (\texttt{18}), circuit breaker abierto (\texttt{19}) y recuperación~\texttt{200} tras reinicio (\texttt{20}).\\
+\texttt{washington-21} & Validación local (Redocly) & Validación previa del contrato OpenAPI versión \texttt{2.2.0}.\\
+\texttt{washington-22} & Suite Maven (corrida previa) & Ejecución de pruebas de los cuatro proyectos previa a la incorporación de pruebas con BD en consulta.\\
+\texttt{washington-23} & Suite Maven (vigente) & Ejecución de las \texttt{61}~pruebas automáticas en los cuatro módulos, incluyendo \texttt{servicio-consulta} con Testcontainers.\\
+\texttt{washington-24}, \texttt{25} & Contenedores vía Gateway & Mediciones vigentes de \texttt{RNF-01} y \texttt{RNF-02} sobre \path{/api/consultas/evento/101}.\\
+\texttt{washington-26} & Validación local (Redocly) & Validación vigente del contrato OpenAPI \texttt{v2.3.0} (\texttt{0}~errores, \texttt{2}~advertencias).\\
+\bottomrule
+\end{longtable}}
+
+\subsection{Alcance no implementado y video}
+Permanecen fuera del alcance implementado en la Entrega~2: las operaciones \texttt{POST}, \texttt{PUT} y \texttt{DELETE} sobre borradores, el flujo completo de propuestas, los endpoints REST para crear o consultar inscripciones y asistencias dentro de \path{servicio-consulta}, la mensajería asíncrona con RabbitMQ (\texttt{ADR-004}), la interfaz web en Angular~21 y la integración externa de generación de imágenes con IA. Todos los registros almacenados y devueltos corresponden a datos ficticios del perfil \texttt{poc} y cuentas de prueba, nunca a usuarios reales. El enlace del video demostrativo de la entrega queda pendiente de incorporación en \path{README.md}.
