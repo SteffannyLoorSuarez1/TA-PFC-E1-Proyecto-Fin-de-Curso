@@ -16,6 +16,11 @@
 \author{Steffanny Loor Suárez}
 \date{Diciembre de 2026}
 
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{lmodern}
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 \maketitle
@@ -30,7 +35,7 @@ relacionada con los eventos del sistema.
 
 \subsection{Nombre de los recursos}
 
-Se propone utilizar el recurso \texttt{/eventos}
+Se propone utilizar los recursos \texttt{/eventos} y \texttt{/propuestas}
 en plural, diferenciando las operaciones mediante
 los métodos HTTP correspondientes.
 
@@ -46,29 +51,181 @@ La consulta de eventos incorpora los parámetros
 \texttt{page} y \texttt{size} para limitar la
 cantidad de registros recuperados por solicitud.
 
+\subsection{Seguridad y acceso al servicio}
+
+El contrato establece como punto de acceso el API Gateway,
+disponible en \nolinkurl{http://localhost:8000}, de acuerdo
+con la arquitectura propuesta en el ADR-003 del PFC.
+La autenticación utiliza tokens JWT mediante el esquema
+Bearer, mientras que la autorización depende del rol
+del usuario.
+
+\subsection{Formato uniforme de errores}
+
+Se adopta Problem Details, definido en el RFC 9457,
+mediante el tipo de contenido
+\nolinkurl{application/problem+json}.
+Las respuestas de error incluyen los atributos
+\texttt{type}, \texttt{title}, \texttt{status} y
+\texttt{detail}, permitiendo que los clientes interpreten
+los errores de manera uniforme.
+
+Se utilizan componentes reutilizables de OpenAPI para
+evitar duplicaciones y mantener la consistencia de las
+respuestas entre las operaciones.
+
+\subsection{Separación de esquemas}
+
+Se definen esquemas independientes para representar
+los eventos consultados y los datos de actualización.
+El esquema \texttt{EventoActualizacion} excluye el
+identificador y el estado, evitando que estos atributos
+sean modificados directamente por el cliente.
+
+También se documentan restricciones de longitud,
+capacidad mínima y coherencia temporal entre las
+fechas de inicio y finalización.
+
 \subsection{Códigos de estado HTTP}
 
 \begin{itemize}
-    \item \textbf{200:} consulta realizada correctamente.
+    \item \textbf{200:} consulta o actualización exitosa.
     \item \textbf{201:} recurso creado correctamente.
     \item \textbf{400:} datos o parámetros inválidos.
-    \item \textbf{401:} autenticación requerida o inválida.
+    \item \textbf{401:} token ausente, inválido o expirado.
+    \item \textbf{403:} permisos insuficientes.
     \item \textbf{404:} recurso no encontrado.
+    \item \textbf{409:} conflicto con el estado del recurso.
     \item \textbf{500:} error interno del servidor.
 \end{itemize}
 
-\section{Operaciones previstas}
+\section{Operaciones y trazabilidad de requisitos}
 
-\begin{tabularx}{\textwidth}{llX}
+La selección de operaciones se fundamenta en los
+requisitos funcionales del PFC, priorizando la gestión
+de eventos registrados y el seguimiento de propuestas
+interculturales.
+
+\par
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.3}
+\noindent
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.7cm}@{}}
 \toprule
-\textbf{Método} & \textbf{Ruta} & \textbf{Operación} \\
+\textbf{Método} & \textbf{Ruta} &
+\textbf{Operación} & \textbf{Requisito} \\
 \midrule
-GET & /api/v1/eventos & Listar eventos. \\
-GET & /api/v1/eventos/\{id\} & Consultar un evento. \\
-POST & /api/v1/eventos & Registrar un evento. \\
-PUT & /api/v1/eventos/\{id\} & Actualizar un evento. \\
-DELETE & /api/v1/eventos/\{id\} & Eliminar un evento. \\
+
+GET & \nolinkurl{/api/v1/eventos} &
+Listar eventos con paginación. &
+SyRS-002 \\
+
+GET & \nolinkurl{/api/v1/eventos/{id}} &
+Consultar el detalle de un evento. &
+StRS-006 \\
+
+PUT & \nolinkurl{/api/v1/eventos/{id}} &
+Actualizar un evento registrado. &
+SyRS-001 \\
+
+POST & \nolinkurl{/api/v1/propuestas} &
+Registrar y enviar una propuesta. &
+SyRS-012, HU-06, HU-09 \\
+
+GET & \nolinkurl{/api/v1/propuestas/{id}} &
+Consultar el estado de una propuesta. &
+StRS-004 \\
+
+PATCH & \nolinkurl{/api/v1/propuestas/{id}} &
+Aprobar o rechazar una propuesta. &
+StRS-001, HU-10 \\
+
 \bottomrule
 \end{tabularx}
+\par
+\endgroup
+
+\subsection{Alcance del contrato}
+
+Las seis operaciones correspondientes a eventos y propuestas se encuentran definidas en el contrato OpenAPI 3.0.3.
+
+No se incorpora la eliminación definitiva de eventos,
+debido a que los requisitos analizados no establecen
+explícitamente dicha funcionalidad.
+
+
+\section{Validación del contrato}
+
+El contrato fue cargado en Swagger Editor donde se
+visualizaron las seis operaciones REST sin errores
+visibles de validación.
+
+La evidencia obtenida el 5 de diciembre de 2026
+se encuentra en
+\nolinkurl{docs/api/validacion-swagger.png}.
+
+El contrato fue importado en Postman para generar
+una colección con las seis operaciones y sus ejemplos
+de solicitudes y respuestas.
+
+Se configuró el entorno SREI - Local con las variables
+\texttt{baseUrl} y \texttt{token}. La colección y el
+entorno fueron exportados en formato JSON.
+
+La validación realizada corresponde al diseño del
+contrato y no demuestra la ejecución real de las
+operaciones del microservicio.
+
+\section{Decisiones pendientes}
+
+Los estados de las propuestas y la referencia al
+documento PDF mediante un identificador son decisiones
+de diseño que deberán conciliarse con el contrato
+general del PFC.
+
+La comprobación de la coherencia temporal entre las
+fechas de inicio y finalización deberá realizarse
+durante la implementación del servicio.
+
+\section{Aportes individuales}
+
+\par
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\noindent
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Fecha} & \textbf{Actividad realizada} \\
+\midrule
+
+03/12/2026 &
+Definición inicial del contrato OpenAPI y
+documentación de decisiones REST. \\
+
+04/12/2026 &
+Integración del historial original al PFC,
+operaciones de eventos, seguridad JWT y
+respuestas de error. \\
+
+05/12/2026 &
+Operaciones de propuestas, validación en
+Swagger Editor, importación en Postman y
+documentación del contrato. \\
+
+\bottomrule
+\end{tabularx}
+\par
+\endgroup
+
+\section{Declaración de uso de inteligencia artificial}
+
+Se utilizó ChatGPT (GPT-6.2) para proponer alternativas
+de diseño del contrato OpenAPI, revisar su estructura,
+sugerir fragmentos de código y revisar la sintaxis
+y el formato del documento LaTeX.
 
 \end{document}
