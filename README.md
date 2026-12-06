@@ -1,7 +1,7 @@
 ﻿# SREI — Sistema de Registro de Eventos Interculturales
 
 Repositorio del Proyecto Fin de Curso (PFC) de Aplicaciones Distribuidas.
-Primera entrega: **TA-PFC-E1 — Propuesta y análisis del sistema distribuido**.
+Entrega actual: **TA-PFC-E2 — Microservicios, API Gateway, autenticación JWT y contenedores Docker** (sobre la base de **TA-PFC-E1**).
 
 ## GA-TL-04 — Taller OpenAPI: procedencia y transferencia
 
@@ -46,11 +46,12 @@ La incorporación está preparada localmente y su publicación está pendiente.
 | Periodo académico | SPA 2026–2027 |
 | Nivel y paralelo | Séptimo nivel, paralelo B |
 | Grupo | ALL |
-| Fecha de entrega | 22 de noviembre de 2026 |
+| Entrega | Entrega 2 (E2) |
+| Fecha límite de entrega | Domingo 6 de diciembre de 2026 |
 
 ## Video de la entrega
 
-Enlace al video: https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/edit/main/README.md
+El video de demostración de la Entrega 2 está pendiente de grabación; el enlace se agregará aquí antes de la entrega final.
 
 ## Cómo ejecutar la PoC (Docker Compose)
 
@@ -171,61 +172,72 @@ docker compose down -v
 
 ## Descripción
 
-El Sistema de Registro de Eventos Interculturales (SREI) está orientado al registro y consulta de eventos interculturales. El SREI original es una aplicación web en capas: un frontend Angular 21 y un único backend Spring Boot con una base de datos PostgreSQL. En este proyecto se reorganiza como un sistema distribuido.
+El Sistema de Registro de Eventos Interculturales (SREI) está orientado al registro, consulta y gestión de eventos interculturales. El SREI original era una aplicación web en capas; en este proyecto se reorganizó como un sistema distribuido basado en microservicios.
 
-Para esta entrega se desarrolló un prototipo con dos servicios independientes que intercambian información mediante REST sobre HTTP.
+Para la Entrega 2 (E2) se implementó y levantó en Docker Compose el ecosistema funcional detrás de un API Gateway:
+
+- **`gateway`** (puerto publicado `8000`): única puerta de entrada al sistema; valida firma y vigencia de tokens JWT HS256, limpia y propaga cabeceras de usuario (`X-Usuario-Id`, `X-Usuario-Rol`), aplica timeouts (`500 ms` de conexión y `1800 ms` de respuesta), reintento en `GET` ante fallo de conexión, circuit breaker por ruta (`TimeLimiter` de `2 s`) y respuestas de error en `application/problem+json`.
+- **`servicio-usuarios`** (puerto interno `8082`): gestiona registro público (rol `ASISTENTE`), inicio de sesión y refresco de tokens JWT con contraseñas encriptadas mediante BCrypt, conectado a su base PostgreSQL propia (`db-usuarios`) con migraciones Flyway.
+- **`servicio-eventos`** (puerto interno `8080`): gestiona la consulta de eventos aprobados, conectado a su base PostgreSQL propia (`db-eventos`) con migraciones Flyway y perfil `poc` (3 eventos de prueba precargados).
+- **`servicio-consulta`** (puerto interno `8081`): atiende las consultas integradas comunicándose por REST/HTTP con `servicio-eventos` (`INT-01`), sin base de datos propia en esta entrega.
+- **Contrato REST**: documentado en OpenAPI `3.0.3` versión `2.2.0` en [`api/openapi.yaml`](api/openapi.yaml).
 
 ## Arquitectura
 
-La decisión está en [ADR-001](docs/adr/ADR-001-estilo.md): SREI se divide en tres servicios Spring Boot con Java 21, y cada uno guarda sus datos en su propia base PostgreSQL, sin entrar a la base de otro. La aplicación web en Angular 21 llama a los servicios por REST/HTTPS. Entre servicios la comunicación es REST/HTTP síncrona, como se decide en [ADR-002](docs/adr/ADR-002-comunicacion.md). La generación de imágenes depende de un servicio de IA externo.
+La arquitectura distribuida sigue las decisiones registradas en [`ADR-001`](docs/adr/ADR-001-estilo.md), [`ADR-002`](docs/adr/ADR-002-comunicacion.md), [`ADR-003`](docs/adr/ADR-003-descomposicion.md) y [`ADR-005`](docs/adr/ADR-005-contenerizacion.md): tres microservicios Spring Boot (Java 21) detrás de un API Gateway, aplicando el patrón *database-per-service* en `servicio-eventos` y `servicio-usuarios`.
 
-| Contenedor | Puerto | Qué hace | Estado en E1 |
+La orquestación completa en [`docker-compose.yml`](docker-compose.yml) separa el tráfico en redes internas aisladas (`red-publica`, `red-servicios`, `red-eventos` y `red-usuarios`), exponiendo únicamente el puerto `8000` del Gateway hacia el host.
+
+| Contenedor | Puerto | Qué hace | Estado en E2 |
 |---|---|---|---|
-| servicio-eventos | 8080 | Maneja los eventos y su estado | Implementado, con datos de prueba |
-| servicio-consulta | 8081 | Atiende las consultas y le pide los datos a servicio-eventos. En E2 pasa a manejar las inscripciones | Implementado, con datos de prueba |
-| servicio-usuarios | — | Usuarios, roles e inicio de sesión | Previsto |
-| Aplicación web (Angular 21) | — | Interfaz para los usuarios | Prevista (INT-04 a INT-06) |
-| Bases PostgreSQL | — | Una por servicio | Previstas (INT-07 a INT-09) |
-| Servicio de IA | — | Generación de imágenes (externo) | Previsto (INT-03) |
+| `gateway` | `8000` (publicado al host) | Punto único de entrada, validación JWT HS256, enrutamiento, timeouts, circuit breaker y fallback | Implementado |
+| `servicio-usuarios` | `8082` (interno) | Registro, login, refresh y emisión de JWT | Implementado |
+| `servicio-eventos` | `8080` (interno) | Consulta de eventos aprobados y proveedor de `INT-01` (perfil `poc`) | Implementado |
+| `servicio-consulta` | `8081` (interno) | Consulta integrada hacia `servicio-eventos` (`INT-01`, sin BD propia) | Implementado |
+| `db-usuarios` | `5432` (interno) | Base PostgreSQL 18 exclusiva de `servicio-usuarios` | Implementado |
+| `db-eventos` | `5432` (interno) | Base PostgreSQL 18 exclusiva de `servicio-eventos` | Implementado |
+| Aplicación web (Angular 21) | — | Interfaz gráfica para los usuarios | Prevista (`INT-04` a `INT-06`) |
+| `db-consulta` | — | Base PostgreSQL para inscripciones y asistencias | Prevista (`INT-08`) |
+| Servicio de IA externo | — | Generación de imágenes | Previsto (`INT-03`) |
 
-Los diagramas C4 están en `docs/diagramas/`: [contexto](docs/diagramas/c4-contexto.pdf) (nivel 1) y [contenedores](docs/diagramas/c4-contenedores.pdf) (nivel 2). En el de contenedores, las líneas continuas son lo implementado y las discontinuas lo previsto.
+Los diagramas C4 están en `docs/diagramas/`: [contexto](docs/diagramas/c4-contexto.pdf) (nivel 1) y [contenedores](docs/diagramas/c4-contenedores.pdf) (nivel 2).
 
 ### Integraciones
 
-| ID | Origen → destino | Protocolo | Estado |
+| ID / Flujo | Origen → destino | Protocolo | Estado en E2 |
 |---|---|---|---|
-| INT-01 | servicio-consulta → servicio-eventos | REST/HTTP, síncrona | Implementado y probado |
-| INT-02 | servicio-consulta → servicio-usuarios | REST/HTTP | Previsto |
-| INT-03 | servicio-eventos → servicio de IA | HTTPS/REST | Previsto |
-| INT-04 | Aplicación web → servicio-eventos | REST/HTTPS | Previsto |
-| INT-05 | Aplicación web → servicio-consulta | REST/HTTPS | Previsto |
-| INT-06 | Aplicación web → servicio-usuarios | REST/HTTPS | Previsto |
-| INT-07 | servicio-eventos → base de eventos | JDBC | Previsto |
-| INT-08 | servicio-consulta → base de inscripciones | JDBC | Previsto |
-| INT-09 | servicio-usuarios → base de usuarios | JDBC | Previsto |
+| Autenticación | Cliente → `gateway` → `servicio-usuarios` (`POST /api/v1/auth/*`) | REST/HTTP | Implementado y probado |
+| Consulta de eventos | Cliente → `gateway` → `servicio-eventos` (`GET /api/v1/eventos/**`) | REST/HTTP (JWT) | Implementado y probado |
+| `INT-01` | `gateway` → `servicio-consulta` → `servicio-eventos` (`GET /api/consultas/evento`) | REST/HTTP síncrona (JWT) | Implementado y probado |
+| `INT-07` | `servicio-eventos` → `db-eventos` | JDBC (PostgreSQL 18 + Flyway) | Implementado y probado |
+| `INT-09` | `servicio-usuarios` → `db-usuarios` | JDBC (PostgreSQL 18 + Flyway) | Implementado y probado |
+| `INT-02` | `servicio-consulta` → `servicio-usuarios` | REST/HTTP | Previsto |
+| `INT-03` | `servicio-eventos` → servicio de IA | HTTPS/REST | Previsto |
+| `INT-04` a `INT-06` | Aplicación web (Angular 21) → microservicios (vía Gateway) | REST/HTTPS | Previsto |
+| `INT-08` | `servicio-consulta` → `db-consulta` | JDBC | Previsto |
 
-El detalle de cada integración está en la sección 4 del informe.
+El detalle de cada integración y de las decisiones arquitectónicas está en [`docs/main.pdf`](docs/main.pdf) y en `docs/adr/`.
 
 ## Servicios implementados
 
 | Servicio | Carpeta | Puerto | Función |
 |---|---|---|---|
-| Servicio de eventos | `src/servicio-eventos/` | 8080 | Proporciona información de un evento de prueba. |
-| Servicio de consulta | `src/servicio-consulta/` | 8081 | Consulta al servicio de eventos y utiliza su respuesta. |
+| API Gateway | `gateway/` | `8000` (expuesto) | Puerta de entrada única, validación JWT HS256, circuit breaker y fallback en Problem Details. |
+| Servicio de usuarios | `src/servicio-usuarios/` | `8082` (interno) | Registro, login, refresh de tokens JWT y persistencia de usuarios con BCrypt y Flyway. |
+| Servicio de eventos | `src/servicio-eventos/` | `8080` (interno) | Consulta paginada de eventos aprobados, persistencia con Flyway y datos de prueba (`poc`). |
+| Servicio de consulta | `src/servicio-consulta/` | `8081` (interno) | Consumidor REST que verifica `INT-01` consultando a `servicio-eventos`. |
 
-Ambos usan Spring Boot 4.1.3 y Java 21. La comunicación es síncrona, por lo que el servicio de consulta realiza una petición HTTP y espera la respuesta del servicio de eventos.
+Todos los servicios usan Spring Boot `4.1.3` y Java `21`.
 
 ## Resultados de las pruebas de RNF
 
-Se midieron tres requisitos no funcionales sobre el prototipo, en local, el 22/11/2026, con PowerShell 5.1, Java 21.0.13 y Spring Boot 4.1.3. El prototipo solo implementa INT-01, con una respuesta mínima y sin base de datos, así que estos tiempos no representan al sistema completo. El método de cada prueba y sus umbrales están en la sección 3 del informe, y las capturas en `evidencias/ejecucion/`.
+Se midieron los requisitos no funcionales y la resiliencia del sistema en contenedores Docker Compose levantados en mi equipo, enviando todas las peticiones a través del API Gateway (`http://localhost:8000`) con token JWT válido. Estos tiempos corresponden a las pruebas ejecutadas en mi equipo y pueden variar según el computador donde se levante el entorno. Las capturas completas están en `evidencias/ejecucion/`.
 
-| RNF | Resultado | Estado | Evidencia |
+| Requisito / Prueba | Resultado medido en E2 (contenedores vía Gateway) | Estado | Evidencia |
 |---|---|---|---|
-| RNF-01 Comportamiento temporal | 30 peticiones GET a `/api/consultas/evento`: promedio 0.0046 s y máximo 0.0148 s (umbral: máximo 1.0 s) | Cumple | `washington-04` |
-| RNF-06 Modularidad | servicio-eventos responde solo en el puerto 8080, y servicio-consulta arranca en el 8081 con servicio-eventos apagado | Cumple | `washington-05`, `washington-06`, `washington-07` |
-| RNF-02 Tolerancia a fallos | Con servicio-eventos apagado, las 5 peticiones a `/api/consultas/evento` reciben un 503 con mensaje claro, entre 0.018 y 0.039 s (umbral: 2 s). Antes de la corrección recibían un 500 | Cumple (antes de la corrección no se cumplía) | `washington-07` (antes), `washington-08` y `steffanny-04` (ahora) |
-
-RNF-03, RNF-04 y RNF-05 dependen de la aplicación web y de servicio-usuarios, así que se medirán cuando existan.
+| **RNF-01** Comportamiento temporal | 30 peticiones directas `GET /api/consultas/evento`: 30/30 en HTTP `200`, promedio **`0.0140 s`** y máximo **`0.0204 s`** (umbral: máximo `1.0 s`) | Cumple | `washington-16` |
+| **RNF-02** Tolerancia a fallos (`INT-01`) | 5 peticiones `GET /api/consultas/evento` con `servicio-eventos` detenido: tras dos `504` iniciales (`1.8136 s` y `1.8218 s`), `servicio-consulta` responde `503` con mensaje claro (`"El servicio de eventos no esta disponible"`) en **`1.3666 s`**, **`0.0155 s`** y **`0.0150 s`** (umbral: `2.0 s`) | Cumple | `washington-17` |
+| **Resiliencia del Gateway** (`GET /api/v1/eventos`) | Con `servicio-eventos` detenido, las primeras llamadas tardan `~1.8 s` (`1.8079`–`1.8229 s`) y devuelven `504` (timeout); alguna devuelve `503` a `~0.47 s` (tiempo de conexión). Tras varias llamadas fallidas, cuando el circuit breaker se abre, responde `503` en `application/problem+json` entre `0.0061` y `0.0245 s` (`6` a `25 ms`). Al reiniciar el servicio, se recupera el `200` | Cumple | `washington-18`, `washington-19`, `washington-20` |
 
 ## Ejecución histórica del prototipo (Entrega 1)
 
@@ -331,31 +343,39 @@ Stop-Process -Id <PID>
 .
 ├── README.md
 ├── BITACORA.md                     Bitácora del equipo
+├── docker-compose.yml              Orquestación completa de la PoC (6 contenedores)
+├── .env.example                    Plantilla de variables de entorno locales
+├── api/
+│   ├── openapi.yaml                Contrato REST OpenAPI 3.0.3 (v2.2.0)
+│   └── README.md                   Resumen de rutas y validación del contrato
+├── gateway/                        API Gateway Spring Cloud (puerto 8000)
 ├── docs/
-│   ├── main.tex, main.pdf          Informe de la entrega (fuente LaTeX y PDF)
+│   ├── main.tex, main.pdf          Informe del proyecto (fuente LaTeX y PDF)
 │   ├── secciones/                  Secciones 01 a 05 del informe
-│   ├── adr/                        ADR-001 y ADR-002
+│   ├── adr/                        ADR-001, ADR-002, ADR-003 y ADR-005
+│   ├── api/                        Copia archivada del taller GA-TL-04
 │   ├── diagramas/                  Diagramas C4 en .drawio y .pdf
 │   └── referencias/                Bibliografía BibTeX (estilo IEEE)
 ├── evidencias/
 │   ├── levantamiento/entrevistas/  Grabaciones de entrevistas y validaciones
-│   └── ejecucion/                  Capturas de ejecución y de las pruebas de RNF
+│   └── ejecucion/                  Capturas de ejecución y pruebas de E1 y E2
+├── individual/washington-apunte/   Trabajo individual (GA-TL-03)
 └── src/
-    ├── servicio-eventos/           Proveedor REST (puerto 8080)
-    └── servicio-consulta/          Consumidor REST (puerto 8081)
+    ├── servicio-usuarios/          Autenticación JWT y usuarios (puerto interno 8082)
+    ├── servicio-eventos/           Eventos aprobados y proveedor INT-01 (puerto interno 8080)
+    └── servicio-consulta/          Consumidor REST de eventos (puerto interno 8081)
 ```
 
 ## Informe
 
-El informe completo es [`docs/main.pdf`](docs/main.pdf). Sus secciones están en `docs/secciones/`:
+El informe del proyecto es [`docs/main.pdf`](docs/main.pdf), organizado en `docs/secciones/` (`01-contexto.tex` a `05-plan-aportes.tex`), y se complementa con las decisiones de arquitectura en `docs/adr/`:
 
-1. `01-contexto.tex`: contexto y antecedentes del SREI.
-2. `02-requisitos.tex`: historias de usuario y requisitos.
-3. `03-arquitectura.tex`: diagramas C4, requisitos no funcionales, CAP/PACELC, riesgos y resultados de las mediciones.
-4. `04-comunicacion.tex`: integraciones INT-01 a INT-09 y la implementación de INT-01.
-5. `05-plan-aportes.tex`: roles, responsabilidades y aportes de cada integrante.
+- [`ADR-001`](docs/adr/ADR-001-estilo.md): estilo arquitectónico.
+- [`ADR-002`](docs/adr/ADR-002-comunicacion.md): comunicación síncrona REST/HTTP entre servicios.
+- [`ADR-003`](docs/adr/ADR-003-descomposicion.md): descomposición en tres microservicios detrás del API Gateway.
+- [`ADR-005`](docs/adr/ADR-005-contenerizacion.md): estrategia de contenerización con Docker Compose.
 
-Para volver a compilarlo hace falta una distribución LaTeX (MiKTeX o TeX Live) con `biblatex` y `biber`. Desde la carpeta `docs/`:
+Para volver a compilar el informe hace falta una distribución LaTeX (MiKTeX o TeX Live) con `biblatex` y `biber`. Desde la carpeta `docs/`:
 
 ```powershell
 pdflatex main
@@ -367,13 +387,15 @@ pdflatex main
 ## Evidencias
 
 - `evidencias/levantamiento/entrevistas/`: tres entrevistas grabadas (coordinadora de la carrera de Software, decano de la FCCDD y una docente de la Facultad de Ciencias de la Educación) y dos sesiones de validación de requisitos, con la coordinadora y con el decano. El README de esa carpeta lista cada archivo.
-- `evidencias/ejecucion/`: capturas `01` a `03` con la respuesta del proveedor, la del consumidor y los servicios iniciados; capturas `washington-01` a `washington-07` con el arranque de los servicios, la prueba de INT-01 y las mediciones de RNF-01, RNF-02 y RNF-06.
+- `evidencias/ejecucion/`:
+  - **Entrega 1 (E1)**: capturas `01` a `03`, `steffanny-01` a `steffanny-05` y `washington-01` a `washington-08` (arranque local del prototipo, prueba de `INT-01` y mediciones iniciales de RNF).
+  - **Entrega 2 (E2)**: captura `washington-09` (servicios levantados en `docker compose ps`), capturas `washington-10`, `washington-12` y `washington-13` (pruebas del Gateway en local, antes de Docker: rechazo `401` sin token o con token inválido, timeout `504` ante servidor lento y apertura del circuit breaker), y `washington-14` a `washington-21` (registro/login, validación del token, mediciones `RNF-01`/`RNF-02` por el Gateway, fallback y circuit breaker en contenedores, recuperación del servicio y validación del contrato OpenAPI).
 
 ## Alcance actual
 
-Esta implementación corresponde al esqueleto funcional de la primera entrega. No es la versión completa del sistema: todavía no hay bases de datos, servicio-usuarios ni conexión con la aplicación web.
+La Entrega 2 cuenta con el flujo integrado en contenedores Docker Compose a través del API Gateway: registro y autenticación con JWT HS256 (`servicio-usuarios` con PostgreSQL y Flyway), consulta paginada de eventos aprobados (`servicio-eventos` con PostgreSQL, Flyway y datos de prueba del perfil `poc`), consulta integrada `INT-01` (`servicio-consulta`) y resiliencia en el Gateway (`401`, `503`, `504` y circuit breaker en Problem Details).
 
-Los registros utilizados son de prueba y no provienen de usuarios reales.
+Quedan pendientes para entregas posteriores las operaciones de escritura (`POST`, `PUT`, `DELETE`) de borradores, el flujo de propuestas, la base de datos propia e inscripciones/asistencias de `servicio-consulta`, la interfaz web en Angular 21 y la mensajería asíncrona. Los datos actuales son de prueba y no corresponden a usuarios reales.
 
 ## Forma de trabajo con Git
 
@@ -385,8 +407,4 @@ La carpeta [individual/washington-apunte/](individual/washington-apunte/) contie
 
 ## Uso de inteligencia artificial
 
-El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). En particular Washington Apunte utilizó Claude como guía para los comandos de Git, la navegación del repositorio y la revisión de ortografía y gramática.
-
-## Video
-
-https://www.youtube.com/watch?v=qMHa4GX2Aow 
+El uso de herramientas de IA en cada parte del trabajo se declara en el informe (`docs/main.pdf`). En particular Washington Apunte utilizó Claude únicamente como guía para los comandos de Git, la navegación del repositorio y la revisión de ortografía y gramática.
