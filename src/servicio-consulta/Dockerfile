@@ -24,4 +24,7 @@ USER srei
 
 EXPOSE 8081
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD wget -q -O /dev/null http://localhost:8081/actuator/health || exit 1
+
 ENTRYPOINT ["java", "-jar", "app.jar"]
