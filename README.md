@@ -389,7 +389,7 @@ pdflatex main
 - `evidencias/levantamiento/entrevistas/`: tres entrevistas grabadas (coordinadora de la carrera de Software, decano de la FCCDD y una docente de la Facultad de Ciencias de la Educación) y dos sesiones de validación de requisitos, con la coordinadora y con el decano. El README de esa carpeta lista cada archivo.
 - `evidencias/ejecucion/`:
   - **Entrega 1 (E1)**: capturas `01` a `03`, `steffanny-01` a `steffanny-05` y `washington-01` a `washington-08` (arranque local del prototipo, prueba de `INT-01` y mediciones iniciales de RNF).
-  - **Entrega 2 (E2)**: captura `washington-09` (servicios levantados en `docker compose ps`), capturas `washington-10`, `washington-12` y `washington-13` (pruebas del Gateway en local, antes de Docker: rechazo `401` sin token o con token inválido, timeout `504` ante servidor lento y apertura del circuit breaker), y `washington-14` a `washington-21` (registro/login, validación del token, mediciones `RNF-01`/`RNF-02` por el Gateway, fallback y circuit breaker en contenedores, recuperación del servicio y validación del contrato OpenAPI).
+  - **Entrega 2 (E2)**: captura `washington-09` (servicios levantados en `docker compose ps`), capturas `washington-10`, `washington-12` y `washington-13` (pruebas del Gateway en local, antes de Docker: rechazo `401` sin token o con token inválido, timeout `504` ante servidor lento y apertura del circuit breaker), y `washington-14` a `washington-22` (registro/login, validación del token, mediciones `RNF-01`/`RNF-02` por el Gateway, fallback y circuit breaker en contenedores, recuperación del servicio, validación del contrato OpenAPI y ejecución de las pruebas automáticas de los cuatro proyectos).
 
 ## Alcance actual
 
