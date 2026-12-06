@@ -1,0 +1,66 @@
+\section{Matriz de trazabilidad}
+\label{sec:e2-trazabilidad}
+\subsection{Fuentes y criterio de correspondencia}
+La revisión conserva los identificadores SyRS-001 a SyRS-012 del documento base del SREI. La matriz funcional de las páginas 15--16 y su registro de validación de las páginas 20--22 se conservan como extracto en \path{docs/fuentes/SREI-requisitos-base.pdf}. La procedencia, las páginas extraídas y las huellas de los archivos se registran en \path{docs/fuentes/PROCEDENCIA.json}. El extracto permite contrastar los identificadores con la fuente histórica sin reconstruir requisitos a partir de nombres de rutas.
+
+La responsabilidad de cada servicio se toma de \path{docs/adr/ADR-003-descomposicion.md}. La existencia de una ruta se contrasta con \path{api/openapi.yaml}, los controladores y \path{gateway/src/main/resources/application.yml}. Se distinguen tres alcances: una operación descrita en el contrato; una operación presente en código; y un prefijo que el Gateway sabe enrutar. El prefijo por sí solo no define un endpoint ni demuestra que el servicio lo implemente.
+
+\subsection{Requisitos funcionales generales}
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-8\tabcolsep\relax}
+\begin{longtable}{P{0.12\anchotabla}P{0.23\anchotabla}P{0.18\anchotabla}P{0.47\anchotabla}}
+\caption{Requisito, responsabilidad y cobertura del contrato y código de E2.}\label{tab:e2-syrs}\\
+\toprule ID & Función de la fuente & Servicio del diseño & Endpoint o evento y cobertura observable\\\midrule
+\endfirsthead
+\toprule ID & Función de la fuente & Servicio del diseño & Endpoint o evento y cobertura observable\\\midrule
+\endhead
+SyRS-001 & Editar información de eventos. & servicio-eventos & ADR-003 asigna el prefijo \path{/api/v1/eventos}. Los GET permiten consultar; la edición de eventos aprobados no está definida como operación en el contrato. El PUT de borradores no sustituye esta función.\\
+SyRS-002 & Historial y calendario de eventos realizados y próximos. & servicio-eventos & GET \path{/api/v1/eventos} con filtros \texttt{desde/hasta} y GET \path|/api/v1/eventos/{id}| constan en contrato y código. La representación de calendario corresponde al cliente. El servicio solo devuelve eventos aprobados.\\
+SyRS-003 & Asignar usuarios administrativos. & servicio-usuarios & ADR-003 y Gateway asignan \path{/api/v1/usuarios} y \path{/api/v1/roles}. El contrato principal no contiene operaciones administrativas. El registro de asistentes existente no acredita asignación de administradores.\\
+SyRS-004 & Publicar automáticamente eventos en redes sociales. & Sin asignación en ADR-003. & No hay endpoint ni evento de integración social en el contrato principal. Se conserva el requisito de origen; su ausencia de cobertura no se interpreta como exclusión autorizada.\\
+SyRS-005 & Recoger comentarios, encuestas y formularios de retroalimentación. & servicio-consulta & ADR-003 asigna comentarios y encuestas. Gateway enruta sus prefijos, pero no hay operaciones correspondientes en el contrato principal.\\
+SyRS-006 & Trivias y lista de puntuaciones después del evento. & Sin asignación en ADR-003. & No hay endpoint ni evento de trivias en el contrato principal. El requisito se conserva en la matriz, sin atribuirle una implementación.\\
+SyRS-007 & Crear imágenes de arte y cultura mediante IA para el docente. & servicio-eventos & ADR-001 y ADR-003 sitúan la llamada a IA en eventos. El contrato principal no describe una operación pública ni un evento para esta integración externa.\\
+SyRS-008 & Formulario de inscripción para estudiantes y usuarios externos. & servicio-consulta & Prefijo \path{/api/v1/inscripciones} asignado por ADR-003 y Gateway. El contrato principal no define todavía una operación de inscripción. El formulario pertenece al cliente y la regla de registro al servicio.\\
+SyRS-009 & Formulario de confirmación de asistencia. & servicio-consulta & Prefijo \path{/api/v1/asistencias} asignado en ADR-003 y Gateway. No hay operación en el contrato principal para confirmar asistencia.\\
+SyRS-010 & Registrar usuarios internos y externos. & servicio-usuarios & POST \path{/api/v1/auth/registro} existe en \texttt{AuthController}; la implementación crea el rol ASISTENTE. No figura en el contrato principal ni demuestra todos los permisos de los distintos registros.\\
+SyRS-011 & Transmitir el evento en vivo y permitir descargar su video. & Sin asignación en ADR-003. & No hay endpoint ni evento de transmisión o descarga en el contrato principal. Permanece visible como función de la fuente sin correspondencia en el diseño revisado.\\
+SyRS-012 & Enviar una propuesta con la información del evento. & servicio-eventos & El contrato describe el trabajo sobre borradores mediante POST, GET, PUT y DELETE. ADR-003 reserva \path{/api/v1/propuestas}; no hay operación de envío a revisión en el contrato. Guardar un borrador no equivale a enviar una propuesta.\\
+\bottomrule
+\end{longtable}}
+
+\subsection{Correspondencia con las historias de E1}
+Las historias HU-01 a HU-10 detallan dos módulos del proyecto y no sustituyen la lista completa de SyRS. Su relación con el contrato aclara qué parte de una historia queda especificada y evita contar una operación de lectura como si resolviera todo el flujo de negocio.
+
+{\small
+\setlength{\anchotabla}{\dimexpr\textwidth-6\tabcolsep\relax}
+\begin{longtable}{P{0.12\anchotabla}P{0.30\anchotabla}P{0.58\anchotabla}}
+\caption{Historias de E1 y cobertura de diseño en E2.}\\
+\toprule Historia & Responsabilidad & Relación con operaciones y reglas\\\midrule
+\endfirsthead
+\toprule Historia & Responsabilidad & Relación con operaciones y reglas\\\midrule
+\endhead
+HU-01 & Usuarios: alta y datos personales. & Registro en código mediante POST \path{/api/v1/auth/registro}; la gestión administrativa por rol no se define en el contrato principal.\\
+HU-02 & Usuarios: evitar duplicados. & El servicio comprueba cédula y correo y usa respuesta 409 en código. Esta regla no está descrita en \path{api/openapi.yaml}.\\
+HU-03 & Usuarios: modificar o desactivar cuentas. & ADR-003 asigna cuentas a servicio-usuarios; el contrato no incluye modificación ni desactivación.\\
+HU-04 & Usuarios: consultar y filtrar cuentas. & Existe asignación del prefijo de usuarios, pero no operaciones de consulta y filtrado en el contrato principal.\\
+HU-05 & Usuarios: administrar roles y permisos. & El prefijo de roles está reservado en Gateway; no hay operaciones del módulo en el contrato principal.\\
+HU-06 & Eventos: registrar información de la propuesta. & POST \path{/api/v1/borradores} define datos editables y clave de idempotencia. Los campos adicionales del módulo deben mantenerse trazables al detallar propuestas.\\
+HU-07 & Eventos: imagen y origen de la imagen. & La dependencia externa de IA está asignada a eventos; sus operaciones y los adjuntos no están descritos en el contrato principal.\\
+HU-08 & Eventos: campos específicos según tipo. & La historia requiere campos adicionales; el esquema actual de borradores solo contiene sus datos definidos y no acredita esa capacidad completa.\\
+HU-09 & Eventos: adjuntar informe y enviar a revisión. & Las operaciones CRUD del borrador cubren su preparación. La carga de informe y el envío no figuran como operaciones en el contrato principal.\\
+HU-10 & Eventos: revisión y resolución por coordinación. & ADR-003 sitúa propuestas en eventos; faltan las operaciones de revisión, aprobación y rechazo en el contrato principal.\\
+\bottomrule
+\end{longtable}}
+
+\subsection{Responsabilidad de servicios y funciones transversales}
+Los tres servicios de negocio tienen requisitos que justifican su existencia: eventos atiende la información del evento y la propuesta; usuarios administra las identidades; consulta concentra la participación y retroalimentación. Gateway es infraestructura transversal para autenticar, enrutar y aplicar controles de disponibilidad, no un cuarto servicio de negocio que almacene requisitos funcionales ajenos.
+
+Las estadísticas y los informes de StRS-002 y StRS-003 pertenecen a consulta según ADR-003, con prefijos de enrutamiento, pero sin operaciones declaradas en el contrato principal. StRS-004 se relaciona con consultar el estado de las propuestas. StRS-005 conecta con inscripción y asistencia. StRS-006 exige notificar a cada usuario los eventos próximos dentro de treinta días, incluyendo título, aporte cultural y fecha; mostrar un calendario no equivale a satisfacer esa notificación. ADR-004 propone propagar cambios a consulta, pero no define un disparador temporal ni un consumidor de entrega de notificaciones que acrediten esta regla.
+
+La fuente histórica presenta una discrepancia en el actor de SyRS-001: la matriz funcional menciona coordinación, mientras que una fila del registro de validación dice docencia. E1 y el caso de uso de gestión de eventos utilizan coordinación. Se conserva aquí esa correspondencia sin atribuir una resolución nueva a los interesados. La autorización de edición debe contrastarse con la especificación aplicable al cerrar el contrato.
+
+\subsection{Límite de cobertura de la versión revisada}
+La matriz mantiene visibles los doce requisitos y los diez relatos de E1, y separa responsabilidades del diseño de capacidades implementadas. Nueve SyRS tienen un servicio asignado en ADR-003; tres no tienen asignación. El contrato principal cubre seis operaciones de eventos y borradores. La lista de prefijos del Gateway y el código de autenticación amplían la integración disponible, pero no completan por sí solos la especificación de todas las funciones.
+
+Esta cobertura parcial tiene consecuencias concretas: no permite construir desde OpenAPI los clientes de participación y administración, ni justificar la eliminación de difusión, trivias o transmisión. Las funciones sin correspondencia se conservan como límites del diseño y no se contabilizan como requisitos satisfechos. La validación sintáctica del contrato se evalúa por separado de esta cobertura funcional.

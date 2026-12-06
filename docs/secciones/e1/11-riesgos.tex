@@ -1,0 +1,27 @@
+\section{Análisis de riesgos}
+
+\label{sec:riesgos}
+La Tabla~\ref{tab:riesgos} resume cinco riesgos de arquitectura. \mbox{R-01} a \mbox{R-03} salen de las lecciones de FORM-AC-01: la configuración entre servicios, las migraciones de base de datos y los despliegues sin vuelta atrás automática. \mbox{R-04} y \mbox{R-05} salen de nuestro propio diseño: la llamada síncrona de \mbox{INT-01} y la dependencia de la IA generativa. Cada riesgo se liga a un enlace, a un RNF o al \mbox{ADR-001}, y su mitigación es algo que ya hicimos o que vamos a hacer.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\anchotabla}{\dimexpr\textwidth-10\tabcolsep\relax}
+\begin{longtable}{P{0.06667\anchotabla}P{0.33333\anchotabla}P{0.11111\anchotabla}P{0.11111\anchotabla}P{0.37778\anchotabla}}
+\caption{Riesgos de arquitectura de SREI. Fuente: elaboración propia.}\label{tab:riesgos}\\
+\toprule
+ID & Riesgo & Prob. & Impacto & Mitigación \\
+\midrule
+\endfirsthead
+\toprule
+ID & Riesgo & Prob. & Impacto & Mitigación \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+R-01 & La dirección con la que servicio-consulta encuentra a servicio-eventos queda mal, por ejemplo con otro puerto o con localhost dentro de Docker. Entonces falla \mbox{INT-01} aunque los dos servicios estén encendidos. & Media & Alta & La dirección ya está en la propiedad servicio.eventos.url y no escrita en el código. Previsto: en Docker Compose la pasaremos como variable de entorno, con el nombre del contenedor en vez de localhost, y la documentaremos en el README. Después de cada cambio, probamos \mbox{INT-01}. \\
+R-02 & Al cambiar las tablas de una base (previstas, \mbox{INT-07} a \mbox{INT-09}), el cambio se aplica a mano o en otro orden, y el servicio no arranca o pierde datos. & Media & Alta & Previsto: cada servicio guardará sus cambios de base como scripts numerados en su repositorio, que se aplican solos al arrancar (Flyway). Nadie cambia una tabla a mano. Antes de un cambio que borre datos, sacamos un respaldo. \\
+R-03 & Al actualizar un servicio con Docker Compose, la nueva versión falla y no hay vuelta atrás automática, así que ese servicio queda caído. & Media & Media & Previsto: cada imagen llevará una etiqueta de versión, no solo latest. Actualizamos un servicio a la vez y comprobamos que responde, como en \mbox{RNF-06}. Si falla, volvemos a mano a la etiqueta anterior. Los demás servicios siguen funcionando (\mbox{ADR-001}). \\
+R-04 & Si servicio-eventos se cae o se cuelga, servicio-consulta puede responder un error 500 genérico o quedarse esperando (\mbox{INT-01}). En la primera versión del prototipo pasaba así. & Media & Alta & Mitigado: la llamada de \mbox{INT-01} ya tiene tiempo de espera (0.5~s para conectar y 1~s para leer) y servicio-consulta devuelve un 503 con mensaje claro, como piden \mbox{RNF-02} y el seguimiento del \mbox{ADR-001}. Lo comprobamos con la prueba de \mbox{RNF-02}: 5 de 5 en 503, en menos de 0.04~s, con el proveedor apagado (\texttt{washington-08}). \\
+R-05 & El servicio de IA generativa tarda mucho o no responde al crear la imagen de un evento, y servicio-eventos se queda esperando (\mbox{INT-03}, previsto). & Media & Media & La llamada sale solo de servicio-eventos (\mbox{ADR-001}), así que la demora no llega a servicio-usuarios. Previsto: le pondremos un tiempo de espera para no acumular hilos. Si se vence, el docente podrá subir su propia imagen, como ya permite la pantalla ``Proponer evento'' del SREI original (artículo de SREI, pág.~30). \\
+\end{longtable}
+}
