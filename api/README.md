@@ -1,25 +1,23 @@
-# Contrato REST de E2 - aporte de Jordan
+# Contrato REST de E2 - SREI
 
-`api/openapi.yaml` es el contrato propuesto de la entrega 2. Incluye seis
-operaciones de servicio-eventos; faltan las de propuestas y los contratos de
-usuarios y consulta. No se presenta como contrato completo ni como API ejecutada.
+`api/openapi.yaml` (versión `2.2.0`) define el contrato REST integrado de la entrega 2 a través del API Gateway (`http://localhost:8000`). Incluye las operaciones de `servicio-usuarios` (autenticación pública con JWT), `servicio-eventos` (consulta de eventos aprobados y preparación de borradores) y `servicio-consulta` (verificación PoC `INT-01`). Ya están implementadas y probadas a través del Gateway las tres rutas de autenticación, `GET /api/v1/eventos`, `GET /api/v1/eventos/{id}` y `GET /api/consultas/evento`; quedan incluidas en el contrato, pero aún sin implementar, las operaciones `POST`, `PUT` y `DELETE` de borradores y las futuras operaciones de propuestas.
 
-| Método | Ruta externa | Uso |
-| --- | --- | --- |
-| GET | `/api/v1/eventos` | Eventos aprobados, paginación y filtro de fechas. |
-| GET | `/api/v1/eventos/{id}` | Detalle de un evento aprobado. |
-| POST | `/api/v1/borradores` | Crear un borrador, con clave de idempotencia. |
-| GET | `/api/v1/borradores/{id}` | Consultar un borrador con autorización. |
-| PUT | `/api/v1/borradores/{id}` | Reemplazar su contenido editable. |
-| DELETE | `/api/v1/borradores/{id}` | Eliminar un borrador no enviado. |
+| Método | Ruta externa | Servicio | Seguridad | Uso |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/auth/registro` | `servicio-usuarios` | Pública (`security: []`) | Registrar usuario con rol `ASISTENTE` y clave BCrypt. |
+| POST | `/api/v1/auth/login` | `servicio-usuarios` | Pública (`security: []`) | Autenticar credenciales y emitir tokens de acceso (15 min) y refresco (7 días). |
+| POST | `/api/v1/auth/refresh` | `servicio-usuarios` | Pública (`security: []`) | Renovar el token de acceso a partir del token de refresco válido. |
+| GET | `/api/v1/eventos` | `servicio-eventos` | JWT Bearer | Eventos aprobados, paginación y filtro de fechas. |
+| GET | `/api/v1/eventos/{id}` | `servicio-eventos` | JWT Bearer | Detalle de un evento aprobado. |
+| POST | `/api/v1/borradores` | `servicio-eventos` | JWT Bearer | Crear un borrador, con clave de idempotencia. |
+| GET | `/api/v1/borradores/{id}` | `servicio-eventos` | JWT Bearer | Consultar un borrador con autorización. |
+| PUT | `/api/v1/borradores/{id}` | `servicio-eventos` | JWT Bearer | Reemplazar su contenido editable. |
+| DELETE | `/api/v1/borradores/{id}` | `servicio-eventos` | JWT Bearer | Eliminar un borrador no enviado. |
+| GET | `/api/consultas/evento` | `servicio-consulta` | JWT Bearer | Verificación de integración `INT-01` en la PoC (sin prefijo `/api/v1/`). |
 
 ## Reglas para implementar
 
-Todas las operaciones anteriores entran por `http://localhost:8000` y requieren
-JWT Bearer. El Gateway valida firma y vigencia; servicio-eventos debe comprobar
-permisos y propiedad en las operaciones de borradores. El Gateway no sustituye
-esa autorización de negocio. Login, refresco y registro público, cuando los
-agregue su responsable, deberán declarar `security: []` por operación.
+Todas las operaciones anteriores entran por `http://localhost:8000`. Las rutas de `servicio-eventos` y `servicio-consulta` requieren JWT Bearer validado por el Gateway (firma HS256 y vigencia); `servicio-eventos` comprueba permisos y propiedad en las operaciones de borradores. Las tres rutas de autenticación (`/api/v1/auth/registro`, `/api/v1/auth/login` y `/api/v1/auth/refresh`) declaran `security: []` para anular el `bearerAuth` global.
 
 La paginación utiliza `page` desde 0, `size` predeterminado 10 y máximo 50, y
 `sort=campo,asc|desc`. Se ordena por `id` o `nombre`; los empates por nombre
@@ -92,12 +90,11 @@ el cuerpo del borrador, un nombre vacío, una lista de errores vacía y un tama�
 de página superior a 50. Los siete archivos archivados en `docs/api/` conservan
 su contenido respecto del commit de transferencia `9bd6ddc`.
 
-Los bloques de comentarios de Washington y Steffanny se mantienen para integrar
-sus operaciones sin duplicar `paths` ni `components`. Los dos GET de eventos
-ya están implementados con PostgreSQL y Flyway en `src/servicio-eventos/`;
-sus comprobaciones se documentan en el README de ese servicio. Se conserva
-la ruta de prueba de E1 por compatibilidad. La integración autenticada a través
-del Gateway y la validación conjunta en Swagger siguen pendientes para J3.
+Los bloques de autoría en `api/openapi.yaml` separan las operaciones de
+`servicio-eventos` (Jordan), `servicio-consulta` y `servicio-usuarios`
+(Washington Apunte) sin duplicar `paths` ni `components`. Las operaciones
+implementadas en los tres microservicios y enrutadas por el API Gateway
+cuentan con contratos alineados en la versión `2.2.0`.
 
 ## Asistencia de IA
 
