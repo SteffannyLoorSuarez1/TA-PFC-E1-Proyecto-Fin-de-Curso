@@ -27,17 +27,17 @@
 
 **Integrantes presentes:** Washington Germán Apunte Pazmiño
 
-**Actividad realizada:** Actualicé el diagrama de contenedores a la versión 1.3 incorporando el API Gateway y `servicio-consulta`, y redacté el ADR-003 para descomponer el SREI en tres microservicios independientes detrás del Gateway.
+**Actividad realizada:** Incorporé el diagrama de contenedores v1.3 desde FORM-TL-02 (repositorio `jloors13/PFC-SREI-ALM` de Jordan, commit `cba2c08`), y como aporte propio redacté el ADR-003 para descomponer el SREI en tres microservicios independientes detrás del API Gateway.
 
 **Decisión tomada:** Definí las rutas principales del API Gateway y los tiempos de espera por tramo para aislar fallos entre servicios.
 
-**Evidencias:** `docs/adr/ADR-003-descomposicion.md` y diagrama de contenedores v1.3.
+**Evidencias:** `docs/adr/ADR-003-descomposicion.md` y diagrama de contenedores v1.3 (incorporado desde FORM-TL-02, commit `cba2c08`).
 
 ### Sesión del 04 de diciembre de 2026
 
 **Integrantes presentes:** Washington Germán Apunte Pazmiño
 
-**Actividad realizada:** Incorporé el contrato `openapi.yaml`, la colección de Postman y el documento en LaTeX del taller GA-TL-03 en mi carpeta individual junto con su enlace en el `README.md`, y creé la estructura base del proyecto `gateway` con Spring Cloud Gateway y Actuator.
+**Actividad realizada:** Incorporé el contrato `openapi.yaml`, la colección de Postman y el documento del taller GA-TL-03 en mi carpeta individual junto con su enlace en el `README.md`, y creé la estructura base del proyecto `gateway` con Spring Cloud Gateway y Actuator.
 
 **Evidencias:** `individual/washington-apunte/` y módulo `gateway/`.
 
