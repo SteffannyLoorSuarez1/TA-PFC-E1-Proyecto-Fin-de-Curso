@@ -6,6 +6,8 @@ CAP relaciona consistencia y disponibilidad cuando la comunicación entre nodos 
 
 La revisión modifica dos supuestos de E1. Primero, el Gateway verifica los JWT de acceso localmente mediante firma, vigencia y sus campos, sin ejecutar INT-02 contra usuarios en cada petición. Segundo, la consulta actual no dispone de una copia de eventos: realiza INT-01 por HTTP. La propagación mediante RabbitMQ descrita en ADR-004 es una propuesta de evolución, sin broker integrado en Compose ni consumidores implementados.
 
+Bação y Guerreiro distinguen consistencia de datos, de procesos y de evolución del sistema~\cite{bacao2026consistency}. En SREI esa distinción separa tres problemas: conservar el estado del evento, coordinar reserva e inscripción y mantener compatibles los esquemas al actualizar servicios. Recibir un mensaje correctamente no demuestra que el flujo de inscripción haya conservado sus reglas de negocio.
+
 \subsection{Datos críticos y comportamiento bajo partición}
 La Tabla~\ref{tab:e2-cap-operaciones} distingue el comportamiento observable en código de las reglas necesarias para funcionalidades futuras. Una caída de proceso y una partición pueden producir errores parecidos, pero detener un contenedor no demuestra el comportamiento ante todas las particiones de red.
 
@@ -61,3 +63,5 @@ R-09 & Inscripciones concurrentes exceden el aforo o usan un evento cancelado. &
 \end{longtable}}
 
 Los resultados existentes permiten analizar una consulta normal y la indisponibilidad de eventos, no confirmar tolerancia general a particiones ni conservación de todas las reglas de negocio. La siguiente validación técnica debe separar pérdida de enlace, proceso detenido y proceso bloqueado, registrar código y latencia, y comprobar tanto recuperación como efectos sobre datos. Para cupos, además, debe incluir solicitudes concurrentes sobre el último lugar; para mensajería, interrupción, repetición y cancelación antes de reanudar el consumidor. Estos escenarios definen la comprobación de las mitigaciones propuestas, sin presentarlas como pruebas ya ejecutadas.
+
+La revisión de observabilidad de Usman et al. considera la instrumentación del comportamiento de extremo a extremo en microservicios contenedorizados~\cite{usman2022observability}. Para investigar los patrones 503/504 de SREI se propone correlacionar solicitud, ruta del Gateway, llamada INT-01 y estado del circuito; medir solo la latencia total no localiza el tramo que falló. Es una mejora propuesta, no una instrumentación ya desplegada.

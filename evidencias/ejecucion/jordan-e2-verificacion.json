@@ -1,0 +1,273 @@
+{
+  "fechaHora": "2026-12-06T14:22:20.260948-05:00",
+  "equipo": "Jordan",
+  "usuario": "Jordan",
+  "origenEjecucion": "Asistente, en el equipo de Jordan. No certifica verificacion personal.",
+  "datos": "Cuenta ficticia; tokens y claves excluidos.",
+  "corridaPrevia": {
+    "fechaHoraInicio": "2026-12-06T14:21:33.364528-05:00",
+    "equipo": "Jordan",
+    "usuario": "Jordan",
+    "commitBase": "9fda0b409d3dc02eccf80c917261de90de0e6307",
+    "origenEjecucion": "Comprobacion del asistente en el equipo local de Jordan; no certifica verificacion personal del estudiante.",
+    "incidenciaPrevia": {
+      "operacion": "POST /api/v1/auth/registro",
+      "observado": 504,
+      "cuerpo": {
+        "detail": "El servicio usuarios excedio el tiempo de espera.",
+        "instance": "/fallback/usuarios",
+        "status": 504,
+        "title": "Gateway Timeout",
+        "type": "about:blank"
+      },
+      "causa": "sin determinar"
+    },
+    "resultados": [
+      {
+        "operacion": "POST /api/v1/auth/registro",
+        "conToken": false,
+        "esperado": 201,
+        "observado": 201,
+        "contentType": "application/json",
+        "segundos": 0.404913,
+        "cuerpo": {
+          "id": "839f5025-5dea-4893-b67d-e54a33a56363",
+          "correo": "jordan-e2-1919b69a08@example.com",
+          "rol": "ASISTENTE"
+        }
+      },
+      {
+        "operacion": "POST /api/v1/auth/login",
+        "conToken": false,
+        "esperado": 200,
+        "observado": 200,
+        "contentType": "application/json",
+        "segundos": 0.7755,
+        "camposRespuesta": [
+          "tokenAcceso",
+          "tokenRefresco",
+          "tipo",
+          "expiraEn"
+        ],
+        "expiraEn": 900
+      },
+      {
+        "operacion": "GET /api/v1/eventos",
+        "conToken": true,
+        "esperado": 200,
+        "observado": 504,
+        "contentType": "application/problem+json",
+        "segundos": 2.842358,
+        "cuerpo": {
+          "detail": "El servicio eventos excedio el tiempo de espera.",
+          "instance": "/fallback/eventos",
+          "status": 504,
+          "title": "Gateway Timeout",
+          "type": "about:blank"
+        }
+      }
+    ]
+  },
+  "resultados": [
+    {
+      "operacion": "POST /api/v1/auth/registro",
+      "conToken": false,
+      "esperado": 201,
+      "observado": 201,
+      "contentType": "application/json",
+      "segundos": 0.269056,
+      "cuerpoSinTokens": {
+        "id": "8c232303-7b85-4f4b-a7be-40bc93a5d37e",
+        "correo": "poc-66908099@example.com",
+        "rol": "ASISTENTE"
+      }
+    },
+    {
+      "operacion": "POST /api/v1/auth/login",
+      "conToken": false,
+      "esperado": 200,
+      "observado": 200,
+      "contentType": "application/json",
+      "segundos": 0.148928,
+      "cuerpoSinTokens": {
+        "tipo": "Bearer",
+        "expiraEn": 900
+      }
+    },
+    {
+      "operacion": "GET /api/v1/eventos",
+      "conToken": true,
+      "esperado": 200,
+      "observado": 200,
+      "contentType": "application/json",
+      "segundos": 0.067258,
+      "cuerpoSinTokens": {
+        "contenido": [
+          {
+            "id": 101,
+            "nombre": "Encuentro de saberes interculturales",
+            "descripcion": "Dato ficticio para probar el calendario.",
+            "fechaInicio": "2026-12-10T14:00:00Z",
+            "fechaFin": "2026-12-10T17:00:00Z",
+            "ubicacion": "Auditorio de prueba, Quevedo",
+            "aforo": 120,
+            "estado": "APROBADO"
+          },
+          {
+            "id": 102,
+            "nombre": "Encuentro de saberes interculturales",
+            "descripcion": "Dato ficticio para comprobar el desempate por id.",
+            "fechaInicio": "2026-12-10T15:00:00Z",
+            "fechaFin": "2026-12-10T18:00:00Z",
+            "ubicacion": "Aula de prueba, Quevedo",
+            "aforo": 80,
+            "estado": "APROBADO"
+          },
+          {
+            "id": 104,
+            "nombre": "Festival de prueba",
+            "descripcion": "Dato ficticio fuera del intervalo de diciembre.",
+            "fechaInicio": "2027-01-10T14:00:00Z",
+            "fechaFin": "2027-01-10T17:00:00Z",
+            "ubicacion": "Patio de prueba",
+            "aforo": 150,
+            "estado": "APROBADO"
+          }
+        ],
+        "pagina": 0,
+        "tamanio": 10,
+        "totalElementos": 3,
+        "totalPaginas": 1
+      }
+    },
+    {
+      "operacion": "GET /api/v1/eventos/101",
+      "conToken": true,
+      "esperado": 200,
+      "observado": 200,
+      "contentType": "application/json",
+      "segundos": 1.104605,
+      "cuerpoSinTokens": {
+        "id": 101,
+        "nombre": "Encuentro de saberes interculturales",
+        "descripcion": "Dato ficticio para probar el calendario.",
+        "fechaInicio": "2026-12-10T14:00:00Z",
+        "fechaFin": "2026-12-10T17:00:00Z",
+        "ubicacion": "Auditorio de prueba, Quevedo",
+        "aforo": 120,
+        "estado": "APROBADO"
+      }
+    },
+    {
+      "operacion": "GET /api/consultas/evento/101",
+      "conToken": true,
+      "esperado": 200,
+      "observado": 200,
+      "contentType": "application/json",
+      "segundos": 1.143977,
+      "cuerpoSinTokens": {
+        "id": 101,
+        "nombre": "Encuentro de saberes interculturales",
+        "descripcion": "Dato ficticio para probar el calendario.",
+        "fechaInicio": "2026-12-10T14:00:00Z",
+        "fechaFin": "2026-12-10T17:00:00Z",
+        "ubicacion": "Auditorio de prueba, Quevedo",
+        "aforo": 120,
+        "estado": "APROBADO"
+      }
+    },
+    {
+      "operacion": "GET /api/consultas/evento/0",
+      "conToken": true,
+      "esperado": 400,
+      "observado": 400,
+      "contentType": "application/problem+json",
+      "segundos": 0.076335,
+      "cuerpoSinTokens": {
+        "detail": "El identificador debe ser positivo.",
+        "instance": "/api/consultas/evento/0",
+        "status": 400,
+        "title": "Identificador invalido"
+      }
+    },
+    {
+      "operacion": "GET /api/consultas/evento/999",
+      "conToken": true,
+      "esperado": 404,
+      "observado": 404,
+      "contentType": "application/problem+json",
+      "segundos": 0.159569,
+      "cuerpoSinTokens": {
+        "detail": "El evento no existe o no esta publicado.",
+        "instance": "/api/consultas/evento/999",
+        "status": 404,
+        "title": "Evento no encontrado"
+      }
+    },
+    {
+      "operacion": "GET /api/v1/eventos",
+      "conToken": false,
+      "esperado": 401,
+      "observado": 401,
+      "contentType": "application/problem+json",
+      "segundos": 0.028375,
+      "cuerpoSinTokens": {
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "status": 401,
+        "detail": "Se requiere un token de acceso valido.",
+        "instance": "/api/v1/eventos"
+      }
+    },
+    {
+      "operacion": "POST /api/v1/auth/refresh",
+      "conToken": false,
+      "esperado": 200,
+      "observado": 200,
+      "contentType": "application/json",
+      "segundos": 0.432326,
+      "cuerpoSinTokens": {
+        "tipo": "Bearer",
+        "expiraEn": 900
+      }
+    }
+  ],
+  "contenedores": [
+    {
+      "servicio": "db-consulta",
+      "estado": "running",
+      "salud": "healthy"
+    },
+    {
+      "servicio": "db-eventos",
+      "estado": "running",
+      "salud": "healthy"
+    },
+    {
+      "servicio": "db-usuarios",
+      "estado": "running",
+      "salud": "healthy"
+    },
+    {
+      "servicio": "gateway",
+      "estado": "running",
+      "salud": "healthy"
+    },
+    {
+      "servicio": "servicio-consulta",
+      "estado": "running",
+      "salud": "healthy"
+    },
+    {
+      "servicio": "servicio-eventos",
+      "estado": "running",
+      "salud": "healthy"
+    },
+    {
+      "servicio": "servicio-usuarios",
+      "estado": "running",
+      "salud": "healthy"
+    }
+  ],
+  "casosCorrectos": 9
+}
