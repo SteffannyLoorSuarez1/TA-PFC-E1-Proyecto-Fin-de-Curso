@@ -395,7 +395,7 @@ pdflatex main
 
 La Entrega 2 cuenta con el flujo integrado en contenedores Docker Compose a través del API Gateway: registro y autenticación con JWT HS256 (`servicio-usuarios` con PostgreSQL y Flyway), consulta paginada de eventos aprobados (`servicio-eventos` con PostgreSQL, Flyway y datos de prueba del perfil `poc`), consulta integrada `INT-01` (`servicio-consulta`) y resiliencia en el Gateway (`401`, `503`, `504` y circuit breaker en Problem Details).
 
-Quedan pendientes para entregas posteriores las operaciones de escritura (`POST`, `PUT`, `DELETE`) de borradores, el flujo de propuestas, la base de datos propia e inscripciones/asistencias de `servicio-consulta`, la interfaz web en Angular 21 y la mensajería asíncrona. Los datos actuales son de prueba y no corresponden a usuarios reales.
+No están implementados en esta entrega: las operaciones de escritura (`POST`, `PUT`, `DELETE`) de borradores, el flujo de propuestas, la base de datos propia de `servicio-consulta` con inscripciones y asistencias, ni la interfaz web en Angular 21. Los datos actuales son de prueba y no corresponden a usuarios reales.
 
 ## Forma de trabajo con Git
 
