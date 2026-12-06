@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: SREI - API de Registro de Eventos Interculturales
-  version: 2.2.0
+  version: 2.3.0
   description: 'Contrato de E2 para el Grupo ALL, accesible por el API Gateway.
 
     Integra las operaciones de eventos y borradores en servicio-eventos (a partir
@@ -705,58 +705,79 @@ paths:
           $ref: '#/components/responses/TiempoAgotado'
   # FIN PATHS JORDAN
   # INICIO PATHS WASHINGTON - servicio-consulta
-  /api/consultas/evento:
+  /api/consultas/evento/{id}:
     get:
       tags:
         - Consulta
-      operationId: consultarEventoPoC
-      summary: Consultar evento de prueba mediante integración entre servicios
-      description: Ruta protegida con bearerAuth que verifica la integración INT-01 en la PoC,
-        consultando a servicio-eventos desde servicio-consulta a través del API Gateway.
-        Esta ruta intencionalmente no utiliza el prefijo /api/v1/.
+      operationId: consultarEventoPorId
+      summary: Consultar detalle de un evento publicado mediante integración entre servicios
+      description: Ruta protegida con bearerAuth que consulta el detalle de un evento publicado en servicio-eventos
+        mediante la integración síncrona INT-01 a través del API Gateway.
+        Esta ruta mantiene el prefijo /api/consultas/ (sin /api/v1/).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador numérico positivo del evento.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 101
       responses:
         '200':
-          description: Evento obtenido desde servicio-eventos.
+          description: Evento aprobado obtenido desde servicio-eventos.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EventoConsulta'
+                $ref: '#/components/schemas/Evento'
               example:
-                servicio: servicio-consulta
-                mensaje: Evento recibido del proveedor
-                nombreEvento: Festival Intercultural de Prueba
-                estadoEvento: PROGRAMADO
-                datoPrueba: true
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
-        '503':
-          description: Si falla servicio-eventos, responde servicio-consulta con mensaje y estado; si el que no responde es servicio-consulta, el Gateway responde con Problem Details.
+                id: 101
+                nombre: Encuentro de saberes interculturales
+                descripcion: Dato ficticio para probar el calendario.
+                fechaInicio: '2026-12-10T14:00:00Z'
+                fechaFin: '2026-12-10T17:00:00Z'
+                ubicacion: Auditorio de prueba, Quevedo
+                aforo: 120
+                estado: APROBADO
+        '400':
+          description: El identificador proporcionado no es un entero positivo.
           content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - mensaje
-                  - estado
-                properties:
-                  mensaje:
-                    type: string
-                    example: El servicio de eventos no esta disponible
-                  estado:
-                    type: integer
-                    example: 503
-              example:
-                mensaje: El servicio de eventos no esta disponible
-                estado: 503
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
                 type: about:blank
-                title: Service Unavailable
+                title: Identificador invalido
+                status: 400
+                detail: El identificador debe ser positivo.
+                instance: /api/consultas/evento/0
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          description: El evento no existe o no está publicado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: about:blank
+                title: Evento no encontrado
+                status: 404
+                detail: El evento no existe o no esta publicado.
+                instance: /api/consultas/evento/999
+        '503':
+          description: Si cae servicio-eventos, servicio-consulta devuelve 503 en Problem Details; si cae servicio-consulta, el Gateway responde su fallback (/fallback/consulta).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: about:blank
+                title: Servicio no disponible
                 status: 503
-                detail: El servicio consulta no esta disponible temporalmente.
-                instance: /fallback/consulta
+                detail: No fue posible consultar el servicio de eventos.
+                instance: /api/consultas/evento/101
         '504':
           $ref: '#/components/responses/TiempoAgotado'
   # FIN PATHS WASHINGTON
@@ -1226,30 +1247,6 @@ components:
           example: Borrador eliminado correctamente.
     # FIN ESQUEMAS JORDAN
     # INICIO ESQUEMAS WASHINGTON APUNTE - servicio-consulta y servicio-usuarios (esquemas escritos por Washington Apunte)
-    EventoConsulta:
-      type: object
-      required:
-        - servicio
-        - mensaje
-        - nombreEvento
-        - estadoEvento
-        - datoPrueba
-      properties:
-        servicio:
-          type: string
-          example: servicio-consulta
-        mensaje:
-          type: string
-          example: Evento recibido del proveedor
-        nombreEvento:
-          type: string
-          example: Festival Intercultural de Prueba
-        estadoEvento:
-          type: string
-          example: PROGRAMADO
-        datoPrueba:
-          type: boolean
-          example: true
     RegistroRequest:
       type: object
       required:
