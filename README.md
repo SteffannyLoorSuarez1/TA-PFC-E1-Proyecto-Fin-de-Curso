@@ -53,7 +53,9 @@ de compilación del informe del taller se explican en [docs/api/README.md](docs/
 
 ## Video de la entrega
 
-Enlace al video de demostración: [ENLACE DEL VIDEO]
+Enlace al video de demostración grupal: [ENLACE DEL VIDEO]
+
+Enlace al video de demostración de la parte de Washington Apunte, Arquitecto y Responsable de Calidad: https://drive.google.com/file/d/1q5grlCPs_R13SAT5ZsCIdhmlYAOqBeqT/view?usp=sharing
 
 El video muestra el levantamiento del sistema con docker compose, el registro e inicio de sesión, la consulta con y sin token JWT, la consulta entre servicios y la respuesta ante una caída de servicio.
 
