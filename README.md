@@ -53,7 +53,7 @@ de compilación del informe del taller se explican en [docs/api/README.md](docs/
 
 ## Video de la entrega
 
-Enlace al video de demostración de la parte de Washington Apunte, Arquitecto y Responsable de Calidad: https://drive.google.com/file/d/1q5grlCPs_R13SAT5ZsCIdhmlYAOqBeqT/view?usp=sharing
+Enlace al video de demostración grupal: https://youtu.be/SPJTGmE4I7s
 
 ## Cómo ejecutar la PoC (Docker Compose)
 
