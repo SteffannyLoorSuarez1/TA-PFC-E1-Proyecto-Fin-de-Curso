@@ -53,11 +53,7 @@ de compilación del informe del taller se explican en [docs/api/README.md](docs/
 
 ## Video de la entrega
 
-Enlace al video de demostración grupal: [ENLACE DEL VIDEO]
-
 Enlace al video de demostración de la parte de Washington Apunte, Arquitecto y Responsable de Calidad: https://drive.google.com/file/d/1q5grlCPs_R13SAT5ZsCIdhmlYAOqBeqT/view?usp=sharing
-
-El video muestra el levantamiento del sistema con docker compose, el registro e inicio de sesión, la consulta con y sin token JWT, la consulta entre servicios y la respuesta ante una caída de servicio.
 
 ## Cómo ejecutar la PoC (Docker Compose)
 
@@ -217,7 +213,7 @@ La orquestación completa en [`docker-compose.yml`](docker-compose.yml) desplieg
 | Aplicación web (Angular 21) | — | Interfaz gráfica para los usuarios | Prevista (`INT-04` a `INT-06`) |
 | Servicio de IA externo | — | Generación de imágenes | Previsto (`INT-03`) |
 
-Los diagramas C4 están en `docs/diagramas/`: [contexto](docs/diagramas/c4-contexto.pdf) (nivel 1) y [contenedores](docs/diagramas/c4-contenedores.pdf) (nivel 2).
+Los diagramas C4 están en `docs/diagramas/`: [contexto](docs/diagramas/c4-contexto.pdf) (nivel 1), [contenedores](docs/diagramas/c4-contenedores.pdf) (nivel 2) y [componentes de FORM-TL-02](docs/diagramas/c4-componentes.pdf) (vista general y tres vistas de nivel 3; [editable de cuatro páginas](docs/diagramas/c4-componentes.drawio)). El diseño de componentes v1.3 conserva funciones previstas, como IA, adjuntos, INT-02 y límite de solicitudes, que no están implementadas en la PoC. El informe distingue ese diseño del despliegue de E2. La [procedencia y los hashes](docs/fuentes/procedencia-c4-componentes-FORM-TL-02.json) identifican los originales.
 
 ### Integraciones
 
@@ -391,7 +387,7 @@ El informe del proyecto es [`docs/main.pdf`](docs/main.pdf), un documento acumul
 - [`ADR-001`](docs/adr/ADR-001-estilo.md): estilo arquitectónico.
 - [`ADR-002`](docs/adr/ADR-002-comunicacion.md): comunicación síncrona REST/HTTP entre servicios.
 - [`ADR-003`](docs/adr/ADR-003-descomposicion.md): descomposición en tres microservicios detrás del API Gateway.
-- [ADR-004](docs/adr/ADR-004-comunicacion-sincrona-asincrona.md): comunicación síncrona y asíncrona (el uso de RabbitMQ está confirmado por el equipo, aunque todavía no está incluido en el Compose de esta PoC).
+- [ADR-004](docs/adr/ADR-004-comunicacion-sincrona-asincrona.md): comunicación síncrona y asíncrona (RabbitMQ se mantiene como diseño; el 6 de diciembre el equipo decidió conservar la PoC de siete contenedores sin desplegar el broker).
 - [`ADR-005`](docs/adr/ADR-005-contenerizacion.md): estrategia de contenerización con Docker Compose.
 
 Para compilar el documento acumulativo se utiliza pdfLaTeX, archivo principal

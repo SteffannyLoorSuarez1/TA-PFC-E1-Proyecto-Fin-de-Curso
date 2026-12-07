@@ -1,9 +1,11 @@
 \section{Comunicación síncrona y asíncrona}
 \label{sec:e2-mensajeria}
 \subsection{Decisión del equipo y alcance de E2}
-El equipo mantiene RabbitMQ como broker, el exchange \texttt{srei.eventos} de tipo \texttt{topic} y los eventos \texttt{evento.aprobado}, \texttt{evento.actualizado} y \texttt{evento.cancelado}. La confirmación transmitida para esta revisión se conserva en \path{docs/fuentes/acuerdo-mensajeria-E2.txt}. Su alcance mínimo de prueba de concepto es disponer del broker operativo y declarar el exchange; la publicación y el consumo completos corresponden a una etapa posterior.
+El equipo mantiene RabbitMQ como decisión de diseño, el exchange \texttt{srei.eventos} de tipo \texttt{topic} y los eventos \texttt{evento.aprobado}, \texttt{evento.actualizado} y \texttt{evento.cancelado}. El acuerdo inicial del 5 de diciembre y su actualización del día 6 se conservan en \path{docs/fuentes/acuerdo-mensajeria-E2.txt}.
 
-La decisión tecnológica y ese alcance están confirmados. Los campos de los mensajes y las políticas de recuperación que siguen son una propuesta técnica registrada en \path{docs/adr/ADR-004-comunicacion-sincrona-asincrona.md}. El Compose integrado revisado no contiene RabbitMQ, aunque la encargada informa que estuvo incluido en su versión inicial. Por ello, la elección del broker se distingue de la evidencia de ejecución del entorno integrado.
+El alcance inicialmente acordado incluía broker operativo y exchange declarado, sin implementar aún el flujo completo de publicación y consumo. El 6 de diciembre el equipo decidió no incorporar RabbitMQ al despliegue de E2, para conservar los siete contenedores y las evidencias ya obtenidas y evitar una nueva integración sin verificar al cierre. La PoC ejecutable se limita a las interacciones HTTP y a las bases propias existentes; no se atribuye disponibilidad ni procesamiento de mensajes a ese entorno.
+
+Los campos de mensajes y las políticas de recuperación de este apartado son una propuesta técnica registrada en \path{docs/adr/ADR-004-comunicacion-sincrona-asincrona.md}. Se explican como diseño para una incorporación posterior, separado de los resultados observados en E2.
 
 \subsection{Responsabilidades y canales}
 Servicio-eventos es dueño del evento académico y productor previsto de sus cambios. Servicio-consulta es consumidor previsto para mantener datos de lectura. Gateway conserva las llamadas HTTP: la mensajería no reemplaza el inicio de sesión ni una consulta que necesita una respuesta inmediata. El cliente distingue la confirmación de una solicitud de la propagación posterior de su cambio.
@@ -19,13 +21,13 @@ Servicio-eventos es dueño del evento académico y productor previsto de sus cam
 E2-CG & Cliente a Gateway. & HTTP síncrono. & Solicitud de API y token; entrada de la PoC por 8000. La presencia de HTTP local no acredita TLS de producción.\\
 E2-GE & Gateway a eventos. & HTTP síncrono. & Rutas de eventos, borradores y propuestas; las operaciones disponibles dependen del contrato y del código.\\
 E2-GU & Gateway a usuarios. & HTTP síncrono. & Registro, login y refresh en código; los prefijos administrativos no demuestran todas sus operaciones.\\
-E2-GC & Gateway a consulta. & HTTP síncrono. & Rutas de participación e informes previstas. El consumidor de E1 conserva \path{/api/consultas/evento}.\\
-INT-01 & Consulta a eventos. & REST/HTTP síncrono. & El código conserva GET \path{/api/eventos/prueba}; migrarlo al recurso v1 no se da por ejecutado. Conserva límites de conexión y lectura.\\
+E2-GC & Gateway a consulta. & HTTP síncrono. & Rutas de participación e informes previstas. La operación implementada es GET \path|/api/consultas/evento/{id}|, con identificador positivo.\\
+INT-01 & Consulta a eventos. & REST/HTTP síncrono. & Consulta solicita GET \path|/api/v1/eventos/{id}| a eventos. Implementado con 500~ms de conexión y 1000~ms de lectura.\\
 INT-02 & Consulta a usuarios. & REST/HTTP síncrono previsto. & Validación de usuarios prevista en el análisis histórico; no equivale al filtro JWT ya incorporado al Gateway.\\
 INT-03 & Eventos a proveedor de imágenes. & HTTPS/REST previsto. & La integración externa de imágenes no queda especificada por los tres eventos de cambio del evento académico.\\
 INT-07 y 09 & Eventos y usuarios a sus bases. & JDBC síncrono. & Persistencia en bases propias; estas dependencias están configuradas en el Compose revisado.\\
-INT-08 & Consulta a su base. & JDBC síncrono previsto. & Propiedad de inscripciones en el diseño; su base no está incluida en el Compose revisado.\\
-E2-A1 & Eventos a RabbitMQ. & AMQP asíncrono propuesto. & Publicación de cambios hacia \texttt{srei.eventos}. No forma parte de la ejecución mínima confirmada.\\
+INT-08 & Consulta a su base. & JDBC síncrono. & db-consulta está incluida en Compose, con Flyway y tabla de inscripciones. No hay endpoint de inscripción implementado.\\
+E2-A1 & Eventos a RabbitMQ. & AMQP asíncrono propuesto. & Publicación de cambios hacia \texttt{srei.eventos}. Sin publicador ni broker implementados en esta PoC.\\
 E2-A2 & Cola de consulta a consulta. & AMQP asíncrono propuesto. & Actualización de lectura y confirmación de procesamiento. Depende de declarar cola y bindings además del exchange.\\
 \bottomrule
 \end{longtable}}
@@ -52,7 +54,7 @@ La clave de enrutamiento coincide con el nombre del evento. El exchange \texttt{
 La representación de lectura acepta consistencia eventual. No se usa como garantía de cupo ni como autorización para registrar una inscripción durante una partición. Resolver el último cupo exige una regla de negocio y una operación coherente con el servicio dueño del dato, que estos mensajes por sí solos no proporcionan. Del mismo modo, StRS-006 requiere un disparador temporal y un mecanismo de entrega de notificaciones dentro de treinta días: los cambios de estado no acreditan por sí solos esa funcionalidad.
 
 \subsection{Esquema propuesto de los mensajes}
-El archivo \path{api/eventos.schema.json} expresa las tres variantes mediante JSON Schema 2020-12. No sustituye \path{api/openapi.yaml}, que describe las operaciones HTTP. Cada variante exige un sobre común y restringe su cuerpo de datos; los nombres y tipos son decisiones de contrato propuestas para revisión del equipo.
+El archivo \path{api/eventos.schema.json} expresa las tres variantes mediante JSON Schema 2020-12. No sustituye \path{api/openapi.yaml}, que describe las operaciones HTTP. Cada variante exige un sobre común y restringe su cuerpo de datos; los nombres y tipos constituyen una propuesta técnica de contrato, diferenciada de la elección tecnológica confirmada.
 
 {\small
 \setlength{\anchotabla}{\dimexpr\textwidth-6\tabcolsep\relax}
@@ -104,4 +106,4 @@ Los errores transitorios tendrán repetición acotada. Para mensajes no procesab
 \subsection{Comprobación documental y límite de la PoC}
 La comprobación de \path{api/eventos.schema.json} aceptó tres ejemplos válidos y rechazó siete casos negativos: tipo desconocido, UUID inválido, versión del agregado no positiva, versión de esquema distinta, fecha inválida, estado incompatible y un campo extra no permitido. El comando reproducible es \texttt{python api/validar-eventos.py}; el registro de alcance está en \path{docs/fuentes/validacion-esquemas-eventos.json}. Este resultado valida estructuras, no un broker.
 
-La prueba mínima acordada debe mostrar RabbitMQ saludable y el exchange \texttt{srei.eventos} de tipo \texttt{topic} en el entorno de Compose. El archivo integrado consultado no contiene el broker, por lo que esta revisión no acredita su arranque ni la declaración del exchange. Publicación, consumo, caída del consumidor, repetición, persistencia y DLQ requieren evidencia propia cuando se implementen. Ninguna captura de los GET del contrato REST sustituye esas comprobaciones.
+La decisión operativa del 6 de diciembre conserva la PoC sin RabbitMQ: no hay arranque del broker ni declaración del exchange acreditados. La comprobación de broker saludable y exchange \texttt{srei.eventos} de tipo \texttt{topic} corresponde a su futura incorporación. Publicación, consumo, caída del consumidor, repetición, persistencia y DLQ requieren evidencia propia cuando se implementen. Ninguna captura de los GET del contrato REST sustituye esas comprobaciones.

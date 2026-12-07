@@ -112,3 +112,87 @@
 **Verificación:** Repetí la prueba con `servicio-eventos` pausado pasando de 5 respuestas `504` (`2,009` a `2,131 s`) a 5 respuestas `503` directas de `servicio-consulta` (`1,016` a `1,158 s`), probé `servicio-consulta` pausado obteniendo 3 respuestas `504` (`1,812` a `1,814 s`) y luego 2 respuestas `503` inmediatas (`0,023` y `0,007 s`) al abrirse el circuit breaker, y corrí las 15 pruebas unitarias del Gateway en verde usando JDK 21.
 
 **Evidencias:** commit `1392d74` y `docs/adr/ADR-003-descomposicion.md`.
+
+## Jordan Loor — Requisitos y documentación — TA-PFC-E2
+
+Este registro se incorporó el 6 de diciembre de 2026 a partir del historial del repositorio, los archivos de trabajo y las comprobaciones de esta entrega. Las fechas de los commits conservan la zona UTC−05:00; identifican el registro del cambio en Git y no prueban por sí solas el momento de publicación en GitHub. El alcance de la asistencia técnica se declara en el informe.
+
+### 3 de diciembre de 2026 — Base del contrato REST
+
+**Actividad:** Se definió la base de `api/openapi.yaml` para E2, con el Gateway como servidor de entrada, seguridad JWT Bearer, parámetros de paginación y el listado de eventos. La descripción sirvió como punto de integración para las operaciones de los servicios.
+
+**Decisión técnica:** Conservar una sola especificación OpenAPI del PFC y separar la dirección pública del Gateway de los puertos internos. La paginación utiliza `page` desde cero y `size` con máximo de 50.
+
+**Resultado y evidencia:** Base versionada del contrato en [0f5bd87](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/0f5bd879bd2cf971de015d998bf9beee68cc9487). Las ampliaciones de autenticación y consulta se incorporaron después; no se atribuyen a esta versión inicial.
+
+### 4 de diciembre de 2026 — Contrato de eventos y servicio con persistencia
+
+**Actividad:** Se adaptaron al contrato de E2 las operaciones de eventos y borradores procedentes del taller OpenAPI. Se conciliaron el servidor Gateway 8000, los nombres de campos, la paginación y el formato Problem Details. La copia del taller permanece en `docs/api/` para conservar su procedencia.
+
+**Problema y decisión:** El contrato del taller y la base de E2 tenían diferencias de rutas, seguridad, paginación y representaciones. La adaptación se hizo en `api/openapi.yaml`, manteniendo el taller como una entrega identificable, en lugar de presentar ambas versiones como si fueran la misma.
+
+**Actividad técnica:** Quedaron incorporadas las consultas de eventos con PostgreSQL y Flyway, `GET /api/v1/eventos` y `GET /api/v1/eventos/{id}`, validación de parámetros, manejo de errores, pruebas del servicio y Dockerfile. Los borradores quedaron especificados en el contrato, sin presentarlos como funcionalidades implementadas.
+
+**Resultado y evidencia:** Adaptación del contrato en [0b3662d](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/0b3662d035b25a0c6e3eab3ec7c548c4945110b6) e implementación del servicio en [ed5d3cd](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/ed5d3cd08b28897274150a6412bfa1df0d1a1002), integrada mediante el [PR #24](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/pull/24). El código y las instrucciones están en `src/servicio-eventos/`.
+
+### 5 de diciembre de 2026 — Documento acumulativo y comunicación asíncrona
+
+**Actividad:** Se reorganizó el documento acumulativo en Partes I y II, se actualizó la portada a versión 2.0 y se incorporaron los apartados de contrato REST, comunicación asíncrona, trazabilidad, aportes y declaración de IA. Se corrigió el nombre institucional y se incluyeron resúmenes de decisiones y metas de los indicadores.
+
+**Decisión técnica:** Conservar el análisis histórico de E1 separado del estado de E2. El acuerdo del equipo mantiene RabbitMQ, el exchange topic `srei.eventos` y los eventos `evento.aprobado`, `evento.actualizado` y `evento.cancelado`. ADR-004 distingue ese acuerdo de la especificación detallada propuesta y de la integración efectiva del broker, ausente del Compose revisado.
+
+**Comprobación:** El validador documental de eventos aceptó tres ejemplos y rechazó siete casos inválidos. Esta comprobación valida los esquemas, no la publicación o el consumo en RabbitMQ. Se revisó la compilación y el PDF del avance documental con la asistencia declarada.
+
+**Resultado y evidencia:** [4f6f30a](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/4f6f30ad59a42e71db36861dedaf2b4b52e33476) y [b758d7b](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/b758d7b15164a573cbdd19ad7c7406de0d0e4366); integración mediante el [PR #37](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/pull/37). Archivos relacionados: `docs/adr/ADR-004-comunicacion-sincrona-asincrona.md`, `api/eventos.schema.json`, `api/validar-eventos.py` y `docs/fuentes/validacion-esquemas-eventos.json`.
+
+### 6 de diciembre de 2026 — Coherencia del informe e integración
+
+**Actividad:** Se incorporaron el registro de cambios respecto de E1 y la actualización de CAP/PACELC y riesgos. La explicación del contrato se concilió con OpenAPI v2.3.0: diez operaciones descritas, seis implementadas y cuatro de borradores solo especificadas. Se actualizaron trazabilidad y aportes para incluir las operaciones y cambios reales del equipo.
+
+**Problemas tratados:** La matriz aún indicaba que autenticación no figuraba en el contrato y el apartado REST describía la versión 2.1.0. También se distinguió el tiempo de respuesta de RNF-02 de su código HTTP: una respuesta 504 anterior a dos segundos no satisface por sí sola el requisito de obtener 503.
+
+**Resultado y evidencia:** [616fdc6](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/616fdc6fe9782afd05f8bbba44c79c77466a06cc), integrado mediante el [PR #45](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/pull/45). Los apartados son `e2-01-registro-cambios.tex`, `e2-04-contrato-api.tex`, `e2-09-trazabilidad.tex`, `e2-10-cap-pacelc-riesgos.tex` y `e2-13-aportes.tex`. La salida estática de Redocly se conserva en `docs/fuentes/validacion-openapi-v2.3.0.txt`.
+
+### 6 de diciembre de 2026 — Comprobación local y capturas personales
+
+**Preparación y comprobación asistida:** Se inició Docker y se levantó la PoC con `docker compose up --build -d`, usando un `.env` local ignorado por Git. En la comprobación posterior hubo siete contenedores saludables y nueve resultados esperados: registro 201, login 200, listado 200, detalle 200, consulta integrada 200, identificador no positivo 400, recurso inexistente 404, rechazo sin token 401 y refresco 200.
+
+**Problema observado:** Dos intentos previos produjeron 504, uno al registrar y otro al listar eventos. Se conservaron esos fallos junto con la corrida posterior correcta en `evidencias/ejecucion/jordan-e2-verificacion.json`. La causa de los fallos iniciales no quedó determinada; la corrida correcta no se presenta como prueba de que el problema haya desaparecido.
+
+**Ejecución personal:** Jordan ejecutó desde VS Code la validación de OpenAPI y la consulta autenticada al Gateway. La primera captura muestra contrato válido y dos advertencias, con hora final 15:35:39. La segunda muestra `GET /api/consultas/evento/101`, HTTP 200 y el JSON del evento, entre 15:39:43 y 15:39:45. Ambas incluyen usuario, equipo y fecha del 6 de diciembre, sin mostrar el token ni la clave.
+
+**Resultado y evidencia:** [21e9dbe](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/21e9dbebd8998c278010b5fb0123834cda467911), integrado mediante el [PR #46](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/pull/46). Se conservaron `evidencias/ejecucion/jordan-01-openapi-validado.png` y `jordan-02-gateway-con-token.png`, sus huellas en `docs/fuentes/capturas-jordan-E2.json` y el procedimiento reproducible en `scripts/capturas-e2.ps1`.
+
+**Documentación y fuentes:** Se añadieron las capturas al inventario y como figuras del informe, se actualizaron los aportes de los PR #44 y #45 y se contrastaron cuatro artículos recientes con DOI antes de incorporarlos con citas pertinentes. Los metadatos se conservan en `docs/fuentes/referencias-nuevas-E2.json`. Se comprobó una compilación temporal de revisión con las figuras; `docs/main.pdf` se conservó para el cierre integrado del equipo.
+
+### 6 de diciembre de 2026 — Sesión de diseño de la arquitectura
+
+**Participantes:** Washington Apunte, Jordan Loor y Steffanny Loor. Las dos capturas de la reunión virtual muestran la fecha del 6 de diciembre y la hora 19:11.
+
+**Actividad realizada:** Durante la sesión dibujamos a mano el bosquejo de la descomposición del SREI en los servicios de usuarios, eventos y consulta, junto con las rutas del API Gateway. Revisamos el recorrido de las solicitudes desde el cliente hasta el servicio correspondiente y la comunicación REST/HTTP entre consulta y eventos mediante INT-01.
+
+**Acuerdos revisados:**
+
+- El Gateway es el único componente que publica el puerto 8000 al equipo anfitrión; los microservicios permanecen en la red interna.
+- Cada servicio utiliza su propia base de datos: `db-usuarios`, `db-eventos` y `db-consulta`. El acceso a datos de otro servicio se realiza por su API, sin consultar directamente una base ajena.
+- Ante fallos de un servicio, el circuit breaker del Gateway permite rechazar llamadas con 503 cuando el circuito está abierto. Esta respuesta se distingue del 504 que puede producir el agotamiento del tiempo de espera.
+
+**Resultado:** Se dejó un bosquejo de la distribución de servicios, sus bases y las rutas del Gateway. La sesión permitió revisar el punto de entrada único, la propiedad de los datos y el comportamiento esperado ante fallos.
+
+**Evidencias:** Se conservaron tres imágenes originales, sin modificar sus datos visibles: [bosquejo a mano](evidencias/diseno/boceto-arquitectura-e2-2026-12-06.jpeg), [primera captura de la reunión](evidencias/diseno/sesion-arquitectura-e2-2026-12-06-01.png) y [segunda captura de la reunión](evidencias/diseno/sesion-arquitectura-e2-2026-12-06-02.png). Ambas capturas corresponden a momentos de la misma reunión.
+
+### 6 de diciembre de 2026 — Decisión de cierre del despliegue
+
+**Actualización confirmada por el equipo:** Se mantiene RabbitMQ como decisión de diseño y se acuerda no agregarlo al Compose de E2 al cierre. El motivo comunicado es conservar el entorno de siete contenedores y las capturas y videos obtenidos, sin introducir una integración nueva que no alcance a verificarse. Se priorizan la evidencia del bosquejo, la bitácora, el video grupal unido, su enlace único y la compilación del informe. El alcance implementado y la propuesta de mensajería se distinguen en ADR-004 y en el apartado de comunicación.
+
+### Procedencia del taller GA-TL-04
+
+Las transferencias del taller y su corrección documental son actividades relacionadas, pero distintas de E2. Los commits [9bd6ddc](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/9bd6ddcd636ba92d72549ffaed6915898e394f46) y [9b6f611](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/9b6f61195d082065e907d2815061558e706e5ad2) corresponden a la transferencia del mismo trabajo; no se cuentan como dos desarrollos nuevos. [ea50607](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/ea506074eb06e5b006e6ef4d1deaa45fcb3f7c84) registra la corrección documental de GA-TL-04. La adaptación específica para E2 se identifica por separado en [0b3662d](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/0b3662d035b25a0c6e3eab3ec7c548c4945110b6).
+
+### 6 de diciembre de 2026 — Registro de cierre mediante issues
+
+**Actividad:** Se registraron los aportes de Jordan ya publicados y comprobados: contrato y consultas de eventos, documentación y trazabilidad, y capturas personales y evidencias de diseño.
+
+**Evidencias:** [61](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/issues/61), [62](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/issues/62), [63](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/issues/63). Los tres issues están asignados a `jloors13` y cerrados. Sus cuerpos enlazan los commits y PR correspondientes.
+
+**Procedencia:** Los issues se registraron al cierre de E2; no se presentan como tareas abiertas al inicio ni como actividad en fechas anteriores.

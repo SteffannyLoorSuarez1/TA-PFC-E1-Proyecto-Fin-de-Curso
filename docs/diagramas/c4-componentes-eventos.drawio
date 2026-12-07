@@ -1,0 +1,181 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="BhEygmowOiuMlp9Qhf6E">
+    <mxGraphModel dx="2246" dy="301" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="550" width="1300" x="-170" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-2" parent="1" style="text;whiteSpace=wrap;fontColor=light-dark(#198de6, #ededed);" value="servicio-eventos [Contenedor: Spring Boot / Java]&#xa;Las siete cajas son componentes del mismo microservicio" vertex="1">
+          <mxGeometry height="40" width="390" x="-140" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="API Gateway&lt;div&gt;(Contenedor externo a esta vista)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="200" x="100" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-4" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=8 8;exitX=0.529;exitY=0.971;exitDx=0;exitDy=0;exitPerimeter=0;">
+          <mxGeometry relative="1" x="0.6274" as="geometry">
+            <Array as="points">
+              <mxPoint x="940.5" y="80" />
+              <mxPoint x="940" y="150" />
+              <mxPoint x="730" y="150" />
+              <mxPoint x="730" y="255" />
+            </Array>
+            <mxPoint x="934.9499999999999" y="100" as="sourcePoint" />
+            <mxPoint x="690.0000000000005" y="255" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="servicio-consulta&lt;div&gt;(Contenedor externo a esta vista)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="190" x="840" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-6" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-11">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="300" />
+              <mxPoint x="210" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-7" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-16">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="300" />
+              <mxPoint x="920" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-8" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-12">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="300" />
+              <mxPoint x="440" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-9" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-13">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="300" />
+              <mxPoint x="685" y="300" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Controlador REST&lt;div&gt;(Componente - Spring MVC)&lt;/div&gt;&lt;div&gt;Recibe y dirige solicitudes&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="270" x="420" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Gestión de propuestas&lt;div&gt;&amp;nbsp;(Componente Java)&amp;nbsp;&lt;/div&gt;&lt;div&gt;Valida datos, envíos y correcciones.&amp;nbsp;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="200" x="110" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Revisión de propuestas&amp;nbsp;&lt;div&gt;(Componente Java)&lt;/div&gt;&lt;div&gt;Comprueba permisos y registra decisiones e historial&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="200" x="340" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Gestión de eventos&lt;div&gt;(Componente Java)&lt;/div&gt;&lt;div&gt;Administra eventos y consultas del calendario&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="230" x="565" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-14" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-15" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Gestión de adjuntos&amp;nbsp;&lt;div&gt;(Componente Java)&lt;/div&gt;&lt;div&gt;Valida y controla&amp;nbsp;&lt;/div&gt;&lt;div&gt;imágenes y PDF.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="200" x="820" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="/uploads&lt;div&gt;(Volumen privado)&lt;/div&gt;&lt;div&gt;Imágenes y PDF&lt;/div&gt;&lt;div&gt;persistentes.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="150" x="1150" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-18" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.546;exitY=1.004;exitDx=0;exitDy=0;exitPerimeter=0;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-23">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="670" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Acceso a datos&lt;div&gt;(Componente Persistencia Java)&lt;/div&gt;&lt;div&gt;Único acceso directo a PostgreSQL&lt;/div&gt;&lt;div&gt;Transacciones locales de eventos y propuestas&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="330" x="380" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-20" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Adaptador de IA&lt;div&gt;(Componente Cliente HTTP)&lt;/div&gt;&lt;div&gt;Controla esperas, errores&lt;/div&gt;&lt;div&gt;y llamadas simultáneas&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="200" x="820" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="Proveedor de IA&lt;div&gt;(Sistema externo)&lt;/div&gt;&lt;div&gt;Genera imágenes&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="150" x="1150" y="568" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="BD de eventos&lt;div&gt;(Base de datos PostgreSQL)&lt;/div&gt;&lt;div&gt;Exclusiva de servicio-eventos&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="230" x="445" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-24" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.667;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-10">
+          <mxGeometry relative="1" x="0.2093" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="130" />
+              <mxPoint x="390" y="130" />
+              <mxPoint x="390" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-25" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="REST/ HTTP - SYNC&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="120" x="180" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-26" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;div&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;INT-01 · REST/HTTP · SYNC&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 11px;&quot;&gt;Consulta datos de eventos y lista de aprobados.&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="250" x="680" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-27" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="INT -03: imagen o aviso dentro de 15s&lt;div&gt;Si la IA falla: reintentar o cargar una imagen&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="390" x="725" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-28" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Llamadas internas: SYNC métodos Java" vertex="1">
+          <mxGeometry height="30" width="220" x="450" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-29" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Archivos SYNC" vertex="1">
+          <mxGeometry height="30" width="110" x="1030" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-30" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="INT-03&lt;div&gt;REST/HTTPS&lt;/div&gt;&lt;div&gt;SYNC&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="60" x="1050" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-31" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.564;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-19">
+          <mxGeometry relative="1" x="-0.0882" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="510" />
+              <mxPoint x="765" y="510" />
+              <mxPoint x="765" y="622" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-32" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.536;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-19">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="530" />
+              <mxPoint x="556.9" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-33" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.536;entryY=-0.036;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;dashed=1;dashPattern=8 8;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="530" />
+              <mxPoint x="556.9" y="530" />
+            </Array>
+            <mxPoint x="440" y="493.96" as="sourcePoint" />
+            <mxPoint x="556.8800000000001" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-34" edge="1" parent="1" source="QnzdORA7QK5JT8rZlzYH-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.535;entryY=0.002;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;dashPattern=8 8;" target="QnzdORA7QK5JT8rZlzYH-19">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="530" />
+              <mxPoint x="556.6" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-35" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=#9673a6;fillColor=#e1d5e7;align=center;verticalAlign=middle;rounded=0;" value="SYNC: quien llama espera la respuesta.&lt;div&gt;Flechas discontinuas: detalle propuesto.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="230" x="-160" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-36" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 10px;&quot;&gt;INT-07 JDBC SYNC&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="130" x="560" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="QnzdORA7QK5JT8rZlzYH-37" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;Nota:&amp;nbsp;&lt;/b&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;INT-01: servicio-consulta solicita a servicio-eventos el nombre,&lt;/span&gt;&lt;div&gt;estado, fecha de inicio y aforo del evento, y la lista de aprobados.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;En el prototipo de E1 la llamada sale del controlador de consulta.&lt;/div&gt;&lt;div&gt;En el diseño propuesto saldrá del componente Cliente de eventos.&lt;/div&gt;&lt;div&gt;El detalle interno mostrado en esta vista corresponde al diseño propuesto.&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="410" x="-170" y="710" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

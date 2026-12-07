@@ -1,0 +1,44 @@
+{
+  "repositorio": "https://github.com/jloors13/PFC-SREI-ALM.git",
+  "commit": "cba2c082e8f744a468623e622e8e4b747c7a4d28",
+  "actividad": "FORM-TL-02",
+  "version": "1.3",
+  "incorporacion": "TA-PFC-E2; diseno, no implementacion completa de la PoC",
+  "archivos": [
+    {
+      "ruta": "docs/diagramas/c4-componentes.drawio",
+      "url": "https://raw.githubusercontent.com/jloors13/PFC-SREI-ALM/cba2c082e8f744a468623e622e8e4b747c7a4d28/docs/diagramas/c4-componentes.drawio",
+      "sha256": "e1352cbc3d99b77bb4416ea005023d8c869d956daf06e1f2be328049a7400e6a"
+    },
+    {
+      "ruta": "docs/diagramas/c4-componentes.pdf",
+      "url": "https://raw.githubusercontent.com/jloors13/PFC-SREI-ALM/cba2c082e8f744a468623e622e8e4b747c7a4d28/docs/diagramas/c4-componentes.pdf",
+      "sha256": "3ff45863642f315f393de246b993a5cefac43944d0dada122a48c0e9b248bfb7"
+    },
+    {
+      "ruta": "docs/diagramas/c4-componentes-eventos.drawio",
+      "url": "https://raw.githubusercontent.com/jloors13/PFC-SREI-ALM/cba2c082e8f744a468623e622e8e4b747c7a4d28/docs/diagramas/c4-componentes-eventos.drawio",
+      "sha256": "a5ed328fad4418d58c19263858685ecbfd6b83dd230c52b765f1ae29a8bbd850"
+    },
+    {
+      "ruta": "docs/diagramas/c4-componentes-eventos.drawio.pdf",
+      "url": "https://raw.githubusercontent.com/jloors13/PFC-SREI-ALM/cba2c082e8f744a468623e622e8e4b747c7a4d28/docs/diagramas/c4-componentes-eventos.drawio.pdf",
+      "sha256": "03178083329ace03e820de7f27060fe26d9549e3221305a7818b6dff34e02ab8"
+    },
+    {
+      "ruta": "docs/diagramas/c4-componentes-eventos.drawio.png",
+      "url": "https://raw.githubusercontent.com/jloors13/PFC-SREI-ALM/cba2c082e8f744a468623e622e8e4b747c7a4d28/docs/diagramas/c4-componentes-eventos.drawio.png",
+      "sha256": "c2f0f97f6e4baeb08c38da883251d4943b8201ed2d9d37766b2e344e465675a5"
+    },
+    {
+      "ruta": "docs/diagramas/c4-componentes-usuarios-gateway.drawio",
+      "url": "https://raw.githubusercontent.com/jloors13/PFC-SREI-ALM/cba2c082e8f744a468623e622e8e4b747c7a4d28/docs/diagramas/c4-componentes-usuarios-gateway.drawio",
+      "sha256": "aaeb2a62625d49e377608a7e69e3158ace6c279585b7ea3f4a25ad0c77da6dfd"
+    },
+    {
+      "ruta": "docs/diagramas/c4-componentes-usuarios-gateway.drawio.png",
+      "url": "https://raw.githubusercontent.com/jloors13/PFC-SREI-ALM/cba2c082e8f744a468623e622e8e4b747c7a4d28/docs/diagramas/c4-componentes-usuarios-gateway.drawio.png",
+      "sha256": "27a6895cbbf1e015d11b1ebddfdf0a23da52e7207e1d6ee50f1cc001647acc7b"
+    }
+  ]
+}

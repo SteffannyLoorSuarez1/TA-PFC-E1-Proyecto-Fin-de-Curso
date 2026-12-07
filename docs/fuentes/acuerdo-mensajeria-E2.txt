@@ -3,3 +3,8 @@ Se mantiene RabbitMQ, exchange srei.eventos de tipo topic, con evento.aprobado, 
 La encargada indica que su Compose inicial incluía RabbitMQ con volumen, variables y healthcheck. Washington completa la integración; la incorporación definitiva del broker al Compose integrado no está confirmada.
 La PoC mínima acordada comprende broker operativo y exchange declarado, sin exigir todavía el flujo completo de publicación y consumo. No se conoce un acuerdo de sustitución por otra tecnología.
 Esta confirmación no acredita ejecución, y no fija los campos de los mensajes ni sus políticas detalladas de entrega.
+
+Actualización del 6 de diciembre de 2026, transmitida por Jordan en este chat.
+El equipo indica que no se agregue RabbitMQ ahora. Mantiene la tecnología como decisión de diseño, pero decide no incorporarla al alcance implementado de E2 para conservar los siete contenedores, las capturas y los videos existentes y evitar una integración sin verificar al cierre.
+La respuesta prioriza fotos del bosquejo, bitácora, video unido, un solo enlace en README y recompilación del PDF. No comunica una aprobación docente que modifique la consigna.
+Esta actualización sustituye el alcance operativo acordado inicialmente para la implementación del broker; no acredita pruebas de mensajería ni cambia los nombres del exchange y los eventos.

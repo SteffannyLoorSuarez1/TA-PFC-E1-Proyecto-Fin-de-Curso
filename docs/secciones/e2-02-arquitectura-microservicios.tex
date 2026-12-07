@@ -1,6 +1,49 @@
 \section{Arquitectura de microservicios y contenerización}
 \label{sec:e2-arquitectura}
 
+
+\subsection{Diseño de componentes C4 de FORM-TL-02 y alcance de la PoC}
+Se incorpora el diseño C4 versión~1.3 de FORM-TL-02, conservado en el repositorio \href{https://github.com/jloors13/PFC-SREI-ALM}{PFC-SREI-ALM}. El editable \path{docs/diagramas/c4-componentes.drawio} contiene cuatro páginas: vista general, componentes de consulta, componentes de eventos y componentes de usuarios/Gateway. La primera sitúa los servicios; las tres siguientes desarrollan el nivel~3. El PDF original se conserva en \path{docs/diagramas/c4-componentes.pdf}; las Figuras~\ref{fig:e2-c4-general} a~\ref{fig:e2-c4-usuarios} reproducen sus cuatro páginas. La procedencia, el commit de origen y los hashes se registran en \path{docs/fuentes/procedencia-c4-componentes-FORM-TL-02.json}.
+
+Las vistas representan el diseño de FORM-TL-02 y conservan la leyenda histórica del prototipo de E1; sus bordes no certifican implementación en E2. La PoC actual materializa autenticación y emisión de JWT, enrutamiento, consulta HTTP de eventos y bases propias. Permanecen como diseño la integración \texttt{INT-02} de consulta con usuarios, la API de IA \texttt{INT-03}, los adjuntos \path{/uploads}, el límite de solicitudes \texttt{429}, la participación y los informes. Las rutas históricas \path{/api/eventos/**} y \path{/api/usuarios/**} se contrastan con las rutas actuales en la Sección~\ref{sec:e2-contrato}: eventos utiliza \path{/api/v1/eventos}, autenticación utiliza \path{/api/v1/auth} y la consulta implementada es \path|/api/consultas/evento/{id}|. Esta distinción conserva el alcance del diseño sin atribuir funciones inexistentes al Compose.
+
+\clearpage
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[page=1,width=\linewidth,height=0.82\textheight,keepaspectratio]{diagramas/c4-componentes.pdf}
+\caption{Vista general de servicios. Diseño de FORM-TL-02 (v1.3); no representa la implementación completa de la PoC de E2.}
+\label{fig:e2-c4-general}
+\end{figure}
+\clearpage
+\end{landscape}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[page=2,width=\linewidth,height=0.82\textheight,keepaspectratio]{diagramas/c4-componentes.pdf}
+\caption{Componentes de servicio-consulta. Diseño de FORM-TL-02 (v1.3); no representa la implementación completa de la PoC de E2.}
+\label{fig:e2-c4-consulta}
+\end{figure}
+\clearpage
+\clearpage
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[page=3,width=\linewidth,height=0.82\textheight,keepaspectratio]{diagramas/c4-componentes.pdf}
+\caption{Componentes de servicio-eventos. Diseño de FORM-TL-02 (v1.3); no representa la implementación completa de la PoC de E2.}
+\label{fig:e2-c4-eventos}
+\end{figure}
+\clearpage
+\end{landscape}
+\clearpage
+\begin{figure}[p]
+\centering
+\includegraphics[page=4,width=\linewidth,height=0.82\textheight,keepaspectratio]{diagramas/c4-componentes.pdf}
+\caption{Componentes de usuarios y Gateway. Diseño de FORM-TL-02 (v1.3); no representa la implementación completa de la PoC de E2.}
+\label{fig:e2-c4-usuarios}
+\end{figure}
+\clearpage
+
 \subsection{Topología de contenedores (proyecto \texttt{srei})}
 La Entrega~2 organiza el Sistema de Registro de Eventos Interculturales (SREI) como un conjunto de siete contenedores orquestados en \path{docker-compose.yml} bajo el nombre de proyecto \texttt{srei}. Todos los servicios se implementan en Java~21 con Spring Boot~4.1.3 y persisten sus datos en instancias independientes de PostgreSQL~18 (\texttt{postgres:18-alpine}), aplicando el patrón \emph{database-per-service} definido en el \texttt{ADR-003}~\cite{laigner2021}. La Tabla~\ref{tab:e2-arq-contenedores} resume cada contenedor, su puerto, su base o volumen y su función en la prueba de concepto (PoC).
 
