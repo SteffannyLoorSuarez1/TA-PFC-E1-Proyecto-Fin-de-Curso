@@ -1,6 +1,6 @@
 # Contrato REST de E2 - SREI
 
-`api/openapi.yaml` (versión `2.3.0`) define el contrato REST integrado de la entrega 2 a través del API Gateway (`http://localhost:8000`). Incluye las operaciones de `servicio-usuarios` (autenticación pública con JWT), `servicio-eventos` (consulta de eventos aprobados y preparación de borradores) y `servicio-consulta` (consulta integrada `INT-01`). Ya están implementadas y probadas a través del Gateway las tres rutas de autenticación, `GET /api/v1/eventos`, `GET /api/v1/eventos/{id}` y `GET /api/consultas/evento/{id}`; quedan incluidas en el contrato, pero aún sin implementar, las operaciones `POST`, `PUT` y `DELETE` de borradores y las futuras operaciones de propuestas.
+`api/openapi.yaml` (versión `2.3.0`) define el contrato REST integrado de la entrega 2 a través del API Gateway (`http://localhost:8000`). Incluye las operaciones de `servicio-usuarios` (autenticación pública con JWT), `servicio-eventos` (consulta de eventos aprobados y preparación de borradores) y `servicio-consulta` (consulta integrada `INT-01`). Ya están implementadas y probadas a través del Gateway las tres rutas de autenticación, `GET /api/v1/eventos`, `GET /api/v1/eventos/{id}` y `GET /api/consultas/evento/{id}`; quedan especificadas, sin implementar, las cuatro operaciones de borradores (`POST`, `GET`, `PUT` y `DELETE`). Las operaciones del flujo de propuestas todavía no están descritas en este contrato.
 
 | Método | Ruta externa | Servicio | Seguridad | Uso |
 | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@
 
 ## Reglas para implementar
 
-Todas las operaciones anteriores entran por `http://localhost:8000`. Las rutas de `servicio-eventos` y `servicio-consulta` requieren JWT Bearer validado por el Gateway (firma HS256 y vigencia); `servicio-eventos` comprueba permisos y propiedad en las operaciones de borradores. Las tres rutas de autenticación (`/api/v1/auth/registro`, `/api/v1/auth/login` y `/api/v1/auth/refresh`) declaran `security: []` para anular el `bearerAuth` global.
+Todas las operaciones anteriores entran por `http://localhost:8000`. Las rutas de `servicio-eventos` y `servicio-consulta` requieren JWT Bearer validado por el Gateway (firma HS256 y vigencia); para las operaciones de borradores, el contrato exige comprobar permisos y propiedad cuando se implementen. Las tres rutas de autenticación (`/api/v1/auth/registro`, `/api/v1/auth/login` y `/api/v1/auth/refresh`) declaran `security: []` para anular el `bearerAuth` global.
 
 La paginación utiliza `page` desde 0, `size` predeterminado 10 y máximo 50, y
 `sort=campo,asc|desc`. Se ordena por `id` o `nombre`; los empates por nombre
@@ -59,7 +59,7 @@ La adaptación toma las reglas de E2 del reparto y del
 | Taller archivado | Contrato propuesto de E2 | Motivo |
 | --- | --- | --- |
 | Servidor de referencia 8080 | Gateway 8000 | Entrada única del ADR-003. |
-| Calendario sin token | JWT en las seis operaciones | Acuerdo de seguridad de E2. |
+| Calendario sin token | JWT en eventos, borradores y consulta; autenticación pública | Seguridad del contrato integrado de E2. |
 | `pagina/limite`, desde 1 y máximo 100 | `page/size`, desde 0 y máximo 50 | Paginación acordada en E2. |
 | `datos/limite/total` en la página | `contenido/tamanio/totalElementos` | Objeto propio definido en la base E2. |
 | Orden fijo por fecha | `sort` por id o nombre | Conserva la base E2; se añaden filtros de fechas. |
@@ -83,9 +83,10 @@ equipo debe decidir su licencia y la PoC usa localhost. La validación estática
 no demuestra autenticación, persistencia ni ejecución a través del Gateway.
 
 En esta integración Redocly 2.87.0 terminó sin errores y con esas dos
-advertencias. Además, se comprobaron con JSON Schema 56 usos de ejemplos de
-solicitud y respuesta, las referencias locales y la seguridad de las seis
-operaciones. Se verificó que los esquemas rechazan un propietario impuesto en
+advertencias. En la revisión de la adaptación inicial de seis operaciones se comprobaron con
+JSON Schema 56 usos de ejemplos de solicitud y respuesta, las referencias locales
+y su seguridad. Ese resultado corresponde a dicha revisión, anterior al contrato
+integrado de diez operaciones de la versión 2.3.0. Se verificó que los esquemas rechazan un propietario impuesto en
 el cuerpo del borrador, un nombre vacío, una lista de errores vacía y un tamaño
 de página superior a 50. Los siete archivos archivados en `docs/api/` conservan
 su contenido respecto del commit de transferencia `9bd6ddc`.
@@ -98,25 +99,41 @@ cuentan con contratos alineados en la versión `2.3.0`.
 
 ## Asistencia de IA
 
-Se utilizó Codex para comparar los contratos, preparar la adaptación y ejecutar
-la validación estática. Las comprobaciones realizadas son técnicas; no se afirma
-una revisión personal de Jordan ni una reunión del equipo. Las pruebas
-funcionales aisladas de los GET se documentan junto al servicio.
-Esta asistencia debe incorporarse a la declaración acumulativa de E2.
+Se utilizó Codex, modelo GPT-6.1 Sol, para la comparación de contratos, las
+correcciones de su adaptación a E2 y la asistencia técnica en la validación
+estática. Este apoyo está incluido en la declaración acumulativa del informe,
+en `docs/secciones/e2-14-ia-jordan.tex`.
+
+Jordan ejecutó personalmente la validación de OpenAPI y la consulta autenticada
+al Gateway desde VS Code. Las capturas originales están en
+[`jordan-01-openapi-validado.png`](../evidencias/ejecucion/jordan-01-openapi-validado.png)
+y [`jordan-02-gateway-con-token.png`](../evidencias/ejecucion/jordan-02-gateway-con-token.png).
+Las demás comprobaciones asistidas conservan sus registros y su alcance propio.
+
+## Sesión de diseño del equipo
+
+El 6 de diciembre de 2026, Washington Apunte, Jordan Loor y Steffanny Loor
+participaron en la sesión de diseño. Dibujaron el bosquejo de usuarios, eventos
+y consulta, y revisaron las rutas del Gateway, el puerto público 8000, las
+bases propias y el tratamiento de fallos. El bosquejo y las dos capturas de
+la misma reunión se conservan en [`evidencias/diseno/`](../evidencias/diseno/).
+La sesión consta en [`BITACORA.md`](../BITACORA.md) y en el informe de E2.
 
 ## Contrato propuesto de mensajería
 
 El acuerdo de E2 mantiene RabbitMQ y el exchange topic `srei.eventos`, con
-`evento.aprobado`, `evento.actualizado` y `evento.cancelado`. La PoC mínima
-acordada exige broker operativo y exchange declarado. El Compose integrado
-revisado no contiene el broker; este contrato no acredita su ejecución.
+`evento.aprobado`, `evento.actualizado` y `evento.cancelado`. El acuerdo inicial comprendía broker operativo y exchange declarado. El 6 de
+diciembre el equipo decidió posponer también ese despliegue y conservar los
+siete contenedores existentes. Compose no contiene el broker y este contrato
+no acredita su ejecución ni modifica el contrato REST implementado.
 
 `api/eventos.schema.json` propone el sobre y los cuerpos de esos tres mensajes.
 No forma parte del contrato HTTP ni demuestra publicación o consumo. La decisión
 y las reglas propuestas de recuperación están en
 `docs/adr/ADR-004-comunicacion-sincrona-asincrona.md`. Los campos y las políticas
-detalladas se someten a revisión del equipo; los nombres de los eventos y la
-elección del broker están confirmados.
+detalladas constituyen una propuesta técnica de diseño; los nombres de los
+eventos y la elección del broker están confirmados. El esquema documenta el
+diseño de una futura integración del broker.
 
 Validación documental desde la raíz, con Python 3.12 y jsonschema 4.26.0:
 

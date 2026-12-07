@@ -82,5 +82,31 @@ Jordan ejecutó las dos comprobaciones desde la terminal integrada de VS Code el
 \label{fig:e2-jordan-gateway}
 \end{figure}
 
+\subsection{Sesión de diseño y bosquejo de arquitectura}
+El 6 de diciembre de 2026, Washington Apunte, Jordan Loor y Steffanny Loor participaron en una reunión virtual de diseño. Dibujaron a mano la descomposición en usuarios, eventos y consulta, sus bases y las rutas del Gateway. Revisaron el puerto 8000 como única entrada publicada, la base propia por servicio y la respuesta 503 cuando el circuit breaker está abierto. La sesión se registra en \path{BITACORA.md}.
+
+La Figura~\ref{fig:e2-boceto-sesion} conserva el bosquejo aportado y las Figuras~\ref{fig:e2-sesion-uno} y~\ref{fig:e2-sesion-dos} corresponden a dos momentos de la misma reunión, a las 19:11. La anotación \path{/api/v1/auth/**} como pública se concreta en el código en tres rutas: registro, login y refresco; no se interpreta como apertura indiscriminada de todo el prefijo. Los archivos se conservan en \path{evidencias/diseno/} sin modificar los datos visibles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth,height=0.70\textheight,keepaspectratio]{../evidencias/diseno/boceto-arquitectura-e2-2026-12-06.jpeg}
+\caption{Bosquejo a mano de la arquitectura y las rutas, elaborado en la sesión de diseño del 6 de diciembre de 2026.}
+\label{fig:e2-boceto-sesion}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../evidencias/diseno/sesion-arquitectura-e2-2026-12-06-01.png}
+\caption{Primera captura de la reunión virtual del equipo: participantes y bosquejo compartido, con fecha y hora del sistema visibles.}
+\label{fig:e2-sesion-uno}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../evidencias/diseno/sesion-arquitectura-e2-2026-12-06-02.png}
+\caption{Segunda captura de la reunión del 6 de diciembre, con ampliación del bosquejo compartido.}
+\label{fig:e2-sesion-dos}
+\end{figure}
+
 \subsection{Alcance no implementado y video}
-Permanecen fuera del alcance implementado en la Entrega~2: las operaciones \texttt{POST}, \texttt{PUT} y \texttt{DELETE} sobre borradores, el flujo completo de propuestas, los endpoints REST para crear o consultar inscripciones y asistencias dentro de \path{servicio-consulta}, la mensajería asíncrona con RabbitMQ (\texttt{ADR-004}), la interfaz web en Angular~21 y la integración externa de generación de imágenes con IA. Todos los registros almacenados y devueltos corresponden a datos ficticios del perfil \texttt{poc} y cuentas de prueba, nunca a usuarios reales.
+Permanecen fuera del alcance implementado en la Entrega~2: las cuatro operaciones de borradores (\texttt{POST}, \texttt{GET}, \texttt{PUT} y \texttt{DELETE}), el flujo completo de propuestas, los endpoints REST para crear o consultar inscripciones y asistencias dentro de \path{servicio-consulta}, la mensajería asíncrona con RabbitMQ (\texttt{ADR-004}), la interfaz web en Angular~21 y la integración externa de generación de imágenes con IA. Todos los registros almacenados y devueltos corresponden a datos ficticios del perfil \texttt{poc} y cuentas de prueba, nunca a usuarios reales.

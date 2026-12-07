@@ -1,6 +1,6 @@
 # ADR-004: Comunicación síncrona y asíncrona del SREI
 
-- Estado: elección de RabbitMQ confirmada por el equipo; especificación de mensajes y recuperación propuesta para revisión técnica.
+- Estado: RabbitMQ confirmado como decisión de diseño; despliegue no incorporado a la PoC de E2 por decisión operativa del equipo del 6 de diciembre. Mensajes y recuperación permanecen como propuesta técnica.
 - Actividad: TA-PFC-E2, grupo ALL.
 - Fecha de incorporación documental: 5 de diciembre de 2026.
 - Responsable del apartado: Jordan Loor, Requisitos y Documentación.
@@ -11,7 +11,7 @@
 
 ADR-002 usa REST/HTTP síncrono para INT-01: consulta necesita una respuesta de eventos para completar esa petición. ADR-003 conserva tres dueños de datos y un Gateway. Mantener todas las lecturas entre servicios como dependencias síncronas acopla la disponibilidad de consulta a eventos. A la vez, una copia local no debe usarse para confirmar una inscripción sin resolver la vigencia del evento y los cupos.
 
-La confirmación transmitida por Jordan mantiene RabbitMQ y tres eventos. La encargada informa que lo incluyó en su Compose inicial, mientras Washington completa la integración. El Compose local y el de main consultados durante esta revisión no contienen el broker. Este registro define diseño y alcance de PoC, no un resultado de ejecución.
+La confirmación del 5 de diciembre, transmitida por Jordan, mantiene RabbitMQ y tres eventos; la encargada informó que lo había incluido en su Compose inicial. El 6 de diciembre el equipo decidió cerrar la PoC con los siete contenedores existentes y no agregar el broker, para evitar cambiar capturas y videos sin tiempo de verificar una nueva integración. El Compose sigue sin contener RabbitMQ. Se registra esa decisión operativa sin presentar el broker como ejecutado ni convertir la elección tecnológica en una prueba de mensajería.
 
 ## Opciones
 
@@ -23,7 +23,7 @@ La confirmación transmitida por Jordan mantiene RabbitMQ y tres eventos. La enc
 
 Se conserva RabbitMQ, exchange `srei.eventos` de tipo `topic`, y las claves `evento.aprobado`, `evento.actualizado` y `evento.cancelado`. Servicio-eventos es el productor del cambio de su agregado. Servicio-consulta es el consumidor previsto para actualizar su información de lectura. Un exchange topic enruta según la clave y los bindings; no reemplaza las colas de almacenamiento. Fuente: https://www.rabbitmq.com/docs/exchanges
 
-La PoC acordada requiere broker operativo y exchange declarado. No exige implementar aún la publicación y el consumo completos. Ese alcance mínimo no demuestra entrega durante una caída del consumidor.
+El alcance inicial acordado comprendía broker operativo y exchange declarado, sin publicar y consumir todo el flujo. La decisión posterior del 6 de diciembre pospone también ese despliegue. La PoC ejecutable de E2 conserva las consultas HTTP y no acredita ninguno de esos componentes de mensajería.
 
 ## Propuesta de contrato de eventos
 
@@ -57,4 +57,4 @@ La lectura de consulta puede evolucionar con consistencia eventual sin exigir qu
 
 La incorporación documental incluye tres ejemplos válidos y siete casos inválidos rechazados por JSON Schema con verificación de formatos. Este resultado solo comprueba el esquema. No se ejecutaron pruebas de publicación, consumo, reconexión, duplicados ni DLQ.
 
-La evidencia mínima de PoC debe mostrar broker saludable y el exchange `srei.eventos`, tipo topic, dentro del entorno integrado. La definición de durabilidad, los permisos y la versión de la imagen deben poder contrastarse con la configuración final. El Compose revisado no contiene RabbitMQ y no acredita ese mínimo.
+Cuando se incorpore el broker, la verificación operativa debe mostrar RabbitMQ saludable y el exchange `srei.eventos`, tipo topic, dentro del entorno integrado, además de contrastar durabilidad, permisos y versión de imagen. Esa verificación no se ejecutó en E2: el Compose conserva siete contenedores sin RabbitMQ y los resultados de la PoC corresponden al flujo HTTP.
