@@ -1,4 +1,4 @@
-﻿# Bitácora del equipo SREI
+# Bitácora del equipo SREI
 ## Steffanny Loor — Desarrollo y comunicación entre servicios
 
 ### Sesión del 20 de noviembre de 2026
@@ -20,6 +20,42 @@
 **Verificación:** Ejecuté pruebas con ambos servicios funcionando y con el proveedor apagado. Realicé cinco solicitudes de comprobación de indisponibilidad, todas devolvieron HTTP 503, con tiempos inferiores a 2000 ms.
 
 **Evidencias:** Organicé cinco capturas en `evidencias/ejecucion/`, donde se muestran el arranque de los servicios, las respuestas HTTP 200, la comunicación REST y el manejo del error HTTP 503. También actualicé el ADR-002 con las verificaciones realizadas.
+
+### Sesión del 03 de diciembre de 2026
+
+**Actividad realizada:** Configuré los Dockerfiles multi-stage de los servicios de eventos y consulta, utilizando Maven y Java 21. También incorporé los archivos `.dockerignore` y la configuración inicial de variables de entorno.
+
+**Decisión tomada:** Separar la compilación de las aplicaciones de su ejecución y mantener las credenciales fuera del código fuente.
+
+**Evidencias:** Commits `246f40f` y `208bb3f`.
+
+### Sesión del 04 de diciembre de 2026
+
+**Actividad realizada:** Preparé la configuración inicial de Docker Compose con bases de datos independientes, redes, volúmenes persistentes y comprobaciones de salud.
+
+**Verificación:** Comprobé la sintaxis del archivo Compose mediante `docker compose config --quiet`.
+
+**Evidencias:** Commit `fc79bbd` y archivo `docker-compose.yml`.
+
+### Sesión del 05 de diciembre de 2026
+
+**Actividad realizada:** Documenté la estrategia de contenerización en el ADR-005 e implementé la persistencia de inscripciones en el servicio de consulta mediante PostgreSQL, Flyway y JPA. Actualicé la comunicación INT-01 para consultar eventos mediante su identificador.
+
+**Problema encontrado:** Era necesario diferenciar los errores del proveedor,los identificadores inválidos y las respuestas sin contenido.
+
+**Solución aplicada:** Incorporé el manejo de respuestas HTTP mediante Problem Details y agregué pruebas automatizadas al controlador de consulta.
+
+**Verificación:** Compilé el servicio de consulta y ejecuté siete pruebas automatizadas con Maven y obtuve cero fallos y cero errores.
+
+**Evidencias:** Commits `f1372b0`, `051c743` y `60f99b4`.
+
+### Sesión del 06 de diciembre de 2026
+
+**Actividad realizada:** Actualicé el ADR-005 conforme a la infraestructura integrada por el equipo, con siete contenedores, cinco redes y tres volúmenes. Completé la sección de contenerización, el resumen de los ADR-002 y ADR-005 y la declaración de uso de inteligencia artificial.
+
+**Decisión tomada:** Documentar RabbitMQ como una tecnología fuera del despliegue ejecutable de esta entrega y mantener el Gateway como único punto de acceso publicado.
+
+**Evidencias:** Commit `e8faaa5` y Pull Request #49.
 
 ## Washington Apunte - Arquitecto y Responsable de Calidad
 
