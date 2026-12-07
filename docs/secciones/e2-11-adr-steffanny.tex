@@ -1,0 +1,113 @@
+\section{Registro de decisiones de arquitectura: ADR-002 y ADR-005}
+\label{sec:e2-adr-steffanny}
+
+\subsection{ADR-002: Comunicación mediante REST/HTTP}
+
+\begin{description}[style=nextline]
+
+\item[Contexto.]
+El servicio de consulta necesita recuperar información
+del servicio de eventos sin acceder directamente a
+su base de datos. Esta interacción se identificó
+como INT-01 durante la primera entrega.
+
+\item[Opciones.]
+Se consideraron REST/HTTP, gRPC y mensajería asíncrona.
+REST permite utilizar peticiones HTTP y respuestas JSON.
+gRPC requiere incorporar contratos Protocol Buffers,
+mientras que la mensajería asíncrona introduce un
+intermediario adicional.
+
+\item[Decisión.]
+Se mantiene REST/HTTP síncrono para INT-01.
+En E2 se actualizó el consumidor a la operación
+\path|GET /api/consultas/evento/{id}|,
+que solicita información al proveedor mediante
+\path|GET /api/v1/eventos/{id}|.
+
+La conexión utiliza un timeout de 500 ms y un timeout
+de lectura de 1000 ms.
+
+\item[Consecuencias.]
+La comunicación permite mantener separadas las bases
+de datos y consultar información mediante un contrato
+HTTP. Sin embargo, el consumidor depende de la
+disponibilidad del proveedor durante la solicitud.
+
+\item[Alcance comprobado.]
+Se ejecutaron siete pruebas automatizadas del controlador
+de consulta utilizando un proveedor HTTP simulado.
+Las pruebas verificaron una respuesta exitosa, dos
+identificadores inválidos, un evento inexistente,
+una respuesta vacía, un error del proveedor y su
+indisponibilidad.
+
+Los resultados fueron siete pruebas exitosas sin
+fallos ni errores. El código se encuentra integrado
+en el repositorio mediante el commit
+\texttt{60f99b4}.
+
+Estas pruebas no sustituyen las mediciones de
+resiliencia realizadas posteriormente a través
+del Gateway en la PoC grupal.
+
+\end{description}
+
+\subsection{ADR-005: Estrategia de contenerización}
+
+\begin{description}[style=nextline]
+
+\item[Contexto.]
+La ejecución de varios servicios Java y bases PostgreSQL
+requiere coordinar dependencias, credenciales, redes
+y orden de arranque. Se necesitaba una configuración
+compartida por los integrantes del equipo.
+
+\item[Opciones.]
+Se comparó la instalación manual de dependencias,
+la ejecución de contenedores mediante comandos
+independientes y la orquestación con Docker Compose.
+
+La ejecución manual dificulta mantener configuraciones
+equivalentes, los contenedores independientes requieren
+administrar sus conexiones y dependencias por separado.
+
+\item[Decisión.]
+Se adopta Docker Compose con imágenes multi-stage,
+Java 21 y PostgreSQL 18. La infraestructura definitiva
+contiene siete contenedores, cinco redes y tres
+volúmenes persistentes.
+
+El Gateway publica el puerto 8000. Las aplicaciones
+y bases de datos restantes utilizan redes internas
+sin publicar sus puertos al anfitrión.
+
+\item[Consecuencias.]
+Se facilita la reproducción del entorno y se reduce
+la exposición directa de las bases de datos.
+Los volúmenes conservan la información cuando se
+recrean los contenedores sin eliminarlos explícitamente.
+
+Como limitación, Docker Compose no proporciona por
+sí mismo alta disponibilidad entre varios servidores.
+
+\item[Alcance comprobado.]
+La configuración inicial de contenerización se
+incorporó mediante los commits \texttt{246f40f},
+\texttt{208bb3f} y \texttt{fc79bbd}.
+
+Posteriormente se le añadió persistencia al servicio de
+consulta mediante el commit \texttt{051c743}.
+La integración definitiva se realizó en coordinación
+con el responsable del Gateway y del Compose final.
+
+La validación de los siete contenedores se
+documenta en la prueba de concepto grupal.
+RabbitMQ permanece fuera del despliegue ejecutable
+de esta entrega.
+
+\end{description}
+
+Los documentos completos de las decisiones se
+encuentran en el directorio \path{docs/adr/}
+del repositorio.
