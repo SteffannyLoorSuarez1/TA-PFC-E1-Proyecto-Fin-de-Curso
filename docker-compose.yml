@@ -1,4 +1,4 @@
-name: srei
+name: srei-pe-u2-alm
 
 services:
   db-eventos:
@@ -118,7 +118,7 @@ services:
     build: ./gateway
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
     environment:
       JWT_SECRETO: ${JWT_SECRETO}
       URI_SERVICIO_USUARIOS: http://servicio-usuarios:8082
@@ -133,6 +133,18 @@ services:
         condition: service_healthy
     networks:
       - red-servicios
+      - red-publica
+
+
+  portainer:
+    image: portainer/portainer-ce:2.39.4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORTAINER_PORT:-9443}:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - datos-portainer:/data
+    networks:
       - red-publica
 
 networks:
@@ -155,3 +167,4 @@ volumes:
   datos-eventos:
   datos-usuarios:
   datos-consulta:
+  datos-portainer:

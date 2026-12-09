@@ -3,6 +3,38 @@
 Repositorio del Proyecto Fin de Curso (PFC) de Aplicaciones Distribuidas.
 Entrega actual: **TA-PFC-E2 — Microservicios, API Gateway, autenticación JWT y contenedores Docker** (sobre la base de **TA-PFC-E1**).
 
+## GA-SUM-03 / PE-U2 - trabajo local del equipo ALM
+
+Esta sección corresponde a la práctica de la Semana 7. Conserva las secciones de E2 como registro de la entrega anterior; sus integrantes, video y mediciones no se presentan como evidencia nueva de PE-U2.
+
+Equipo de esta actividad: Jordan Josué Loor Suárez, Washington Germán Apunte Pazmiño y César Abrahan Macías Vásquez. Cierre: 12 de diciembre de 2026 a las 23:59, Ecuador.
+
+El servicio de eventos conserva por ahora su implementación de consultas de E2. La implementación de escritura requiere resolver la diferencia entre el contrato del taller en `docs/api/openapi.yaml` y la evolución E2 en `api/openapi.yaml`; esta sección no afirma cumplimiento técnico de PE-U2.
+
+### Configuración local y monitoreo
+
+1. Instalar y abrir Docker Desktop con motor de contenedores Linux.
+2. Copiar `.env.example` a `.env` y sustituir las claves de ejemplo por valores locales. No publicar `.env` ni tokens. El secreto JWT debe tener al menos 32 bytes.
+3. Validar la estructura con `docker compose --env-file .env config --quiet`.
+4. Ejecutar `docker compose up --build -d` y comprobar `docker compose ps`.
+5. Acceder al Gateway en `http://localhost:8000` y a Portainer en `https://localhost:9443`, salvo cambio de puertos en `.env`.
+
+El Compose incorpora Portainer CE 2.39.4 con volumen propio y publica su interfaz solo en loopback. No publica el puerto 8000 de Portainer, que es opcional para agentes Edge y colisionaría con el Gateway. Portainer accede al socket Docker y puede administrar el motor local; no exponer su interfaz a la red. Su cuenta y el token de configuración inicial se gestionan localmente, fuera del repositorio. La interfaz usa inicialmente un certificado autofirmado; la configuración del acceso y la evidencia personal corresponden al integrante que realice la prueba.
+
+Configuración basada en la [guía oficial para WSL/Docker Desktop](https://docs.portainer.io/start/install-ce/server/docker/wsl) y la [versión 2.39.4 LTS](https://github.com/portainer/portainer/releases/tag/2.39.4). No se añade un healthcheck con comandos supuestos a la imagen de Portainer: su disponibilidad se comprobará desde su interfaz/API y registros al ejecutarla.
+
+### Experimento B1
+
+El proyecto Compose de PE-U2 se llama `srei-pe-u2-alm` y conserva sus volúmenes separados de E2 (`srei`). En esta máquina, `.env` usa los puertos 18000 y 19443 para evitar colisiones; los valores portables de `.env.example` siguen siendo 8000 y 9443. Usar los valores de su `.env` al probar HTTP.
+
+B1 dispone de dos Dockerfiles experimentales, un healthcheck Java común, el ejecutor `experimentos/b1_imagenes.py` y el análisis `analysis/analizar_b1.py`. El procedimiento, las condiciones y los comandos están en [B1_PROTOCOLO.md](experimentos/B1_PROTOCOLO.md). Los ensayos de validación van en `.ensayos/` y no acreditan las repeticiones ni la evidencia personal exigidas.
+
+### Recuperación y datos originales
+
+El script `experimentos/b2_recuperacion.py` y su protocolo `experimentos/B2_PROTOCOLO.md` preparan B2. La validación sintáctica del script no acredita ejecución experimental. Se debe revisar el protocolo y realizar un ensayo antes de tomar las mediciones definitivas.
+
+Tras completar y revisar una sesión, ejecutar `python experimentos/sellar_csv.py data/<sesion>` para generar su manifiesto SHA256SUMS. El programa exige CSV y un manifiesto nuevo. Los hashes permiten detectar cambios respecto de ese manifiesto; no prueban por sí solos la autenticidad de los datos.
+
 ## GA-TL-04 — Taller OpenAPI: procedencia y transferencia
 
 El taller individual de Jordan Josue Loor Suárez se preparó inicialmente en

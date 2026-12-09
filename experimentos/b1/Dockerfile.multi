@@ -1,0 +1,17 @@
+ARG MAVEN_BASE=maven:3.9-eclipse-temurin-21
+ARG RUNTIME_BASE=eclipse-temurin:21-jre-alpine
+FROM ${MAVEN_BASE} AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src ./src
+COPY SaludB1.java .
+RUN mvn -B clean package -DskipTests && javac SaludB1.java && cp target/*.jar app.jar
+FROM ${RUNTIME_BASE}
+WORKDIR /app
+RUN addgroup -S srei && adduser -S srei -G srei
+COPY --from=build --chown=srei:srei /app/app.jar /app/SaludB1.class /app/
+USER srei
+EXPOSE 8080
+HEALTHCHECK --interval=1s --timeout=3s --start-period=0s --retries=240 CMD ["java", "-cp", "/app", "SaludB1"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

@@ -16,3 +16,11 @@
 .env
 .env.*
 !.env.example
+
+# Python: artefactos locales de scripts experimentales
+__pycache__/
+*.py[cod]
+.venv/
+
+# Ensayos locales: no son evidencia definitiva
+.ensayos/
