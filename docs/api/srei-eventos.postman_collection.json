@@ -1,0 +1,257 @@
+{
+  "info": {
+    "_postman_id": "c9b2d714-5e6a-4f31-8b9c-1a2d3e4f5b60",
+    "name": "SREI - PE-U2 servicio-eventos",
+    "description": "Coleccion para probar los tres endpoints de PE-U2 por el API Gateway. Base adaptada de FORM-TL-03 (Washinton-Apunte/PFC-SREI-API-ALM, commit 48b1fde).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Listar eventos (GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve HTTP 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Respuesta JSON con lista de eventos', function () {",
+              "    const cuerpo = pm.response.json();",
+              "    pm.expect(cuerpo).to.be.an('object');",
+              "    pm.expect(cuerpo.eventos).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/eventos?pagina=1&tamano=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos"
+          ],
+          "query": [
+            {
+              "key": "pagina",
+              "value": "1"
+            },
+            {
+              "key": "tamano",
+              "value": "10"
+            },
+            {
+              "key": "fecha",
+              "value": "2026-12-15",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear borrador (POST)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 201 al crear o 200 al repetir clave', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "});",
+              "if (pm.response.code === 201) {",
+              "    pm.test('Incluye cabecera Location en el 201', function () {",
+              "        pm.response.to.have.header('Location');",
+              "    });",
+              "}",
+              "pm.test('Devuelve identificador del borrador', function () {",
+              "    const cuerpo = pm.response.json();",
+              "    pm.expect(cuerpo.id).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Festival de Saberes Ancestrales\",\n  \"descripcion\": \"Encuentro de saberes, musica y gastronomia de los pueblos del Ecuador.\",\n  \"tipoEventoId\": 2,\n  \"lugarId\": 4,\n  \"fecha\": \"2026-12-15\",\n  \"horaInicio\": \"09:00\",\n  \"horaFin\": \"12:00\",\n  \"aforo\": 120,\n  \"responsableCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/borradores",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "borradores"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar evento (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve HTTP 200 al actualizar', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Mantiene id y estado del evento', function () {",
+              "    const cuerpo = pm.response.json();",
+              "    pm.expect(cuerpo.id).to.be.a('number');",
+              "    pm.expect(cuerpo.estado).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Festival de Saberes Ancestrales\",\n  \"descripcion\": \"Encuentro de saberes, musica y gastronomia de los pueblos del Ecuador.\",\n  \"tipoEventoId\": 2,\n  \"lugarId\": 5,\n  \"fecha\": \"2026-12-16\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"13:00\",\n  \"aforo\": 180,\n  \"responsableCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/eventos/3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos",
+            "3"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar evento sin token (rechazada)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rechaza peticion sin token con 401', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Responde en formato Problem Details', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+              "    pm.expect(pm.response.json().status).to.eql(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Festival de Saberes Ancestrales\",\n  \"descripcion\": \"Encuentro de saberes, musica y gastronomia de los pueblos del Ecuador.\",\n  \"tipoEventoId\": 2,\n  \"lugarId\": 5,\n  \"fecha\": \"2026-12-16\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"13:00\",\n  \"aforo\": 180,\n  \"responsableCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/eventos/3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos",
+            "3"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
