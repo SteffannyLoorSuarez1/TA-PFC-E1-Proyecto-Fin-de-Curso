@@ -1,0 +1,37 @@
+Nota de laboratorio - Entorno de medición B1 (b1-washington-20261210)
+
+1. Equipo
+- Laptop modelo 82H8 (host WASHING-PC en entorno.json).
+- Procesador: Intel Core i7-1165G7.
+- RAM instalada: 12 GB (4 GB soldados + 8 GB en ranura).
+- Sistema operativo: Windows (Windows-10-10.0.26300-SP0 en entorno.json).
+
+2. Recursos de Docker Desktop
+- CPUs asignadas a Docker: 8 (NCPU = 8 en docker_info).
+- Memoria asignada: 10.322.292.736 bytes (aprox. 9,6 GiB; MemTotal en docker_info).
+- Nota: de los 12 GB totales del equipo, Docker puede usar casi 10 GB y deja pocos GB libres para Windows; por eso se cerraron los navegadores antes de medir.
+
+3. Alimentación y energía
+- Equipo conectado a la corriente eléctrica (BatteryStatus = 2 antes de iniciar; la primera revisión dio 1 descargando y se conectó el cargador).
+- Plan de energía: Equilibrado (sin cambiar a Alto rendimiento).
+
+4. Procesos activos y amenazas a la validez
+- Antes de empezar se cerraron Brave y Edge (consumían alrededor de 2 GB entre varios procesos).
+- Siguieron activos durante la prueba: Docker/WSL (vmmemWSL, ~6,5 GB), el antivirus de Windows (MsMpEng, ~440 MB, que puede escanear archivos durante los builds) y los contenedores del stack del PFC en Docker Compose (bases de datos, servicios, gateway y Portainer; 8 contenedores en ejecución según docker_info).
+- No se ejecutaron experimentos B2 ni B3 en este equipo durante la sesión (se desconoce si Jordan o César corrieron pruebas en sus propias máquinas, pero no afectan este entorno).
+- Amenaza a la validez: el ensayo se ejecutó manteniendo levantada la base de datos y los demás servicios del compose.
+
+5. Calentamiento y ensayos previos
+- Ensayo 1 (1 repetición, 09/12 en la noche): corrido con el script original sin corregir. Ahí se detectó el sesgo de caché cruzada (la segunda variante reutilizaba capas de la primera en con_cache_cambio) y se corrigió en el commit 04ea9f5 haciendo único el comentario por variante, repetición y sesión.
+- Ensayo 2 (1 repetición, 10/12 en la mañana): corrido con el script ya corregido; se comprobó en los logs de multi que COPY src y mvn package ya no salen CACHED.
+- Los dos ensayos quedaron fuera del repositorio y no cuentan como datos definitivos.
+- Aclaración metodológica: la hipótesis definitiva se redactó después de observar los resultados del Ensayo 1.
+
+6. Ejecución y análisis de la medición definitiva
+- Fecha: jueves 10/12/2026.
+- Hora de inicio exacta: 2026-12-10T15:59:25.620539+00:00 (UTC), equivalente a 2026-12-10T10:59:25.620539-05:00 (10:59:25 hora de Ecuador, UTC-5).
+- Comando ejecutado: python experimentos/b1_imagenes.py --salida data/b1-washington-20261210 --repeticiones 3 --hipotesis "Se espera que con la imagen multi el tamaño final baje alrededor de un 70 % (pasando de unos 1,44 GB a cerca de 400 MB), porque parte de una base JRE Alpine y solo copia el JAR compilado y SaludB1.class, dejando fuera Maven, el JDK completo, el código fuente y la caché de dependencias. En el build sin caché se espera una diferencia menor a 5 segundos entre ambas variantes, porque las dos ejecutan desde cero la misma descarga de dependencias y compilación con Maven. En el arranque hasta quedar healthy también se espera una diferencia menor a 2 segundos, ya que ambas levantan exactamente el mismo JAR y el mismo código Java, cambiando solo el entorno de ejecución (JDK de Maven frente a JRE Alpine). Por último, en el build con caché tras cambiar una línea de código (una vez corregido el script para que el comentario sea único por variante y repetición), se espera que multi sea entre 2 y 5 segundos más rápida que single, porque aunque ambas vuelven a compilar el código, multi exporta y guarda una imagen final mucho más liviana."
+- Commit utilizado: 04ea9f5c363c1d30ae7634898fe415af148dc342 (04ea9f5). En entorno.json, estado_git registra únicamente "?? data/\n" porque el script crea el directorio de salida antes de ejecutar git status; no había cambios en código ni plantillas.
+- Se completaron las 3 repeticiones con orden alterno (rep. 1: single, multi; rep. 2: multi, single; rep. 3: single, multi), sin errores ni corridas descartadas (18 filas en b1.csv y COMPLETADO.txt generado).
+- El archivo b1.csv se selló con python experimentos/sellar_csv.py data/b1-washington-20261210 antes de analizar (SHA256SUMS presente).
+- El análisis se ejecutó en un entorno virtual con Python 3.14 y matplotlib 3.11.1 (versión fijada en analysis/requirements.txt, no soportada por Python 3.10 del sistema).
