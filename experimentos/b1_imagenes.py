@@ -81,7 +81,7 @@ def main():
          java.write_bytes(original)
          image=f'srei-b1-{out.name.lower().replace("_","-")}:{variant}-{n}'
          for condition in ['sin_cache','con_cache_cambio']:
-          if condition=='con_cache_cambio':java.write_bytes(original+b'\n// Cambio experimental B1: comentario sin efecto funcional.\n')
+          if condition=='con_cache_cambio':java.write_bytes(original+f'\n// Cambio experimental B1: {variant} rep {n} sesion {out.name}\n'.encode('utf-8'))
           args=['docker','build','--progress=plain','--build-arg','MAVEN_BASE='+builder,'--build-arg','RUNTIME_BASE='+runtime,'-f',str(context/f'Dockerfile.{variant}'),'-t',image]
           if condition=='sin_cache':args.append('--no-cache')
           args.append(str(context));start=time.perf_counter();utc=dt.datetime.now(dt.timezone.utc).isoformat()
