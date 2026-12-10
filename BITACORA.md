@@ -229,3 +229,28 @@ Las transferencias del taller y su corrección documental son actividades relaci
 **Evidencia:** [registros y procedencia de la sesión](evidencias/pe-u2/base-seguridad-20261209/), con salida Maven, construcción, arranque, estados HTTP, estado de contenedores, hashes de fuentes y SHA256SUMS. No se guardaron contraseñas ni tokens. Corresponde a un ensayo de integración, no a resultados definitivos de B1, B2 o B3 ni a capturas personales.
 
 **Integridad de datos:** se añadió `data/** -text` a `.gitattributes` para impedir la conversión automática de finales de línea en los datos crudos y sus manifiestos. Se comprobó con `git check-attr text` sobre rutas representativas de CSV y SHA256SUMS; Git devolvió `text: unset`. No se modificaron archivos de datos.
+
+### 9 de diciembre de 2026 — PE-U2: Implementación de POST /api/v1/borradores
+
+**Sesión:** Trabajo local de Washington Apunte en la noche (commits entre las 22:40 y las 23:43).
+
+**Trabajo:** Terminé el endpoint `POST /api/v1/borradores` en `servicio-eventos` con las entidades `TipoEvento` y `Lugar`, el servicio con validaciones, aforo según tipo de espacio e idempotencia con `Idempotency-Key` (SHA-256), el controlador (`201` con `Location` y `200` si se repite) y la migración `V10` con datos de catálogo; subí mi parte con el PR #69.
+
+**Problema resuelto:** Cambié `abierto` por `tipoEspacio` (`String`) en `Lugar` para que coincidiera con la tabla `V3` y no fallara Hibernate, y truncué `fechaCreacion` a microsegundos en `BorradorRespuesta` porque PostgreSQL recorta los nanosegundos y el `200` repetido salía distinto al `201`.
+
+**Comprobaciones:** Probé el endpoint a mano pasando por el gateway con Docker Compose (`201`, `200`, `400`, `404`, `401` y `403`) usando usuarios locales que no subí al repositorio.
+
+**Evidencia:** Comprobaciones hechas a mano en local, sin capturas guardadas.
+
+### 10 de diciembre de 2026 — PE-U2: Medición definitiva y análisis del experimento B1
+
+**Sesión:** Trabajo local de Washington Apunte en la mañana (primera medición a las 10:59 hora de Ecuador y commits entre las 11:19 y las 11:35).
+
+**Trabajo:** Arreglé `experimentos/b1_imagenes.py` (commit `04ea9f5`) para que el comentario de prueba incluya variante, repetición y sesión, y corrí la medición definitiva de B1 con n = 3 repeticiones en orden alterno. Guardé la hipótesis en `entorno.json` antes de la corrida definitiva (aunque la escribí después de ver el primer ensayo piloto), anoté los datos del equipo en `entorno-manual.txt`, sellé el CSV y generé la tabla y los gráficos con `analizar_b1.py`.
+
+**Problema resuelto:** Eliminé el sesgo de caché en `con_cache_cambio` donde `multi` reutilizaba las capas de `single` porque ambas recibían el mismo comentario, y forcé el agregado de los archivos `*.log` con `git add -f` después de revisar que no tuvieran claves ni tokens.
+
+**Comprobaciones:** Revisé los logs de la corrida definitiva para confirmar que `COPY src` y `mvn package` sí se volvieron a ejecutar en `multi`, y verifiqué los hashes en `SHA256SUMS`.
+
+**Evidencia:** Datos sellados en `data/b1-washington-20261210/` y resultados en `analysis/resultados-b1-washington-20261210/`, integrados a `main` en los PR #71 y #72.
+
