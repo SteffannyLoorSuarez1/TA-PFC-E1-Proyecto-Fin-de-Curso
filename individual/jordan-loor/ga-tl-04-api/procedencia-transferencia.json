@@ -1,0 +1,80 @@
+{
+  "operacion": "transferencia original del taller 0.2.0 al PFC; huellas históricas de los archivos de origen",
+  "version_contrato": "0.2.0",
+  "repositorio_origen": "https://github.com/jloors13/GA-TL-04-SREI",
+  "revision_origen": "25a5cc8ed99060a73142b05e33681f7d38f0fcd4",
+  "historial_original": [
+    {
+      "commit": "a6e1a81cd54e48b570d11148fba1b7117b369598",
+      "autor_git": "jloors13",
+      "fecha_autoria_git": "2026-12-03T23:07:34-05:00",
+      "fecha_commit_git": "2026-12-03T23:07:34-05:00",
+      "mensaje": "docs(api): inicia contrato OpenAPI de eventos y borradores",
+      "url": "https://github.com/jloors13/GA-TL-04-SREI/commit/a6e1a81cd54e48b570d11148fba1b7117b369598"
+    },
+    {
+      "commit": "25a5cc8ed99060a73142b05e33681f7d38f0fcd4",
+      "autor_git": "jloors13",
+      "fecha_autoria_git": "2026-12-04T22:02:31-05:00",
+      "fecha_commit_git": "2026-12-04T22:02:31-05:00",
+      "mensaje": "docs: completa taller GA-TL-04 con OpenAPI, Postman y evidencias",
+      "url": "https://github.com/jloors13/GA-TL-04-SREI/commit/25a5cc8ed99060a73142b05e33681f7d38f0fcd4"
+    }
+  ],
+  "destino": "Repositorio del PFC, rama jordan/e2-contrato-base",
+  "archivos": [
+    {
+      "ruta": "docs/api/openapi.yaml",
+      "sha256_origen": "7bddfb6215d511db6b553efb35b25b08f5f29b95ab7d02c836baa3b03cf28cc6"
+    },
+    {
+      "ruta": "docs/api/SREI.postman_collection.json",
+      "sha256_origen": "a46d87f036e17f7d7bc14e2b700f86463af033c7614970cf3488638874b8ad16"
+    },
+    {
+      "ruta": "docs/api/SREI.postman_environment.json",
+      "sha256_origen": "535906bc75ac9c21d69a41c7b435957dd1d6254afce6e6463314f07d205fdd6e"
+    },
+    {
+      "ruta": "docs/api/validacion-local.json",
+      "sha256_origen": "6ffd9858fdddd748e5358f37d4a726e8e34896f52ca78e7275d9faad1093decc"
+    },
+    {
+      "ruta": "docs/api/validacion-swagger.png",
+      "sha256_origen": "aa249fac73fd1768537b806f76a893bec2a71ddb545491dd4fcf9eccb7d97f8a"
+    },
+    {
+      "ruta": "docs/ga-tl-04.tex",
+      "sha256_origen": "d58ada42f68e9fc17dffc7c4f526a1b35a9dad03a3a92560ed4ea876e2ff5675"
+    },
+    {
+      "ruta": "docs/ga-tl-04.pdf",
+      "sha256_origen": "1f0ba6e02cfc733af31eab992b2ab2e7f0ca93ccd55d266ea03ee763a7ca9c10"
+    },
+    {
+      "ruta": "docs/imagenes/logo-uteq.jpeg",
+      "sha256_origen": "b1cd4f7466125d9349b78abf4524a2242adea8b9b50162c2d16dd02e51ed4d28"
+    }
+  ],
+  "excepcion_caratula": "Se conserva la carátula adaptada al enlace del PFC. El contrato, Postman, documento técnico y captura proceden del origen sin cambios.",
+  "contrato_e2_preexistente": {
+    "ruta": "api/openapi.yaml",
+    "sha256": "8cb33d7bb2f3cb80abeaf3feb962f61960a0423e37ae89b442987a83cb659190",
+    "modificado": false
+  },
+  "evidencia_swagger": "La captura de 0.2.0 corresponde al mismo contrato que se transfiere.",
+  "publicacion_transferencia": {
+    "commit": "9b6f61195d082065e907d2815061558e706e5ad2",
+    "pull_request": "https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/pull/22",
+    "integracion_ecuador": "2026-12-04T23:28:19-05:00"
+  },
+  "correccion_documental": {
+    "alcance": "Informe LaTeX/PDF, referencias IEEE, trazabilidad auxiliar de DELETE, nombre de facultad y estados de documentación. Contrato, Postman y captura originales conservados.",
+    "huellas": "sha256_origen identifica la transferencia original, no el informe corregido.",
+    "contrato_e2": "api/openapi.yaml; evolución posterior, distinta del taller 0.2.0"
+  },
+  "entrega_sga": {
+    "fecha": "2026-12-04",
+    "fuente": "confirmación de Jordan en este chat; sin inspección del comprobante"
+  }
+}

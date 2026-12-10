@@ -1,0 +1,70 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.multi
+#1 transferring dockerfile: 695B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/maven@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 95B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [stage-1 1/4] FROM docker.io/library/eclipse-temurin@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+#6 resolve docker.io/library/eclipse-temurin@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.1s done
+#6 DONE 0.1s
+
+#7 [build 1/7] FROM docker.io/library/maven@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+#7 resolve docker.io/library/maven@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 0.1s done
+#7 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 3.24kB 0.0s done
+#5 DONE 0.1s
+
+#8 [build 2/7] WORKDIR /app
+#8 CACHED
+
+#9 [build 3/7] COPY pom.xml .
+#9 CACHED
+
+#10 [build 6/7] COPY SaludB1.java .
+#10 CACHED
+
+#11 [build 4/7] RUN mvn -B dependency:go-offline
+#11 CACHED
+
+#12 [build 5/7] COPY src ./src
+#12 CACHED
+
+#13 [build 7/7] RUN mvn -B clean package -DskipTests && javac SaludB1.java && cp target/*.jar app.jar
+#13 CACHED
+
+#14 [stage-1 2/4] WORKDIR /app
+#14 CACHED
+
+#15 [stage-1 3/4] RUN addgroup -S srei && adduser -S srei -G srei
+#15 CACHED
+
+#16 [stage-1 4/4] COPY --from=build --chown=srei:srei /app/app.jar /app/SaludB1.class /app/
+#16 DONE 0.3s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 6.3s done
+#17 exporting manifest sha256:4514972296bd724bfc93e054b4fdf6a69bb22e1a4f319e91753b8295aeb96e7d 0.1s done
+#17 exporting config sha256:ff8601b19ae74208cb5968977f048a06097b6e6a7f6d6d39a10908c2bae8496f 0.0s done
+#17 exporting attestation manifest sha256:ef4a35e699c1dbe1cb7ea9ddaff65cd913ac5d0540e2104c1e78d809b9b038c7
+#17 exporting attestation manifest sha256:ef4a35e699c1dbe1cb7ea9ddaff65cd913ac5d0540e2104c1e78d809b9b038c7 0.0s done
+#17 exporting manifest list sha256:8154f5d849b2835f57f9b65253d3902da39a11fdcffc09bb78464aed26b3bb79 0.0s done
+#17 naming to docker.io/library/srei-b1-b1-validacion-01:multi-1 done
+#17 unpacking to docker.io/library/srei-b1-b1-validacion-01:multi-1
+#17 unpacking to docker.io/library/srei-b1-b1-validacion-01:multi-1 0.8s done
+#17 DONE 7.5s
