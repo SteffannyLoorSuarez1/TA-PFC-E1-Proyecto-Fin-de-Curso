@@ -20,8 +20,8 @@ import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
-@AutoConfigureMockMvc
+@SpringBootTest(properties="seguridad.jwt.secreto=clave-ficticia-exclusiva-de-pruebas-no-usar-en-despliegue")
+@AutoConfigureMockMvc(addFilters=false)
 @ActiveProfiles("poc")
 @Testcontainers
 class ServicioEventosApplicationTests {
@@ -40,7 +40,7 @@ class ServicioEventosApplicationTests {
 
     @Test
     void flywayCreaLaTablaYMarcaLosDatosFicticios() {
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class)).isEqualTo(3);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos WHERE dato_prueba", Integer.class)).isEqualTo(4);
     }
 

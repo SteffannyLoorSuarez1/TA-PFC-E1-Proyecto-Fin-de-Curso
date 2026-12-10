@@ -1,0 +1,11 @@
+{
+  "origen": "https://github.com/Washinton-Apunte/PFC-SREI-API-ALM",
+  "commit_origen": "ad337d724f0a38d08d24c791b2275e51840d4acb",
+  "ruta_origen": "docs/api/openapi.yaml",
+  "version": "1.0.0",
+  "sha256_origen": "18eba40cee6e3bb0391e16c1f44a18d2b1fd26b0f9538cefd861fb8b2c94a723",
+  "sha256_copia_ajustada": "986c738d6356b8ea83081ac85a8ffeb0cb26eb224d13db099ba3eb5c6c6ece81",
+  "ajuste_local": "Se documenta Location en 201 de POST /api/v1/propuestas. No se modifican rutas, cuerpos ni reglas de GET/POST borradores/PUT eventos.",
+  "archivo_individual_historico": "individual/jordan-loor/ga-tl-04-api/openapi.yaml",
+  "sha256_historico": "7bddfb6215d511db6b553efb35b25b08f5f29b95ab7d02c836baa3b03cf28cc6"
+}

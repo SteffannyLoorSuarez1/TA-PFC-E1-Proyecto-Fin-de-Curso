@@ -196,3 +196,36 @@ Las transferencias del taller y su corrección documental son actividades relaci
 **Evidencias:** [61](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/issues/61), [62](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/issues/62), [63](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/issues/63). Los tres issues están asignados a `jloors13` y cerrados. Sus cuerpos enlazan los commits y PR correspondientes.
 
 **Procedencia:** Los issues se registraron al cierre de E2; no se presentan como tareas abiertas al inicio ni como actividad en fechas anteriores.
+
+
+## PE-U2 — Equipo ALM
+
+### 8 de diciembre de 2026 — PE-U2: preparación del entorno y herramientas
+
+**Trabajo realizado:** se revisaron la consigna y el reparto del equipo ALM y se preparó la carátula en LaTeX con identificación, paralelo B y enlace al repositorio del PFC. Se comprobó que el PDF tiene una página y la URL completa en una línea.
+
+**Configuración:** se amplió `docker-compose.yml` con Portainer, almacenamiento persistente y puertos configurables desde `.env`. Se separó el entorno de PE-U2 mediante el nombre de proyecto `srei-pe-u2-alm` y se limitó la publicación de puertos a la interfaz local. Se actualizaron `.env.example`, `.gitignore` y la sección de PE-U2 del README.
+
+**Herramientas:** se prepararon `experimentos/b1_imagenes.py`, los Dockerfiles de una etapa y multietapa, el healthcheck Java común y el protocolo B1. Se incorporaron `experimentos/b2_recuperacion.py`, su protocolo y `experimentos/sellar_csv.py`. Se verificó la sintaxis de los scripts y el cálculo de hashes, incluido el rechazo de sobrescritura de un manifiesto existente.
+
+**Análisis y ensayo B1:** se preparó `analysis/analizar_b1.py` para generar tablas CSV y LaTeX y cuatro gráficos. Se ejecutó un ensayo técnico con una repetición por variante, que registró construcción sin caché, arranque saludable y reconstrucción con caché después de un cambio de código en una copia temporal. Ambas imágenes alcanzaron estado saludable. Se conservaron los CSV originales, los logs, las plantillas utilizadas y los gráficos identificados como ensayo.
+
+**Comprobaciones del sistema:** se verificaron registro, login, consultas autenticadas, rechazo de peticiones sin token o con token inválido y comunicación entre servicios. Se observaron respuestas iniciales 504 en registro y 503 en consulta integrada; las ejecuciones posteriores completaron el flujo con los estados esperados. Se conservó el almacenamiento del entorno anterior al separar los proyectos.
+
+**Evidencias:** [CSV, logs, plantillas, gráficos y hashes del ensayo](evidencias/pe-u2/preparacion-20261208/).
+
+### 9 de diciembre de 2026 — PE-U2: base de seguridad y persistencia
+
+**Sesión:** trabajo local de Jordan Loor, sin reunión grupal registrada. Las comprobaciones de esta sesión se ejecutaron de forma automatizada en el entorno local; no se registran como una demostración o revisión manual del estudiante.
+
+**Trabajo:** incorporación del contrato grupal FORM-TL-03 v1.0.0 desde el commit ad337d7 de PFC-SREI-API-ALM, conservando el contrato individual de GA-TL-04 y su procedencia. Se documentó Location en el 201 de propuestas. Se incorporaron validación JWT HS256 dentro de servicio-eventos, autorización por rol, identidad UUID obtenida del token y la migración V3 para catálogos/borradores, con propietario, idempotencia y restricciones de integridad. Las migraciones previas de E2 se conservaron.
+
+**Problema resuelto:** exigir JWT a toda lectura del servicio habría impedido la consulta interna de servicio-consulta, que no reenvía el token. Se conservó la lectura de detalles de eventos aprobados y se comprobó la compatibilidad con pruebas y con el flujo desplegado.
+
+**Comprobaciones:** `mvnw.cmd -B -f src/servicio-eventos/pom.xml test`, con JDK 21.0.13 y PostgreSQL de Testcontainers: 33 pruebas, cero fallos, cero errores y cero omisiones. Después se reconstruyó servicio-eventos y se levantó exclusivamente el proyecto `srei-pe-u2-alm`, sin borrar volúmenes. Se verificaron las migraciones 1, 2 y 3 como aplicadas.
+
+**Resultados HTTP observados:** registro ficticio 201, login 200, listado autenticado 200 y consulta integrada de E2 200. Directamente contra servicio-eventos, token ausente, inválido, caducado, firma distinta o cabeceras de identidad sin JWT: 401. JWT de ASISTENTE al intentar crear borrador: 403. Un JWT DOCENTE de prueba superó el filtro y obtuvo 404 porque el POST todavía no tiene controlador; no se cuenta como endpoint funcional. El listado sin JWT a través del Gateway devolvió 401 por la regla conservada de E2.
+
+**Evidencia:** [registros y procedencia de la sesión](evidencias/pe-u2/base-seguridad-20261209/), con salida Maven, construcción, arranque, estados HTTP, estado de contenedores, hashes de fuentes y SHA256SUMS. No se guardaron contraseñas ni tokens. Corresponde a un ensayo de integración, no a resultados definitivos de B1, B2 o B3 ni a capturas personales.
+
+**Integridad de datos:** se añadió `data/** -text` a `.gitattributes` para impedir la conversión automática de finales de línea en los datos crudos y sus manifiestos. Se comprobó con `git check-attr text` sobre rutas representativas de CSV y SHA256SUMS; Git devolvió `text: unset`. No se modificaron archivos de datos.

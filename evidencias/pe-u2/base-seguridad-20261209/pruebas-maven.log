@@ -1,0 +1,246 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24826 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] -----------------< ec.edu.uteq.srei:servicio-eventos >------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24826 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to MavenFeed (https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/): HTTP Status: 401
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ servicio-eventos ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ servicio-eventos ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 16 source files with javac [debug parameters release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ servicio-eventos ---
+[INFO] skip non existing resourceDirectory C:\Users\jhosu\OneDrive\Desktop\Aplicaciones Distribuidas\GrupoALM\GA-SUM-03-PE-U2\PFC-SREI\src\servicio-eventos\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ servicio-eventos ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ servicio-eventos ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ec.edu.uteq.srei.servicioeventos.BasePeU2Tests
+13:22:32.644 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ec.edu.uteq.srei.servicioeventos.BasePeU2Tests]: BasePeU2Tests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:22:32.973 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ec.edu.uteq.srei.servicioeventos.ServicioEventosApplication for test class ec.edu.uteq.srei.servicioeventos.BasePeU2Tests
+13:22:33.173 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ec.edu.uteq.srei.servicioeventos.BasePeU2Tests]: BasePeU2Tests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:22:33.179 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ec.edu.uteq.srei.servicioeventos.ServicioEventosApplication for test class ec.edu.uteq.srei.servicioeventos.BasePeU2Tests
+13:22:33.298 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+13:22:33.298 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+13:22:33.394 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
+13:22:34.054 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+13:22:35.185 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+13:22:35.191 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+13:22:35.249 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Docker Desktop
+  Total Memory: 3573 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+13:22:35.883 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
+13:22:36.074 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+13:22:36.480 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: 94ec1cd2d4970d1bde5d20582c579c77166f75bb11e16333f8d9c740c75b713c
+13:22:37.832 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT1.9488831S
+13:22:37.845 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+13:22:37.845 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+13:22:37.846 [main] INFO org.testcontainers.DockerClientFactory -- ?? Docker server version should be at least 1.6.0
+13:22:37.847 [main] INFO tc.postgres:18-alpine -- Creating container for image: postgres:18-alpine
+13:22:38.199 [main] INFO tc.postgres:18-alpine -- Container postgres:18-alpine is starting: d1cbd5a52ae3c3a3f0f918d42eb93202b4117164f3fbbcf1f52508ac8e05b351
+13:22:44.423 [main] INFO tc.postgres:18-alpine -- Container postgres:18-alpine started in PT6.5757045S
+13:22:44.425 [main] INFO tc.postgres:18-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:55687/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-09T13:22:45.566-05:00  INFO 6508 --- [servicio-eventos] [           main] e.e.u.s.servicioeventos.BasePeU2Tests    : Starting BasePeU2Tests using Java 21.0.13 with PID 6508 (started by Jordan in C:\Users\jhosu\OneDrive\Desktop\Aplicaciones Distribuidas\GrupoALM\GA-SUM-03-PE-U2\PFC-SREI\src\servicio-eventos)
+2026-12-09T13:22:45.569-05:00  INFO 6508 --- [servicio-eventos] [           main] e.e.u.s.servicioeventos.BasePeU2Tests    : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T13:22:49.635-05:00  INFO 6508 --- [servicio-eventos] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-09T13:22:49.786-05:00  INFO 6508 --- [servicio-eventos] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 129 ms. Found 2 JPA repository interfaces.
+2026-12-09T13:22:52.062-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-09T13:22:52.712-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@73d7d676
+2026-12-09T13:22:52.715-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-09T13:22:52.765-05:00  INFO 6508 --- [servicio-eventos] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55687/test?loggerLevel=OFF (PostgreSQL 18.6)
+2026-12-09T13:22:53.257-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-09T13:22:53.270-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.118s)
+2026-12-09T13:22:53.367-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-09T13:22:53.615-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-09T13:22:53.646-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - crear eventos"
+2026-12-09T13:22:53.765-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - base borradores"
+2026-12-09T13:22:53.860-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v3 (execution time 00:00.101s)
+2026-12-09T13:22:54.286-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-09T13:22:54.576-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-09T13:22:56.092-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-09T13:22:56.376-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:55687/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.6
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-09T13:22:59.858-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-09T13:22:59.993-05:00  INFO 6508 --- [servicio-eventos] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T13:23:00.486-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-09T13:23:03.444-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-09T13:23:03.444-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-09T13:23:03.454-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-09T13:23:03.470-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 26 ms
+2026-12-09T13:23:03.589-05:00  INFO 6508 --- [servicio-eventos] [           main] e.e.u.s.servicioeventos.BasePeU2Tests    : Started BasePeU2Tests in 19.004 seconds (process running for 33.259)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\jhosu\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.17\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-09T13:23:07.253-05:00  WARN 6508 --- [servicio-eventos] [           main] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 0, SQLState: 23505
+2026-12-09T13:23:07.253-05:00  WARN 6508 --- [servicio-eventos] [           main] org.hibernate.orm.jdbc.error             : ERROR: duplicate key value violates unique constraint "borradores_propietario_idempotencia_uk"
+  Detail: Key (propietario_id, idempotency_key)=(42eabba4-b982-4541-9266-c0fd5d6140a9, c00e2af6-a2e4-49d0-9467-8dd66870a315) already exists.
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.72 s -- in ec.edu.uteq.srei.servicioeventos.BasePeU2Tests
+[INFO] Running ec.edu.uteq.srei.servicioeventos.ServicioEventosApplicationTests
+2026-12-09T13:23:08.655-05:00  INFO 6508 --- [servicio-eventos] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ec.edu.uteq.srei.servicioeventos.ServicioEventosApplicationTests]: ServicioEventosApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-09T13:23:08.674-05:00  INFO 6508 --- [servicio-eventos] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ec.edu.uteq.srei.servicioeventos.ServicioEventosApplication for test class ec.edu.uteq.srei.servicioeventos.ServicioEventosApplicationTests
+2026-12-09T13:23:08.680-05:00  INFO 6508 --- [servicio-eventos] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ec.edu.uteq.srei.servicioeventos.ServicioEventosApplicationTests]: ServicioEventosApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-09T13:23:08.740-05:00  INFO 6508 --- [servicio-eventos] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ec.edu.uteq.srei.servicioeventos.ServicioEventosApplication for test class ec.edu.uteq.srei.servicioeventos.ServicioEventosApplicationTests
+2026-12-09T13:23:08.770-05:00  INFO 6508 --- [servicio-eventos] [           main] tc.postgres:18-alpine                    : Creating container for image: postgres:18-alpine
+2026-12-09T13:23:09.137-05:00  INFO 6508 --- [servicio-eventos] [           main] tc.postgres:18-alpine                    : Container postgres:18-alpine is starting: e6a833eae1d603544bbae364fd5bed9f92dfba64004f1c3da95a4583164b5ff0
+2026-12-09T13:23:13.055-05:00  INFO 6508 --- [servicio-eventos] [           main] tc.postgres:18-alpine                    : Container postgres:18-alpine started in PT4.2851786S
+2026-12-09T13:23:13.056-05:00  INFO 6508 --- [servicio-eventos] [           main] tc.postgres:18-alpine                    : Container is started (JDBC URL: jdbc:postgresql://localhost:62512/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-09T13:23:13.103-05:00  INFO 6508 --- [servicio-eventos] [           main] .e.u.s.s.ServicioEventosApplicationTests : Starting ServicioEventosApplicationTests using Java 21.0.13 with PID 6508 (started by Jordan in C:\Users\jhosu\OneDrive\Desktop\Aplicaciones Distribuidas\GrupoALM\GA-SUM-03-PE-U2\PFC-SREI\src\servicio-eventos)
+2026-12-09T13:23:13.103-05:00  INFO 6508 --- [servicio-eventos] [           main] .e.u.s.s.ServicioEventosApplicationTests : The following 1 profile is active: "poc"
+2026-12-09T13:23:13.681-05:00  INFO 6508 --- [servicio-eventos] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-09T13:23:13.713-05:00  INFO 6508 --- [servicio-eventos] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 29 ms. Found 2 JPA repository interfaces.
+2026-12-09T13:23:13.979-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-09T13:23:14.079-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@180b7842
+2026-12-09T13:23:14.080-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-09T13:23:14.085-05:00  INFO 6508 --- [servicio-eventos] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:62512/test?loggerLevel=OFF (PostgreSQL 18.6)
+2026-12-09T13:23:14.158-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-09T13:23:14.162-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.019s)
+2026-12-09T13:23:14.208-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-09T13:23:14.343-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-09T13:23:14.354-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - crear eventos"
+2026-12-09T13:23:14.413-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - eventos ficticios"
+2026-12-09T13:23:14.424-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +--------+
+| setval |
++--------+
+| 104    |
++--------+
+
+2026-12-09T13:23:14.461-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - base borradores"
+2026-12-09T13:23:14.568-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "public", now at version v3 (execution time 00:00.088s)
+2026-12-09T13:23:14.611-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-09T13:23:14.681-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-09T13:23:14.715-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:62512/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.6
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-09T13:23:14.889-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-09T13:23:14.922-05:00  INFO 6508 --- [servicio-eventos] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T13:23:15.393-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-09T13:23:15.394-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-09T13:23:15.399-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-09T13:23:15.408-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 14 ms
+2026-12-09T13:23:15.442-05:00  INFO 6508 --- [servicio-eventos] [           main] .e.u.s.s.ServicioEventosApplicationTests : Started ServicioEventosApplicationTests in 2.381 seconds (process running for 45.112)
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.175 s -- in ec.edu.uteq.srei.servicioeventos.ServicioEventosApplicationTests
+[INFO] Running ec.edu.uteq.srei.servicioeventos.SinDatosPocTests
+2026-12-09T13:23:16.831-05:00  INFO 6508 --- [servicio-eventos] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ec.edu.uteq.srei.servicioeventos.SinDatosPocTests]: SinDatosPocTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-09T13:23:16.837-05:00  INFO 6508 --- [servicio-eventos] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ec.edu.uteq.srei.servicioeventos.ServicioEventosApplication for test class ec.edu.uteq.srei.servicioeventos.SinDatosPocTests
+2026-12-09T13:23:16.841-05:00  INFO 6508 --- [servicio-eventos] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ec.edu.uteq.srei.servicioeventos.SinDatosPocTests]: SinDatosPocTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-09T13:23:16.846-05:00  INFO 6508 --- [servicio-eventos] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ec.edu.uteq.srei.servicioeventos.ServicioEventosApplication for test class ec.edu.uteq.srei.servicioeventos.SinDatosPocTests
+2026-12-09T13:23:16.867-05:00  INFO 6508 --- [servicio-eventos] [           main] tc.postgres:18-alpine                    : Creating container for image: postgres:18-alpine
+2026-12-09T13:23:17.339-05:00  INFO 6508 --- [servicio-eventos] [           main] tc.postgres:18-alpine                    : Container postgres:18-alpine is starting: d7f2fd0bc29621fd37df9c68d295550b367e4e721b8f5a33b565286034a18597
+2026-12-09T13:23:22.170-05:00  INFO 6508 --- [servicio-eventos] [           main] tc.postgres:18-alpine                    : Container postgres:18-alpine started in PT5.303357S
+2026-12-09T13:23:22.171-05:00  INFO 6508 --- [servicio-eventos] [           main] tc.postgres:18-alpine                    : Container is started (JDBC URL: jdbc:postgresql://localhost:63621/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-09T13:23:22.196-05:00  INFO 6508 --- [servicio-eventos] [           main] e.e.u.s.s.SinDatosPocTests               : Starting SinDatosPocTests using Java 21.0.13 with PID 6508 (started by Jordan in C:\Users\jhosu\OneDrive\Desktop\Aplicaciones Distribuidas\GrupoALM\GA-SUM-03-PE-U2\PFC-SREI\src\servicio-eventos)
+2026-12-09T13:23:22.197-05:00  INFO 6508 --- [servicio-eventos] [           main] e.e.u.s.s.SinDatosPocTests               : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T13:23:22.545-05:00  INFO 6508 --- [servicio-eventos] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-09T13:23:22.579-05:00  INFO 6508 --- [servicio-eventos] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 32 ms. Found 2 JPA repository interfaces.
+2026-12-09T13:23:22.924-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-09T13:23:22.981-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@3ee910d0
+2026-12-09T13:23:22.982-05:00  INFO 6508 --- [servicio-eventos] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-09T13:23:22.986-05:00  INFO 6508 --- [servicio-eventos] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:63621/test?loggerLevel=OFF (PostgreSQL 18.6)
+2026-12-09T13:23:23.039-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-09T13:23:23.042-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.015s)
+2026-12-09T13:23:23.074-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-09T13:23:23.195-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-09T13:23:23.203-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - crear eventos"
+2026-12-09T13:23:23.264-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - base borradores"
+2026-12-09T13:23:23.329-05:00  INFO 6508 --- [servicio-eventos] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v3 (execution time 00:00.074s)
+2026-12-09T13:23:23.414-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-09T13:23:23.452-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-09T13:23:23.469-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:63621/test?loggerLevel=OFF]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.6
+	Default catalog/schema: test/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-09T13:23:23.539-05:00  INFO 6508 --- [servicio-eventos] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-09T13:23:23.571-05:00  INFO 6508 --- [servicio-eventos] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T13:23:24.062-05:00  INFO 6508 --- [servicio-eventos] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-09T13:23:24.083-05:00  INFO 6508 --- [servicio-eventos] [           main] e.e.u.s.s.SinDatosPocTests               : Started SinDatosPocTests in 1.908 seconds (process running for 53.754)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.992 s -- in ec.edu.uteq.srei.servicioeventos.SinDatosPocTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:09 min
+[INFO] Finished at: 2026-12-09T13:23:25-05:00
+[INFO] ------------------------------------------------------------------------

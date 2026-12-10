@@ -1,0 +1,18 @@
+{
+  "fecha_registro": "2026-12-09",
+  "fecha_sesion": "2026-12-08",
+  "caracter": "registro retrospectivo basado en archivos conservados, historial Git y conversacion; no entrada contemporanea ni historial retrofechado",
+  "inicio_ensayo_ecuador": "2026-12-08T20:47:16.065093-05:00",
+  "fin_ultima_medicion_ensayo_ecuador": "2026-12-08T20:54:08.363225-05:00",
+  "commit_local": {
+    "sha": "83082dc80f718f25f4760321137d72f9999fb6ca",
+    "fecha_autor": "2026-12-08T21:00:04-05:00",
+    "fecha_committer": "2026-12-08T21:00:04-05:00",
+    "mensaje": "Jordan Loor: GA-SUM-03 PE-U2 preparar monitoreo, experimentos B1 y B2 y anÃ¡lisis"
+  },
+  "nota_publicacion": "La fecha del commit no prueba la hora del push. No se atribuye una hora remota no comprobada.",
+  "alcance_ensayo": "Una repeticion por variante. Sin hipotesis previa registrada. No corresponde a resultados definitivos B1.",
+  "plantillas": "Son las plantillas exactas conservadas del ensayo inicial. El Dockerfile monoetapa tuvo una correccion de permisos posterior; estas cifras no se atribuyen a esa revision.",
+  "sha256_origen_csv": "b80e4b6c0afc4c1d8eeb72b60b9cf1e0892dd5b47ee0d5a5f12473eb44922898",
+  "revision_personal": "No se confirma revision manual ni comprension del codigo por el estudiante."
+}

@@ -24,3 +24,6 @@ __pycache__/
 
 # Ensayos locales: no son evidencia definitiva
 .ensayos/
+
+# Registros reales citados por las evidencias de PE-U2.
+!evidencias/pe-u2/**/*.log

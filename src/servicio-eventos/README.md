@@ -1,3 +1,27 @@
+# Servicio de eventos - PE-U2
+
+La referencia de esta practica es `../../docs/api/openapi.yaml`, FORM-TL-03 del equipo ALM v1.0.0. `../../api/openapi.yaml` se conserva como contrato historico de E2.
+
+## Base de seguridad y persistencia
+
+`ValidadorJwt` verifica firma HS256, expiracion, UUID del usuario y rol del token de acceso emitido por servicio-usuarios. No acepta tokens de refresco. `FiltroJwtServicio` obtiene la identidad de esa firma, expone `Principal` a los controladores y exige DOCENTE para borradores/propuestas y COORDINADOR para la modificacion de eventos/resolucion de propuestas. Las cabeceras X-Usuario-* no sustituyen un JWT. Los errores de autenticacion/autorizacion usan Problem Details.
+
+El GET de la coleccion es publico en FORM-TL-03. El detalle de eventos aprobados y la ruta de prueba se mantienen accesibles dentro del servicio como en E2, para conservar el consumidor servicio-consulta; no exponen borradores. Esto no cambia por si solo las reglas del Gateway: su filtro todavia pertenece a la configuracion de E2 y debe alinearse al GET publico cuando se integre PE-U2.
+
+La migracion V3 agrega tipos_evento, lugares y borradores sin modificar V1 ni los datos de E2. Borrador conserva propietario UUID, clave de idempotencia por propietario, hash de la solicitud y fecha de creacion. Los indices y restricciones impiden claves duplicadas, horarios invertidos y referencias inexistentes. Las tablas de catalogo no incorporan datos de negocio inventados: los fixtures solo se insertan en las bases temporales de prueba. La coherencia entre aforo y tipo de lugar corresponde a la validacion del endpoint que los utilice.
+
+La entidad y el repositorio son infraestructura comun; no equivalen a implementar los POST/PUT del equipo. `BasePeU2Tests` utiliza controladores exclusivos del contexto de prueba para comprobar la seguridad, no para presentar esos endpoints como implementados.
+
+La configuracion requiere JWT_SECRETO de al menos 32 bytes en el entorno local; el Compose principal y el aislado la inyectan al servicio. No hay valor predeterminado de despliegue en el codigo.
+
+## Pruebas de esta base
+
+Con JDK 21 y Docker activo, ejecutar desde esta carpeta `./mvnw.cmd -B test` (Windows). Testcontainers crea PostgreSQL temporal. La suite comprueba JWT, roles, suplantacion, persistencia/idempotencia y regresiones de E2. Las pruebas historicas de consultas se ejecutan sin el filtro para aislar esa logica; las pruebas nuevas de seguridad lo ejecutan habilitado. Las claves de prueba son fixtures sinteticos y no son las de .env.
+
+## Registro de la implementacion previa E2
+
+El contenido que sigue describe el incremento anterior; sus contrato, resultados y autorias corresponden a E2.
+
 # Servicio de eventos - incremento J4
 
 Implementa las consultas de E2 con Java 21, Spring Boot 4.1.3, PostgreSQL 18,

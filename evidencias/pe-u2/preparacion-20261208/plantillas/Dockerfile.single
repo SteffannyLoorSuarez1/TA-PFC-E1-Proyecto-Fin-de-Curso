@@ -1,0 +1,13 @@
+ARG MAVEN_BASE=maven:3.9-eclipse-temurin-21
+FROM ${MAVEN_BASE}
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src ./src
+COPY SaludB1.java .
+RUN mvn -B clean package -DskipTests && javac SaludB1.java && cp target/*.jar app.jar
+RUN groupadd --system srei && useradd --system --gid srei srei && chown -R srei:srei /app
+USER srei
+EXPOSE 8080
+HEALTHCHECK --interval=1s --timeout=3s --start-period=0s --retries=240 CMD ["java", "-cp", "/app", "SaludB1"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

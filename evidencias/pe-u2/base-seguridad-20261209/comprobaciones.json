@@ -1,0 +1,136 @@
+{
+  "fecha_ecuador": "2026-12-09T13:55:43.798646-05:00",
+  "maquina": "Jordan",
+  "usuario_sistema": "Jordan",
+  "modalidad": "ensayo automatizado de despliegue; no experimento definitivo B1/B2/B3",
+  "commit_base": "83082dc80f718f25f4760321137d72f9999fb6ca",
+  "git_local": " M README.md\n M docker-compose.yml\n M docs/api/README.md\n M docs/api/openapi.yaml\n M src/servicio-eventos/.env.example\n M src/servicio-eventos/README.md\n M src/servicio-eventos/compose.poc.yml\n M src/servicio-eventos/pom.xml\n M src/servicio-eventos/src/main/resources/application.properties\n M src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ServicioEventosApplicationTests.java\n M src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/SinDatosPocTests.java\n?? docs/api/procedencia-form-tl-03.json\n?? individual/jordan-loor/\n?? src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Borrador.java\n?? src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/repository/BorradorRepository.java\n?? src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/security/\n?? src/servicio-eventos/src/main/resources/db/migration/V3__base_borradores.sql\n?? src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java\n",
+  "gateway": "http://127.0.0.1:18000",
+  "migraciones": [
+    "1:true",
+    "2:true",
+    "3:true"
+  ],
+  "completado": true,
+  "comprobaciones": [
+    {
+      "prueba": "gateway_health",
+      "estado_http": 200,
+      "esperado": [
+        200
+      ],
+      "cumple": true,
+      "respuesta_publica": {
+        "status": "UP"
+      }
+    },
+    {
+      "prueba": "registro_fixture_intento_1",
+      "estado_http": 201,
+      "esperado": [
+        201,
+        409
+      ],
+      "cumple": true,
+      "respuesta_publica": {}
+    },
+    {
+      "prueba": "login_fixture_intento_1",
+      "estado_http": 200,
+      "esperado": [
+        200
+      ],
+      "cumple": true,
+      "respuesta_publica": {}
+    },
+    {
+      "prueba": "listado_gateway_intento_1",
+      "estado_http": 200,
+      "esperado": [
+        200
+      ],
+      "cumple": true,
+      "respuesta_publica": {}
+    },
+    {
+      "prueba": "consulta_interna_E2_intento_1",
+      "estado_http": 200,
+      "esperado": [
+        200
+      ],
+      "cumple": true,
+      "respuesta_publica": {}
+    },
+    {
+      "prueba": "servicio_sin_token",
+      "estado_http": 401,
+      "esperado": [
+        401
+      ],
+      "cumple": true
+    },
+    {
+      "prueba": "servicio_cabeceras_suplantadas",
+      "estado_http": 401,
+      "esperado": [
+        401
+      ],
+      "cumple": true
+    },
+    {
+      "prueba": "servicio_token_invalido",
+      "estado_http": 401,
+      "esperado": [
+        401
+      ],
+      "cumple": true
+    },
+    {
+      "prueba": "servicio_token_expirado",
+      "estado_http": 401,
+      "esperado": [
+        401
+      ],
+      "cumple": true
+    },
+    {
+      "prueba": "servicio_firma_distinta",
+      "estado_http": 401,
+      "esperado": [
+        401
+      ],
+      "cumple": true
+    },
+    {
+      "prueba": "servicio_asistente_sin_rol_docente",
+      "estado_http": 403,
+      "esperado": [
+        403
+      ],
+      "cumple": true
+    },
+    {
+      "prueba": "servicio_docente_sin_controlador_POST",
+      "estado_http": 404,
+      "esperado": [
+        404,
+        405
+      ],
+      "cumple": true
+    },
+    {
+      "prueba": "gateway_listado_sin_token_regla_E2",
+      "estado_http": 401,
+      "esperado": [
+        401
+      ],
+      "cumple": true,
+      "respuesta_publica": {
+        "status": 401,
+        "type": "about:blank",
+        "title": "Unauthorized",
+        "instance": "/api/v1/eventos"
+      }
+    }
+  ]
+}

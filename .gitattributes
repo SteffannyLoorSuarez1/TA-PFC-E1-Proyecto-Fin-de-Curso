@@ -1,1 +1,11 @@
 *.pdf binary
+
+# Conservar los bytes de datos crudos y manifiestos de hashes.
+data/** -text
+
+# Conservar exactamente las evidencias y el archivo historico con hashes.
+evidencias/pe-u2/** -text -whitespace
+individual/jordan-loor/ga-tl-04-api/** -text -whitespace
+
+# El hash de procedencia del contrato se calcula con finales LF.
+docs/api/openapi.yaml text eol=lf

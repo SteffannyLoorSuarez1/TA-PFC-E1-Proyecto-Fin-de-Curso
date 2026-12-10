@@ -11,7 +11,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(properties = "spring.profiles.active=")
+@SpringBootTest(properties = {"spring.profiles.active=", "seguridad.jwt.secreto=clave-ficticia-exclusiva-de-pruebas-no-usar-en-despliegue"})
 @Testcontainers
 class SinDatosPocTests {
     @Container
@@ -29,6 +29,6 @@ class SinDatosPocTests {
     @Test
     void baseNuevaSinPerfilPocNoCargaRegistrosFicticios() {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos", Integer.class)).isZero();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class)).isEqualTo(2);
     }
 }
