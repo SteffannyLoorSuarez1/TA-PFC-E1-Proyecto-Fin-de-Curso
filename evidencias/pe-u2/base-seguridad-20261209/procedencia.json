@@ -1,0 +1,40 @@
+{
+  "tipo": "ensayo de despliegue; no mediciones definitivas B1/B2/B3",
+  "fecha_ecuador": "2026-12-09T13:55:43.798646-05:00",
+  "commit_base": "83082dc80f718f25f4760321137d72f9999fb6ca",
+  "hay_cambios_locales": true,
+  "verificacion_personal_del_estudiante": "no registrada por esta comprobacion automatizada",
+  "comandos": [
+    "mvnw.cmd -B -f src/servicio-eventos/pom.xml test (JDK 21.0.13)",
+    "docker compose build servicio-eventos",
+    "docker compose up -d"
+  ],
+  "fuentes_sha256": {
+    "docker-compose.yml": "2f257213f5960ed65cac13befd798e303249357a23a479ca369e17032666309a",
+    "src/servicio-eventos/pom.xml": "06a5b7a75bd24854bf154e08a9c2478b834ff299b6b670e4c15685ccc577b459",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/controller/EventoController.java": "af1fabaf2e5e15e4b4c8a5e64499cff8713e05f7faf7d0b936eb7be1d3bacc72",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/controller/EventoV1Controller.java": "ef7e0440134334b38ce026c96b811f1a307818fe0465a427583e718b4bdbcc15",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoResponse.java": "8d52dc08e8c2b5cc86e2488ea96c87ea8ed048c2769887cdad465a49b1fe20b3",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/PaginaEventos.java": "fb70ce24130a645dd730c1896bb3e81fccdc9c30253b9d3bdf30a25137ca44cd",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/ApiExceptionHandler.java": "e3e1490052a9eab860fe2b0a5ba45e7460a9936959f672f2bd8f3e179d4d5460",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/EventoNoEncontrado.java": "0a5d33f719fa79c97331be606b3c8f33ea78bfb7955c7673523ef3d878bd2d5a",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/ParametroInvalido.java": "0c1a9506a68fd4bc7963aa7e84b226238bc782e3964e0d3ac9ee465e00506959",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Borrador.java": "8cad49011868009b045d3d82aba6ac399d57960aebf544bf3748a21b74d35a46",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Evento.java": "85a297b717895eb127c6d54a668454fa1382806e9782d5f64cc483438b9a2de6",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/repository/BorradorRepository.java": "95c68cca65a3aada373bfd12870d5470a21b284a7589e29a8eabe31e9f3ff514",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/repository/EventoRepository.java": "95af258fecd94095c1d799cdf99b92d2d7e2d688915705ff30aa23bd6a9cef85",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/security/FiltroJwtServicio.java": "05c41c2337a891d6d5455c635034e43b18eaaf72c93a02e77de708195432fb5f",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/security/UsuarioAutenticado.java": "ad640f6418cc8d5ca4f1317f8b1d11ba5a5cc4c621ecb5950d6015d59fc33a80",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/security/ValidadorJwt.java": "2c4326bd1ef57be75ffba109517901e89ba9b858ecad9105d90b9e6427f13702",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/service/EventoService.java": "05b67849f6b48a70ed07ec7fd8d09195045abd93227aff9da8b98e58ef30c138",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/ServicioEventosApplication.java": "78d0896778145dae310936b6a8663eb2a44f5a03db95b83ae31d9bfe1b709f12",
+    "src/servicio-eventos/src/main/resources/application-poc.properties": "5d99a79c5bec1a7068d9cd78386030e917810a9283b4568e63f9c301c489a0f5",
+    "src/servicio-eventos/src/main/resources/application.properties": "97c135faf54dc4f2f617fd872e67f0ba0e787fd6ec72b18841172756c4c8e33e",
+    "src/servicio-eventos/src/main/resources/db/datos-poc/V2__eventos_ficticios.sql": "50d9850794bd875e86324761a1285feb982b4b2808c950f5db26225f0a7c561f",
+    "src/servicio-eventos/src/main/resources/db/migration/V1__crear_eventos.sql": "af11c0ae8cd95a11bc21181525575e564f250f07d53cd968598317591aba39b4",
+    "src/servicio-eventos/src/main/resources/db/migration/V3__base_borradores.sql": "535b642e75263268bb891b4257dcce798df27441254e9e9d6248866f226d5876",
+    "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java": "6280c8a5363eb2a13a76ac985a7d0b9f2cee958b4f5d8343f6adc9bc1659c59c",
+    "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ServicioEventosApplicationTests.java": "1f5e1708f900ed586c14a3e7b122ddcb236313b83edf7ae0edb65e8514abb83d",
+    "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/SinDatosPocTests.java": "a699e17c14c2a7d846bd5a9d44ce427d9de4cfc22dbe82597626ab75062c34df"
+  }
+}

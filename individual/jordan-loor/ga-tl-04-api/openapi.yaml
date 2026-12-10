@@ -1,0 +1,863 @@
+openapi: 3.0.3
+info:
+  title: SREI - API del servicio de eventos
+  version: 0.2.0
+  description: 'Contrato de diseño del servicio de eventos del Sistema de Registro de Eventos Interculturales (SREI).
+
+    Incluye calendario público y preparación privada de borradores. La creación no envía una propuesta ni publica
+    un evento.
+
+    Fechas RFC 3339 con zona horaria; fechaFin debe ser posterior a fechaInicio cuando ambas existan.
+
+    El servidor debe validar JWT, permisos y propiedad del recurso en cada solicitud. Los datos de ejemplo son ficticios.
+
+    No existe un servidor implementado como parte de este taller.'
+servers:
+- url: http://localhost:8080
+  description: URL de referencia para desarrollo local; servidor no implementado.
+tags:
+- name: Eventos
+  description: Calendario público de eventos aprobados.
+- name: Borradores
+  description: Preparación de eventos antes de enviar una propuesta.
+paths:
+  /api/v1/eventos:
+    get:
+      tags:
+      - Eventos
+      operationId: listarEventos
+      summary: Consultar el calendario de eventos aprobados
+      description: 'Devuelve únicamente eventos aprobados. Filtra fechaInicio en el intervalo
+
+        [desde, hasta), cuando se proporcionan los límites. Si se envían ambos,
+
+        hasta debe ser posterior a desde. Ordena por fechaInicio ascendente y,
+
+        en caso de empate, por id ascendente. Un resultado vacío devuelve 200.
+
+        '
+      security: []
+      parameters:
+      - name: pagina
+        in: query
+        description: Número de página, empezando en 1.
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        example: 1
+      - name: limite
+        in: query
+        description: Cantidad máxima de registros por página.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+        example: 10
+      - name: desde
+        in: query
+        description: Fecha de inicio mínima, inclusiva.
+        schema:
+          type: string
+          format: date-time
+        example: '2026-12-01T00:00:00-05:00'
+      - name: hasta
+        in: query
+        description: Fecha de inicio máxima, exclusiva.
+        schema:
+          type: string
+          format: date-time
+        example: '2027-01-01T00:00:00-05:00'
+      responses:
+        '200':
+          description: Página de eventos; datos puede ser un arreglo vacío.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaEventos'
+              example:
+                datos:
+                - id: 101
+                  titulo: Encuentro de saberes interculturales
+                  descripcion: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+                  fechaInicio: '2026-12-10T09:00:00-05:00'
+                  fechaFin: '2026-12-10T12:00:00-05:00'
+                  lugar: Auditorio universitario, Quevedo
+                  aforo: 120
+                  estado: APROBADO
+                pagina: 1
+                limite: 10
+                total: 1
+                totalPaginas: 1
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '404':
+          description: 'Ruta no disponible en el API Gateway. La ausencia de coincidencias
+
+            en el calendario devuelve 200 con datos vacío.
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: RUTA_NO_ENCONTRADA
+                mensaje: La ruta solicitada no está disponible.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c002
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/eventos/borradores/{id}:
+    get:
+      tags:
+      - Borradores
+      operationId: obtenerBorrador
+      summary: Consultar un borrador por identificador
+      description: 'Requiere un JWT válido. Solo el propietario del borrador o un usuario
+
+        de coordinación autorizado puede consultarlo. La autorización debe
+
+        verificarse en el servidor para cada solicitud.
+
+        '
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador numérico positivo del borrador.
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 25
+      responses:
+        '200':
+          description: Borrador recuperado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Borrador'
+              example:
+                id: 25
+                propietarioId: 7
+                titulo: Encuentro de saberes interculturales
+                descripcion: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+                fechaInicio: '2026-12-10T09:00:00-05:00'
+                fechaFin: '2026-12-10T12:00:00-05:00'
+                lugar: Auditorio universitario, Quevedo
+                aforo: 120
+                correoContacto: organizacion@example.com
+                estado: BORRADOR
+                actualizadoEn: '2026-12-04T10:00:00-05:00'
+        '400':
+          description: El identificador no es un entero positivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: Revise el identificador del borrador.
+                detalles:
+                - campo: id
+                  mensaje: Debe ser un entero mayor o igual que 1.
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c007
+        '401':
+          description: JWT ausente, inválido o vencido.
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer válido.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c003
+        '403':
+          description: Usuario autenticado sin permiso para consultar este borrador.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ACCESO_DENEGADO
+                mensaje: No tiene permiso para consultar este borrador.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c004
+        '404':
+          description: No existe un borrador con el identificador indicado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: BORRADOR_NO_ENCONTRADO
+                mensaje: No se encontró el borrador solicitado.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c005
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    put:
+      tags:
+      - Borradores
+      operationId: reemplazarBorrador
+      summary: Reemplazar el contenido de un borrador
+      description: Solo el propietario con permiso de edición puede modificarlo. Reemplaza todo el contenido editable;
+        los campos opcionales omitidos se eliminan. Conserva id, propietarioId y estado; actualizadoEn cambia solo
+        cuando cambia el contenido. No crea recursos inexistentes ni envía propuestas. Los cambios simultáneos se
+        resuelven con la última escritura válida.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador numérico positivo del borrador.
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 25
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatosBorrador'
+            example:
+              titulo: Encuentro de saberes interculturales
+              descripcion: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+              fechaInicio: '2026-12-10T09:00:00-05:00'
+              fechaFin: '2026-12-10T12:00:00-05:00'
+              lugar: Auditorio universitario, Quevedo
+              aforo: 150
+              correoContacto: organizacion@example.com
+      responses:
+        '200':
+          description: Contenido reemplazado correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Borrador'
+              example:
+                id: 25
+                propietarioId: 7
+                titulo: Encuentro de saberes interculturales
+                descripcion: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+                fechaInicio: '2026-12-10T09:00:00-05:00'
+                fechaFin: '2026-12-10T12:00:00-05:00'
+                lugar: Auditorio universitario, Quevedo
+                aforo: 150
+                correoContacto: organizacion@example.com
+                estado: BORRADOR
+                actualizadoEn: '2026-12-04T10:15:00-05:00'
+        '400':
+          description: Identificador o cuerpo inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: Revise el contenido del borrador.
+                detalles:
+                - campo: aforo
+                  mensaje: Debe ser un entero mayor o igual que 1.
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c013
+        '401':
+          description: JWT ausente, inválido o vencido.
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer válido.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c003
+        '403':
+          description: El usuario no es propietario o carece del permiso de edición.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ACCESO_DENEGADO
+                mensaje: No tiene permiso para modificar este borrador.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c004
+        '404':
+          description: No existe un borrador con el identificador indicado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: BORRADOR_NO_ENCONTRADO
+                mensaje: No se encontró el borrador solicitado.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c005
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    delete:
+      tags:
+      - Borradores
+      operationId: eliminarBorrador
+      summary: Eliminar un borrador no enviado
+      description: Solo el propietario con permiso de eliminación puede eliminar un borrador. No elimina eventos
+        publicados ni propuestas enviadas. Un borrador eliminado deja de ser consultable; repetir DELETE devuelve
+        404 y mantiene el estado eliminado.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador numérico positivo del borrador.
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 25
+      responses:
+        '200':
+          description: Borrador eliminado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EliminacionBorrador'
+              example:
+                id: 25
+                mensaje: Borrador eliminado correctamente.
+        '400':
+          description: El identificador no es un entero positivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: Revise el identificador del borrador.
+                detalles:
+                - campo: id
+                  mensaje: Debe ser un entero mayor o igual que 1.
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c007
+        '401':
+          description: JWT ausente, inválido o vencido.
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer válido.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c003
+        '403':
+          description: El usuario no es propietario o carece del permiso de eliminación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ACCESO_DENEGADO
+                mensaje: No tiene permiso para eliminar este borrador.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c004
+        '404':
+          description: No existe un borrador con el identificador indicado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: BORRADOR_NO_ENCONTRADO
+                mensaje: No se encontró el borrador solicitado.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c005
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/eventos/{id}:
+    get:
+      tags:
+      - Eventos
+      operationId: obtenerEvento
+      summary: Consultar un evento aprobado por identificador
+      description: Solo devuelve eventos aprobados. Si el identificador no existe o corresponde a un evento no publicado,
+        responde 404.
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador numérico positivo del evento.
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 101
+      responses:
+        '200':
+          description: Evento aprobado recuperado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evento'
+              example:
+                id: 101
+                titulo: Encuentro de saberes interculturales
+                descripcion: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+                fechaInicio: '2026-12-10T09:00:00-05:00'
+                fechaFin: '2026-12-10T12:00:00-05:00'
+                lugar: Auditorio universitario, Quevedo
+                aforo: 120
+                estado: APROBADO
+        '400':
+          description: Identificador inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: Revise el identificador del evento.
+                detalles:
+                - campo: id
+                  mensaje: Debe ser un entero mayor o igual que 1.
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c008
+        '404':
+          description: Evento inexistente o no publicado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: EVENTO_NO_ENCONTRADO
+                mensaje: No se encontró el evento solicitado.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c009
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/eventos/borradores:
+    post:
+      tags:
+      - Borradores
+      operationId: crearBorrador
+      summary: Crear un borrador de evento
+      description: 'Requiere permiso para proponer eventos. propietarioId se obtiene del JWT; id, estado BORRADOR
+        y actualizadoEn los asigna el servidor.
+
+        Un par (usuario, ruta, Idempotency-Key) nuevo produce 201 y Location. Durante 24 horas, repetir la clave
+        con el mismo contenido JSON (sin importar orden de claves) produce 200 con la representación original, sin
+        crear otro borrador.
+
+        Reutilizarla con contenido distinto produce 409. Si el recurso fue eliminado, el reintento produce 404.
+        Una clave vencida se trata como nueva.
+
+        La comprobación de permisos precede a la devolución de cualquier respuesta guardada. El registro de la clave
+        y la creación deben ser atómicos, incluidos reintentos concurrentes.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: UUID nuevo para cada creación lógica. En un reintento se reutiliza la misma clave y el mismo
+          contenido. Se conserva durante 24 horas por usuario y ruta.
+        schema:
+          type: string
+          format: uuid
+        example: 318de75f-e1a5-497a-a676-b1b53f42a916
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatosBorrador'
+            example:
+              titulo: Encuentro de saberes interculturales
+              descripcion: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+              fechaInicio: '2026-12-10T09:00:00-05:00'
+              fechaFin: '2026-12-10T12:00:00-05:00'
+              lugar: Auditorio universitario, Quevedo
+              aforo: 120
+              correoContacto: organizacion@example.com
+      responses:
+        '201':
+          description: Borrador creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Borrador'
+              example:
+                id: 25
+                propietarioId: 7
+                titulo: Encuentro de saberes interculturales
+                descripcion: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+                fechaInicio: '2026-12-10T09:00:00-05:00'
+                fechaFin: '2026-12-10T12:00:00-05:00'
+                lugar: Auditorio universitario, Quevedo
+                aforo: 120
+                correoContacto: organizacion@example.com
+                estado: BORRADOR
+                actualizadoEn: '2026-12-04T10:00:00-05:00'
+          headers:
+            Location:
+              description: Ruta del borrador creado.
+              schema:
+                type: string
+              example: /api/v1/eventos/borradores/25
+        '200':
+          description: Reintento de la misma creación, sin duplicar el borrador.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Borrador'
+              example:
+                id: 25
+                propietarioId: 7
+                titulo: Encuentro de saberes interculturales
+                descripcion: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+                fechaInicio: '2026-12-10T09:00:00-05:00'
+                fechaFin: '2026-12-10T12:00:00-05:00'
+                lugar: Auditorio universitario, Quevedo
+                aforo: 120
+                correoContacto: organizacion@example.com
+                estado: BORRADOR
+                actualizadoEn: '2026-12-04T10:00:00-05:00'
+          headers:
+            Location:
+              description: Ruta del borrador creado.
+              schema:
+                type: string
+              example: /api/v1/eventos/borradores/25
+        '400':
+          description: Cuerpo inválido o clave de idempotencia ausente o inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: Revise el contenido del borrador.
+                detalles:
+                - campo: titulo
+                  mensaje: El título es obligatorio y no puede estar vacío.
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c010
+        '401':
+          description: JWT ausente, inválido o vencido.
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido.
+              schema:
+                type: string
+              example: Bearer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: NO_AUTENTICADO
+                mensaje: Se requiere un token Bearer válido.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c003
+        '403':
+          description: El usuario carece de permiso para proponer eventos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ACCESO_DENEGADO
+                mensaje: No tiene permiso para crear borradores.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c011
+        '404':
+          description: El borrador asociado a una clave todavía vigente fue eliminado. Utilice una clave nueva para
+            otra creación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: BORRADOR_NO_ENCONTRADO
+                mensaje: No se encontró el borrador solicitado.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c005
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '409':
+          description: La clave vigente ya se utilizó con otro contenido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CLAVE_REUTILIZADA
+                mensaje: La clave de idempotencia ya está asociada a otro contenido.
+                detalles: []
+                trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c012
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token emitido por servicio-usuarios. No almacenar tokens reales en el repositorio.
+  schemas:
+    DatosEvento:
+      type: object
+      required:
+      - titulo
+      - descripcion
+      - fechaInicio
+      - fechaFin
+      - lugar
+      - aforo
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: Encuentro de saberes interculturales
+        descripcion:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          example: Jornada de diálogo sobre tradiciones y saberes de las comunidades.
+        fechaInicio:
+          type: string
+          format: date-time
+          example: '2026-12-10T09:00:00-05:00'
+        fechaFin:
+          type: string
+          format: date-time
+          example: '2026-12-10T12:00:00-05:00'
+        lugar:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Auditorio universitario, Quevedo
+        aforo:
+          type: integer
+          minimum: 1
+          example: 120
+    Evento:
+      allOf:
+      - $ref: '#/components/schemas/DatosEvento'
+      - type: object
+        required:
+        - id
+        - estado
+        properties:
+          id:
+            type: integer
+            format: int64
+            minimum: 1
+            example: 101
+          estado:
+            type: string
+            enum:
+            - APROBADO
+            example: APROBADO
+    Borrador:
+      description: 'Borrador en preparación. Los campos de contenido son opcionales mientras
+
+        se prepara el evento; deberán completarse antes del envío de la propuesta.
+
+        '
+      type: object
+      required:
+      - id
+      - propietarioId
+      - estado
+      - actualizadoEn
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 25
+        propietarioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 7
+        titulo:
+          $ref: '#/components/schemas/DatosEvento/properties/titulo'
+        descripcion:
+          $ref: '#/components/schemas/DatosEvento/properties/descripcion'
+        fechaInicio:
+          $ref: '#/components/schemas/DatosEvento/properties/fechaInicio'
+        fechaFin:
+          $ref: '#/components/schemas/DatosEvento/properties/fechaFin'
+        lugar:
+          $ref: '#/components/schemas/DatosEvento/properties/lugar'
+        aforo:
+          $ref: '#/components/schemas/DatosEvento/properties/aforo'
+        correoContacto:
+          type: string
+          format: email
+          maxLength: 254
+          example: organizacion@example.com
+        estado:
+          type: string
+          enum:
+          - BORRADOR
+          example: BORRADOR
+        actualizadoEn:
+          type: string
+          format: date-time
+          example: '2026-12-03T16:30:00-05:00'
+    PaginaEventos:
+      type: object
+      required:
+      - datos
+      - pagina
+      - limite
+      - total
+      - totalPaginas
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evento'
+        pagina:
+          type: integer
+          minimum: 1
+          example: 1
+        limite:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 10
+        total:
+          type: integer
+          minimum: 0
+          description: Número total de eventos que coinciden con los filtros.
+          example: 1
+        totalPaginas:
+          type: integer
+          minimum: 0
+          description: Techo de total dividido entre limite; 0 si no hay coincidencias.
+          example: 1
+    Error:
+      type: object
+      required:
+      - codigo
+      - mensaje
+      - detalles
+      - trazaId
+      properties:
+        codigo:
+          type: string
+          example: SOLICITUD_INVALIDA
+        mensaje:
+          type: string
+          example: Revise los parámetros de la solicitud.
+        detalles:
+          type: array
+          items:
+            type: object
+            required:
+            - campo
+            - mensaje
+            properties:
+              campo:
+                type: string
+                example: pagina
+              mensaje:
+                type: string
+                example: Debe ser un entero mayor o igual que 1.
+        trazaId:
+          type: string
+          format: uuid
+          description: Identificador de seguimiento; no contiene datos personales.
+          example: 73ef918a-4ba2-4403-9d44-e3afc281c001
+    DatosBorrador:
+      type: object
+      additionalProperties: false
+      required:
+      - titulo
+      properties:
+        titulo:
+          $ref: '#/components/schemas/DatosEvento/properties/titulo'
+        descripcion:
+          $ref: '#/components/schemas/DatosEvento/properties/descripcion'
+        fechaInicio:
+          $ref: '#/components/schemas/DatosEvento/properties/fechaInicio'
+        fechaFin:
+          $ref: '#/components/schemas/DatosEvento/properties/fechaFin'
+        lugar:
+          $ref: '#/components/schemas/DatosEvento/properties/lugar'
+        aforo:
+          $ref: '#/components/schemas/DatosEvento/properties/aforo'
+        correoContacto:
+          type: string
+          format: email
+          maxLength: 254
+          example: organizacion@example.com
+      description: Contenido editable. Se exige título; el resto puede completarse durante la preparación. No admite
+        id, propietarioId, estado ni actualizadoEn. Las fechas se comparan en el servidor.
+    EliminacionBorrador:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - mensaje
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 25
+        mensaje:
+          type: string
+          example: Borrador eliminado correctamente.
+  responses:
+    SolicitudInvalida:
+      description: Parámetros inválidos o intervalo de fechas inconsistente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: SOLICITUD_INVALIDA
+            mensaje: Revise los parámetros de la solicitud.
+            detalles:
+            - campo: pagina
+              mensaje: Debe ser un entero mayor o igual que 1.
+            trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c001
+    ErrorInterno:
+      description: Error inesperado del servidor, sin detalles internos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: ERROR_INTERNO
+            mensaje: No fue posible completar la solicitud.
+            detalles: []
+            trazaId: 73ef918a-4ba2-4403-9d44-e3afc281c006

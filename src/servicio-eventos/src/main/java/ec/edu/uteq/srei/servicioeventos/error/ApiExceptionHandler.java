@@ -31,6 +31,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return respuesta(HttpStatus.NOT_FOUND, "No se encontró el evento aprobado solicitado.", request);
     }
 
+    @ExceptionHandler(RecursoNoEncontrado.class)
+    public ResponseEntity<Object> recursoNoEncontrado(RecursoNoEncontrado ex, WebRequest request) {
+        return respuesta(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
     public ResponseEntity<Object> baseNoDisponible(WebRequest request) {
         return respuesta(HttpStatus.SERVICE_UNAVAILABLE, "La base de eventos no está disponible temporalmente.", request);

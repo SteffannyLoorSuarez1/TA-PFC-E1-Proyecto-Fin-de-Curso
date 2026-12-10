@@ -1,0 +1,110 @@
+package ec.edu.uteq.srei.servicioeventos;
+
+import ec.edu.uteq.srei.servicioeventos.model.Borrador;
+import ec.edu.uteq.srei.servicioeventos.repository.BorradorRepository;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import java.nio.charset.StandardCharsets;
+import java.time.*;
+import java.util.*;
+import javax.crypto.SecretKey;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.bind.annotation.*;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties="seguridad.jwt.secreto=clave-ficticia-exclusiva-de-pruebas-no-usar-en-despliegue")
+@AutoConfigureMockMvc
+@Import(BasePeU2Tests.RecursoDePrueba.class)
+@Testcontainers
+class BasePeU2Tests {
+    // Clave sintetica para fixtures, no es la clave del entorno local.
+    static final String SECRETO="clave-ficticia-exclusiva-de-pruebas-no-usar-en-despliegue";
+    @Container static final PostgreSQLContainer postgres=new PostgreSQLContainer("postgres:18-alpine");
+    @DynamicPropertySource static void database(DynamicPropertyRegistry r) {
+        r.add("spring.datasource.url",postgres::getJdbcUrl);
+        r.add("spring.datasource.username",postgres::getUsername);
+        r.add("spring.datasource.password",postgres::getPassword);
+    }
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired BorradorRepository borradores;
+
+    String token(String rol, Instant expira, String secreto, String tipo) {
+        SecretKey key=Keys.hmacShaKeyFor(secreto.getBytes(StandardCharsets.UTF_8));
+        var b=Jwts.builder().subject("11111111-1111-4111-8111-111111111111")
+            .claim("rol",rol).expiration(Date.from(expira));
+        if(tipo!=null)b.claim("tipo",tipo);
+        return b.signWith(key,Jwts.SIG.HS256).compact();
+    }
+    String acceso(String rol) {return token(rol,Instant.now().plusSeconds(300),SECRETO,null);}
+
+    @Test void listadoPublicoYHealthNoNecesitanJwt() throws Exception {
+        mvc.perform(get("/api/v1/eventos")).andExpect(status().isOk());
+        mvc.perform(get("/actuator/health")).andExpect(status().isOk());
+    }
+    @Test void conservaDetallePublicoDeAprobadosParaConsultaInternaDeE2() throws Exception {
+        long id=jdbc.queryForObject("INSERT INTO eventos(nombre,descripcion,fecha_inicio,fecha_fin,ubicacion,aforo,estado,dato_prueba) "
+                +"VALUES ('Fixture E2','Lectura interna','2026-12-15T09:00:00-05:00','2026-12-15T10:00:00-05:00','Lugar ficticio',20,'APROBADO',true) RETURNING id",Long.class);
+        mvc.perform(get("/api/v1/eventos/"+id)).andExpect(status().isOk()).andExpect(jsonPath("$.nombre").value("Fixture E2"));
+        mvc.perform(get("/api/v1/eventos/999999999")).andExpect(status().isNotFound());
+    }
+    @Test void cabecerasSuplantadasNoSustituyenToken() throws Exception {
+        mvc.perform(post("/api/v1/borradores").header("X-Usuario-Id","otro").header("X-Usuario-Rol","DOCENTE"))
+          .andExpect(status().isUnauthorized()).andExpect(header().string("WWW-Authenticate","Bearer"))
+          .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+          .andExpect(jsonPath("$.status").value(401)).andExpect(jsonPath("$.instance").value("/api/v1/borradores"));
+    }
+    @Test void rechazaFirmaIncorrectaExpiracionYTokenDeRefresco() throws Exception {
+        for(String t:List.of("invalido",token("DOCENTE",Instant.now().minusSeconds(60),SECRETO,null),
+                token("DOCENTE",Instant.now().plusSeconds(300),"otra-clave-ficticia-de-pruebas-con-al-menos-32-bytes",null),
+                token("DOCENTE",Instant.now().plusSeconds(300),SECRETO,"refresh"))) {
+            mvc.perform(post("/api/v1/borradores").header("Authorization","Bearer "+t)).andExpect(status().isUnauthorized());
+        }
+    }
+    @Test void docenteTieneIdentidadFirmadaYAsistenteNoPuedeCrear() throws Exception {
+        mvc.perform(post("/api/v1/borradores").header("Authorization","Bearer "+acceso("DOCENTE"))
+                .header("X-Usuario-Id","suplantacion").header("X-Usuario-Rol","COORDINADOR"))
+          .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("11111111-1111-4111-8111-111111111111"));
+        mvc.perform(post("/api/v1/borradores").header("Authorization","Bearer "+acceso("ASISTENTE")))
+          .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value(403));
+    }
+    @Test void modificacionExigeCoordinador() throws Exception {
+        mvc.perform(put("/api/v1/eventos/101").header("Authorization","Bearer "+acceso("DOCENTE")))
+          .andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/eventos/101").header("Authorization","Bearer "+acceso("COORDINADOR")))
+          .andExpect(status().isOk());
+    }
+    @Test void repositorioConservaPropiedadYClaveIdempotente() {
+        long tipo=jdbc.queryForObject("INSERT INTO tipos_evento(nombre) VALUES ('Fixture sintetico') RETURNING id",Long.class);
+        long lugar=jdbc.queryForObject("INSERT INTO lugares(nombre,tipo_espacio) VALUES ('Lugar ficticio','CERRADO') RETURNING id",Long.class);
+        UUID owner=UUID.randomUUID(),key=UUID.randomUUID();
+        Borrador b=borradores.saveAndFlush(new Borrador(owner,key,"a".repeat(64),"Titulo ficticio","Descripcion fixture",tipo,lugar,
+                LocalDate.of(2026,12,15),LocalTime.of(9,0),LocalTime.of(10,0),20,"fixture@example.com"));
+        assertThat(b.getFechaCreacion()).isNotNull();
+        assertThat(borradores.findByIdAndPropietarioId(b.getId(),UUID.randomUUID())).isEmpty();
+        assertThat(borradores.findByIdAndPropietarioId(b.getId(),owner)).isPresent();
+        assertThat(borradores.findByPropietarioIdAndIdempotencyKey(owner,key)).get().extracting(Borrador::getId).isEqualTo(b.getId());
+        assertThatThrownBy(()->borradores.saveAndFlush(new Borrador(owner,key,"a".repeat(64),"Duplicado","Descripcion fixture",tipo,lugar,
+                LocalDate.of(2026,12,15),LocalTime.of(9,0),LocalTime.of(10,0),20,"fixture@example.com")))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+    }
+
+    // Controladores SOLO del contexto de prueba: no implementan endpoints de otros integrantes.
+    @RestController static class RecursoDePrueba {
+        @PostMapping("/api/v1/borradores") Map<String,String> identidad(java.security.Principal p) {return Map.of("id",p.getName());}
+        @PutMapping("/api/v1/eventos/{id}") Map<String,String> modificar() {return Map.of("estado","fixture");}
+    }
+}

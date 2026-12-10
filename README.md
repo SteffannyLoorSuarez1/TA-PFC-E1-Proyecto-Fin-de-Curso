@@ -9,7 +9,7 @@ Esta sección corresponde a la práctica de la Semana 7. Conserva las secciones 
 
 Equipo de esta actividad: Jordan Josué Loor Suárez, Washington Germán Apunte Pazmiño y César Abrahan Macías Vásquez. Cierre: 12 de diciembre de 2026 a las 23:59, Ecuador.
 
-El servicio de eventos conserva por ahora su implementación de consultas de E2. La implementación de escritura requiere resolver la diferencia entre el contrato del taller en `docs/api/openapi.yaml` y la evolución E2 en `api/openapi.yaml`; esta sección no afirma cumplimiento técnico de PE-U2.
+La referencia de PE-U2 es el [contrato grupal FORM-TL-03 v1.0.0](docs/api/openapi.yaml), procedente de [PFC-SREI-API-ALM, commit ad337d7](https://github.com/Washinton-Apunte/PFC-SREI-API-ALM/commit/ad337d724f0a38d08d24c791b2275e51840d4acb). Incluye GET /api/v1/eventos, POST /api/v1/borradores y PUT /api/v1/eventos/{id}. Los contratos de E2 y GA-TL-04 se conservan como antecedentes, con su procedencia separada.
 
 ### Configuración local y monitoreo
 
@@ -52,21 +52,21 @@ Estos enlaces identifican la preparación individual y permiten consultar
 sus fechas y autoría en el repositorio de origen. La posterior incorporación
 al PFC se registra como transferencia documental.
 
-- [Contrato del taller](docs/api/openapi.yaml).
-- [Colección Postman](docs/api/SREI.postman_collection.json) y
-  [entorno](docs/api/SREI.postman_environment.json).
-- [Captura de Swagger con fecha y hora](docs/api/validacion-swagger.png).
+- [Contrato del taller](individual/jordan-loor/ga-tl-04-api/openapi.yaml).
+- [Colección Postman](individual/jordan-loor/ga-tl-04-api/SREI.postman_collection.json) y
+  [entorno](individual/jordan-loor/ga-tl-04-api/SREI.postman_environment.json).
+- [Captura de Swagger con fecha y hora](individual/jordan-loor/ga-tl-04-api/validacion-swagger.png).
 - [Documento técnico de dos páginas](docs/ga-tl-04.pdf) y
   [fuente LaTeX](docs/ga-tl-04.tex).
 - [Carátula SGA con enlace al PFC](docs/caratula-ga-tl-04.pdf).
-- [Detalle y verificación de procedencia](docs/api/README.md).
+- [Detalle y verificación de procedencia](individual/jordan-loor/ga-tl-04-api/README.md).
 
 La transferencia se integró mediante el [PR #22](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/pull/22)
 el 4 de diciembre de 2026 a las 23:28:19 (Ecuador), con el commit
 [`9b6f611`](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/9b6f61195d082065e907d2815061558e706e5ad2).
-`docs/api/openapi.yaml` conserva el taller 0.2.0 y su evidencia original;
+`individual/jordan-loor/ga-tl-04-api/openapi.yaml` conserva el taller 0.2.0 y su evidencia original;
 `api/openapi.yaml` contiene la evolución para E2. Sus diferencias y el orden
-de compilación del informe del taller se explican en [docs/api/README.md](docs/api/README.md).
+de compilación del informe del taller se explican en [individual/jordan-loor/ga-tl-04-api/README.md](individual/jordan-loor/ga-tl-04-api/README.md).
 
 ## Datos de la entrega
 
