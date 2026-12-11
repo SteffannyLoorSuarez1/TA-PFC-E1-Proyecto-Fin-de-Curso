@@ -53,6 +53,14 @@ class BasePeU2Tests {
     }
     String acceso(String rol) {return token(rol,Instant.now().plusSeconds(300),SECRETO,null);}
 
+    private String cuerpoBorrador(String titulo, long tipoEventoId, long lugarId, Integer aforo) {
+        return """
+                {"titulo":"%s","descripcion":"Jornada academica de prueba",
+                 "tipoEventoId":%d,"lugarId":%d,"fecha":"2026-12-20","horaInicio":"09:00",
+                 "horaFin":"11:00","aforo":%s,"responsableCorreo":"docente@uteq.edu.ec"}"""
+                .formatted(titulo,tipoEventoId,lugarId,aforo==null?"null":aforo);
+    }
+
     @Test void listadoPublicoYHealthNoNecesitanJwt() throws Exception {
         mvc.perform(get("/api/v1/eventos")).andExpect(status().isOk());
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
@@ -118,6 +126,62 @@ class BasePeU2Tests {
                 .header("Idempotency-Key",UUID.randomUUID().toString())
                 .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
           .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value(403));
+    }
+    @Test void rechazaTipoEventoInexistenteCon404() throws Exception {
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+acceso("DOCENTE"))
+                .header("Idempotency-Key",UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpoBorrador("Tipo inexistente",999999L,1L,null)))
+          .andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404));
+    }
+    @Test void rechazaLugarInexistenteCon404() throws Exception {
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+acceso("DOCENTE"))
+                .header("Idempotency-Key",UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpoBorrador("Lugar inexistente",1L,999999L,null)))
+          .andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404));
+    }
+    @Test void validaReglaDeAforoSegunTipoDeEspacioCon400() throws Exception {
+        String tokenDocente=acceso("DOCENTE");
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+tokenDocente)
+                .header("Idempotency-Key",UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpoBorrador("Espacio abierto con aforo",1L,1L,50)))
+          .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
+          .andExpect(jsonPath("$.errores[0].campo").value("aforo"));
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+tokenDocente)
+                .header("Idempotency-Key",UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpoBorrador("Espacio cerrado sin aforo",1L,3L,null)))
+          .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
+          .andExpect(jsonPath("$.errores[0].campo").value("aforo"));
+    }
+    @Test void rechazaFaltaDeIdempotencyKeyYClaveRepetidaConDistintoCuerpoCon400() throws Exception {
+        String tokenDocente=acceso("DOCENTE");
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+tokenDocente)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpoBorrador("Sin clave idempotencia",1L,1L,null)))
+          .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
+          .andExpect(jsonPath("$.errores[0].campo").value("Idempotency-Key"));
+        String claveRepetida=UUID.randomUUID().toString();
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+tokenDocente)
+                .header("Idempotency-Key",claveRepetida)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpoBorrador("Borrador original idempotencia",1L,1L,null)))
+          .andExpect(status().isCreated());
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+tokenDocente)
+                .header("Idempotency-Key",claveRepetida)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpoBorrador("Borrador modificado idempotencia",1L,1L,null)))
+          .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400))
+          .andExpect(jsonPath("$.errores[0].campo").value("Idempotency-Key"));
     }
     @Test void modificacionExigeCoordinador() throws Exception {
         mvc.perform(put("/api/v1/eventos/101").header("Authorization","Bearer "+acceso("DOCENTE")))
