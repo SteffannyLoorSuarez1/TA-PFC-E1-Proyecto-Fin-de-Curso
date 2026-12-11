@@ -40,6 +40,21 @@ public class Evento {
     public OffsetDateTime getFechaPublicacion() { return fechaPublicacion; }
     public OffsetDateTime getFechaActualizacion() { return fechaActualizacion; }
 
+    public void actualizarPublicacion(String titulo, String descripcion, Long tipoEventoId,
+            Long lugarId, String ubicacion, OffsetDateTime fechaInicio, OffsetDateTime fechaFin,
+            Integer aforo, String responsableCorreo, OffsetDateTime fechaActualizacion) {
+        this.nombre = titulo;
+        this.descripcion = descripcion;
+        this.tipoEventoId = tipoEventoId;
+        this.lugarId = lugarId;
+        this.ubicacion = ubicacion;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.aforo = aforo;
+        this.responsableCorreo = responsableCorreo;
+        this.fechaActualizacion = fechaActualizacion;
+    }
+
     protected Evento() { }
 
     public Long getId() { return id; }
