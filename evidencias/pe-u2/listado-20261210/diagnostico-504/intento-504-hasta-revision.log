@@ -1,0 +1,36 @@
+**********************
+PowerShell transcript start
+Start time: 20261210204210
+Username: JORDAN\Jordan
+RunAs User: JORDAN\Jordan
+Configuration Name: 
+Machine: JORDAN (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1209-1414-0_26.1209.1414.0_x64__3k8sg7r9htsxt\dependencies\native\powershell\pwsh.exe -NoExit -File .\.ensayos\captura_http_peu2.ps1
+Process ID: 11684
+PSVersion: 7.7.0
+PSEdition: Core
+GitCommitId: 7.7.0
+OS: Microsoft Windows 10.0.26300
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+PE-U2 | Comprobacion HTTP local | Jordan Loor
+Usuario: jordan\jordan | Equipo: JORDAN
+Fecha y hora: 2026-12-10 20:42:10 -05:00 | Zona: SA Pacific Standard Time
+Acceso por Gateway http://127.0.0.1:18000 | Solicitudes sin token
+
+GET /api/v1/eventos?pagina=1&tamano=10
+HTTP 504 | Esperado 200 | application/problem+json
+{"detail":"El servicio eventos excedio el tiempo de espera.","instance":"/fallback/eventos","status":504,"title":"Gateway Timeout","type":"about:blank"}
+PS>TerminatingError(): "Estado HTTP diferente al esperado."
+Estado HTTP diferente al esperado.
+Exception: C:\Users\jhosu\OneDrive\Desktop\Aplicaciones Distribuidas\GrupoALM\GA-SUM-03-PE-U2\PFC-SREI\.ensayos\captura_http_peu2.ps1:27:58
+Line |
+  27 |  … de -ne $caso.Esperado) { throw 'Estado HTTP diferente al esperado.' }
+     |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Estado HTTP diferente al esperado.
+
+PS C:\Users\jhosu\OneDrive\Desktop\Aplicaciones Distribuidas\GrupoALM\GA-SUM-03-PE-U2\PFC-SREI> cls

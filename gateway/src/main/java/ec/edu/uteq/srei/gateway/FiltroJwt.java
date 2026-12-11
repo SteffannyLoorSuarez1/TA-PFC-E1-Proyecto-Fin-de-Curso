@@ -43,7 +43,9 @@ public class FiltroJwt implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String ruta = exchange.getRequest().getPath().value();
 
-        if (RUTAS_PUBLICAS.contains(ruta)) {
+        if (RUTAS_PUBLICAS.contains(ruta)
+                || (exchange.getRequest().getMethod() == org.springframework.http.HttpMethod.GET
+                    && ruta.equals("/api/v1/eventos"))) {
             ServerHttpRequest requestLimpia = exchange.getRequest()
                     .mutate()
                     .headers(headers -> {

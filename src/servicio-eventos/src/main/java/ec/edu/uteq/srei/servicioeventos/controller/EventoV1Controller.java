@@ -11,11 +11,10 @@ public class EventoV1Controller {
     public EventoV1Controller(EventoService service) { this.service = service; }
 
     @GetMapping
-    public PaginaEventos listar(@RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "id,asc") String sort,
-            @RequestParam(required = false) String desde, @RequestParam(required = false) String hasta) {
-        return service.listar(page, size, sort, desde, hasta);
+    public EventosPaginadosRespuesta listar(@RequestParam(defaultValue = "1") int pagina,
+            @RequestParam(defaultValue = "10") int tamano,
+            @RequestParam(required = false) String fecha) {
+        return service.listarPublicados(pagina, tamano, fecha);
     }
 
     @GetMapping("/{id}")
