@@ -27,3 +27,6 @@ __pycache__/
 
 # Registros reales citados por las evidencias de PE-U2.
 !evidencias/pe-u2/**/*.log
+
+# Registros originales de B3; los ensayos siguen excluidos.
+!data/b3-*/*.log

@@ -1,0 +1,190 @@
+name: srei-pe-u2-alm
+
+services:
+  db-eventos:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${EVENTOS_DB_NAME}
+      POSTGRES_USER: ${EVENTOS_DB_USER}
+      POSTGRES_PASSWORD: ${EVENTOS_DB_PASSWORD}
+    volumes:
+      - datos-eventos:/var/lib/postgresql
+    networks:
+      - red-eventos
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  db-usuarios:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${USUARIOS_DB_NAME}
+      POSTGRES_USER: ${USUARIOS_DB_USER}
+      POSTGRES_PASSWORD: ${USUARIOS_DB_PASSWORD}
+    volumes:
+      - datos-usuarios:/var/lib/postgresql
+    networks:
+      - red-usuarios
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  db-consulta:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${CONSULTA_DB_NAME}
+      POSTGRES_USER: ${CONSULTA_DB_USER}
+      POSTGRES_PASSWORD: ${CONSULTA_DB_PASSWORD}
+    volumes:
+      - datos-consulta:/var/lib/postgresql
+    networks:
+      - red-consulta
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  servicio-usuarios:
+    build: ./src/servicio-usuarios
+    restart: unless-stopped
+    environment:
+      USUARIOS_DB_HOST: db-usuarios
+      USUARIOS_DB_PORT: 5432
+      USUARIOS_DB_NAME: ${USUARIOS_DB_NAME}
+      USUARIOS_DB_USER: ${USUARIOS_DB_USER}
+      USUARIOS_DB_PASSWORD: ${USUARIOS_DB_PASSWORD}
+      JWT_SECRETO: ${JWT_SECRETO}
+    expose:
+      - "8082"
+    depends_on:
+      db-usuarios:
+        condition: service_healthy
+    networks:
+      - red-usuarios
+      - red-servicios
+
+  servicio-eventos:
+    build: ./src/servicio-eventos
+    restart: unless-stopped
+    environment:
+      EVENTOS_DB_HOST: db-eventos
+      EVENTOS_DB_PORT: 5432
+      EVENTOS_DB_NAME: ${EVENTOS_DB_NAME}
+      EVENTOS_DB_USER: ${EVENTOS_DB_USER}
+      EVENTOS_DB_PASSWORD: ${EVENTOS_DB_PASSWORD}
+      JWT_SECRETO: ${JWT_SECRETO}
+      SPRING_PROFILES_ACTIVE: poc
+    expose:
+      - "8080"
+    depends_on:
+      db-eventos:
+        condition: service_healthy
+    networks:
+      - red-eventos
+      - red-servicios
+
+  servicio-consulta:
+    build: ./src/servicio-consulta
+    restart: unless-stopped
+    environment:
+      SERVICIO_EVENTOS_URL: http://servicio-eventos:8080
+      CONSULTA_DB_HOST: db-consulta
+      CONSULTA_DB_PORT: 5432
+      CONSULTA_DB_NAME: ${CONSULTA_DB_NAME}
+      CONSULTA_DB_USER: ${CONSULTA_DB_USER}
+      CONSULTA_DB_PASSWORD: ${CONSULTA_DB_PASSWORD}
+    expose:
+      - "8081"
+    depends_on:
+      db-consulta:
+        condition: service_healthy
+      servicio-eventos:
+        condition: service_healthy
+    networks:
+      - red-consulta
+      - red-servicios
+
+  balanceador-eventos:
+    image: nginx:1.30.9-alpine
+    restart: unless-stopped
+    volumes:
+      - ./nginx/eventos.conf:/etc/nginx/nginx.conf:ro
+    expose:
+      - "8088"
+    depends_on:
+      servicio-eventos:
+        condition: service_healthy
+    networks:
+      - red-servicios
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8088/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
+    environment:
+      JWT_SECRETO: ${JWT_SECRETO}
+      URI_SERVICIO_USUARIOS: http://servicio-usuarios:8082
+      URI_SERVICIO_EVENTOS: http://balanceador-eventos:8088
+      URI_SERVICIO_CONSULTA: http://servicio-consulta:8081
+    depends_on:
+      servicio-usuarios:
+        condition: service_healthy
+      balanceador-eventos:
+        condition: service_healthy
+      servicio-consulta:
+        condition: service_healthy
+    networks:
+      - red-servicios
+      - red-publica
+
+
+  portainer:
+    image: portainer/portainer-ce:2.39.4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORTAINER_PORT:-9443}:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - datos-portainer:/data
+    networks:
+      - red-publica
+
+networks:
+  red-publica:
+    driver: bridge
+  red-servicios:
+    driver: bridge
+    internal: true
+  red-eventos:
+    driver: bridge
+    internal: true
+  red-usuarios:
+    driver: bridge
+    internal: true
+  red-consulta:
+    driver: bridge
+    internal: true
+
+volumes:
+  datos-eventos:
+  datos-usuarios:
+  datos-consulta:
+  datos-portainer:

@@ -1,0 +1,1 @@
+B3 completo: tres repeticiones por escenario, 500 solicitudes y 20 clientes.

@@ -1,0 +1,492 @@
+{
+  "rama_examinada": "jordan-loor/pe-u2-implementacion",
+  "main_sha": "adf08a69c5b0412fec70647ad85e8985b7b47223",
+  "cambios": [
+    {
+      "sha": "83082dc80f718f25f4760321137d72f9999fb6ca",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: GA-SUM-03 PE-U2 preparar monitoreo, experimentos B1 y B2 y análisis",
+      "archivos": [
+        ".env.example",
+        ".gitignore",
+        "README.md",
+        "analysis/analizar_b1.py",
+        "analysis/requirements.txt",
+        "docker-compose.yml",
+        "experimentos/B1_PROTOCOLO.md",
+        "experimentos/B2_PROTOCOLO.md",
+        "experimentos/b1/Dockerfile.multi",
+        "experimentos/b1/Dockerfile.single",
+        "experimentos/b1/SaludB1.java",
+        "experimentos/b1_imagenes.py",
+        "experimentos/b2_recuperacion.py",
+        "experimentos/sellar_csv.py"
+      ]
+    },
+    {
+      "sha": "763587c7b8f0b33a5fdddf18ebe0c973263d9287",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Fijé las versiones exactas de las imágenes base en el Dockerfile de servicio-eventos para que el build sea reproducible",
+      "archivos": [
+        "src/servicio-eventos/Dockerfile"
+      ]
+    },
+    {
+      "sha": "f20c6ccbe66193745dde30279631c1ac5705056b",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: GA-SUM-03 PE-U2 incorporar JWT, persistencia y contrato",
+      "archivos": [
+        ".gitattributes",
+        ".gitignore",
+        "BITACORA.md",
+        "README.md",
+        "docker-compose.yml",
+        "docs/api/README.md",
+        "docs/api/openapi.yaml",
+        "docs/api/procedencia-form-tl-03.json",
+        "evidencias/pe-u2/base-seguridad-20261209/SHA256SUMS",
+        "evidencias/pe-u2/base-seguridad-20261209/arranque.log",
+        "evidencias/pe-u2/base-seguridad-20261209/build.log",
+        "evidencias/pe-u2/base-seguridad-20261209/comprobaciones.json",
+        "evidencias/pe-u2/base-seguridad-20261209/estado-contenedores.jsonl",
+        "evidencias/pe-u2/base-seguridad-20261209/procedencia.json",
+        "evidencias/pe-u2/base-seguridad-20261209/pruebas-maven.log",
+        "evidencias/pe-u2/preparacion-20261208/1-multi-arranque.log",
+        "evidencias/pe-u2/preparacion-20261208/1-multi-con_cache_cambio.log",
+        "evidencias/pe-u2/preparacion-20261208/1-multi-sin_cache.log",
+        "evidencias/pe-u2/preparacion-20261208/1-single-arranque.log",
+        "evidencias/pe-u2/preparacion-20261208/1-single-con_cache_cambio.log",
+        "evidencias/pe-u2/preparacion-20261208/1-single-sin_cache.log",
+        "evidencias/pe-u2/preparacion-20261208/COMPLETADO.txt",
+        "evidencias/pe-u2/preparacion-20261208/SHA256SUMS",
+        "evidencias/pe-u2/preparacion-20261208/b1.csv",
+        "evidencias/pe-u2/preparacion-20261208/entorno.json",
+        "evidencias/pe-u2/preparacion-20261208/graficos-ensayo/b1_arranque.png",
+        "evidencias/pe-u2/preparacion-20261208/graficos-ensayo/b1_con_cache_cambio.png",
+        "evidencias/pe-u2/preparacion-20261208/graficos-ensayo/b1_sin_cache.png",
+        "evidencias/pe-u2/preparacion-20261208/graficos-ensayo/b1_tamano.png",
+        "evidencias/pe-u2/preparacion-20261208/graficos-ensayo/procedencia.json",
+        "evidencias/pe-u2/preparacion-20261208/graficos-ensayo/resumen_b1.csv",
+        "evidencias/pe-u2/preparacion-20261208/graficos-ensayo/tabla_b1.tex",
+        "evidencias/pe-u2/preparacion-20261208/plantillas/Dockerfile.multi",
+        "evidencias/pe-u2/preparacion-20261208/plantillas/Dockerfile.single",
+        "evidencias/pe-u2/preparacion-20261208/plantillas/SaludB1.java",
+        "evidencias/pe-u2/preparacion-20261208/procedencia-retrospectiva.json",
+        "individual/jordan-loor/ga-tl-04-api/README.md",
+        "individual/jordan-loor/ga-tl-04-api/SREI.postman_collection.json",
+        "individual/jordan-loor/ga-tl-04-api/SREI.postman_environment.json",
+        "individual/jordan-loor/ga-tl-04-api/openapi.yaml",
+        "individual/jordan-loor/ga-tl-04-api/procedencia-transferencia.json",
+        "individual/jordan-loor/ga-tl-04-api/validacion-local.json",
+        "individual/jordan-loor/ga-tl-04-api/validacion-swagger.png",
+        "src/servicio-eventos/.env.example",
+        "src/servicio-eventos/README.md",
+        "src/servicio-eventos/compose.poc.yml",
+        "src/servicio-eventos/pom.xml",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Borrador.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/repository/BorradorRepository.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/security/FiltroJwtServicio.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/security/UsuarioAutenticado.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/security/ValidadorJwt.java",
+        "src/servicio-eventos/src/main/resources/application.properties",
+        "src/servicio-eventos/src/main/resources/db/migration/V3__base_borradores.sql",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ServicioEventosApplicationTests.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/SinDatosPocTests.java"
+      ]
+    },
+    {
+      "sha": "a7721f9be95bd35c5ebea0acb6de40e97cdbfad6",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué la entidad TipoEvento para mapear la tabla tipos_evento y permitir que el POST valide si el tipo de evento existe antes de crear un borrador",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/TipoEvento.java"
+      ]
+    },
+    {
+      "sha": "0fdb210f7f5df1cb34b59a7927f856e12e0354be",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué el repositorio TipoEventoRepository para consultar por identificador en la tabla tipos_evento y verificar si el tipo de evento existe antes de guardar un borrador",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/repository/TipoEventoRepository.java"
+      ]
+    },
+    {
+      "sha": "6f34c19d31f2b82f8e5d7e69a2fb64c486b53e83",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué la entidad Lugar para mapear la tabla lugares y su columna tipo_espacio para distinguir si el espacio es abierto o cerrado",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Lugar.java"
+      ]
+    },
+    {
+      "sha": "8f8cc6240f8d4159593cffa737113f9ca86fbc09",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué el repositorio LugarRepository para consultar el lugar por identificador y verificar su tipo de espacio para validar la regla del aforo en el POST",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/repository/LugarRepository.java"
+      ]
+    },
+    {
+      "sha": "77a1a86e9753ee18ef2a497ee2d7b51ee23e0721",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué el DTO BorradorSolicitud para recibir en el POST el título, descripción, tipo de evento, lugar, fecha, horario, aforo y correo del responsable",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/BorradorSolicitud.java"
+      ]
+    },
+    {
+      "sha": "0e7682eff5767e8acbebc409e67041668645eebc",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué el record BorradorRespuesta para retornar los datos del borrador más su id y fechaCreacion",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/BorradorRespuesta.java"
+      ]
+    },
+    {
+      "sha": "9b4be9b4c5b0001c710b8d2eeb2be79294633e48",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué la excepción RecursoNoEncontrado para lanzarla cuando no existe el tipo de evento o el lugar en el POST",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/RecursoNoEncontrado.java"
+      ]
+    },
+    {
+      "sha": "98f1666751d766a0b9377c7027b2dd7ceaa93cee",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué el método en ApiExceptionHandler para que el manejador convierta RecursoNoEncontrado en un 404",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/ApiExceptionHandler.java"
+      ]
+    },
+    {
+      "sha": "6380f783a75d83d656d6e917f922008ca6f37aa7",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué BorradorService para manejar la validación de campos, existencia en catálogos e idempotencia al crear borradores",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/service/BorradorService.java"
+      ]
+    },
+    {
+      "sha": "d6cbdd2f97adf273b380b74f3a241c582a2f5752",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué BorradorController para el endpoint POST /api/v1/borradores, respondiendo 201 con Location cuando es nuevo y 200 si la solicitud es repetida",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/controller/BorradorController.java"
+      ]
+    },
+    {
+      "sha": "fe3d7d4eaa702cbbd94e3b194a6b48fde9b88c7d",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué la migración V10 con los datos iniciales de tipos de evento y lugares",
+      "archivos": [
+        "src/servicio-eventos/src/main/resources/db/migration/V10__datos_tipos_y_lugares.sql"
+      ]
+    },
+    {
+      "sha": "8e7fed503fc94efac7e5b514cf887cdf8334f17c",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Ajusté fechaCreacion en BorradorRespuesta truncándola a microsegundos para igualar la precisión de PostgreSQL entre 201 y 200",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/BorradorRespuesta.java"
+      ]
+    },
+    {
+      "sha": "04ea9f5c363c1d30ae7634898fe415af148dc342",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Modifiqué b1_imagenes.py para que el comentario experimental incluya la variante, repetición y sesión, evitando que la segunda build reutilice capas en caché de la primera y falsee la medición con cambio",
+      "archivos": [
+        "experimentos/b1_imagenes.py"
+      ]
+    },
+    {
+      "sha": "ddcd1d768b76807e76c06dc8ec86ca89b1d39a5c",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué los datos de la medición definitiva de B1 con 3 repeticiones en orden alterno, CSV sellado y logs de ejecución, corrida con el script ya corregido",
+      "archivos": [
+        "data/b1-washington-20261210/1-multi-arranque.log",
+        "data/b1-washington-20261210/1-multi-con_cache_cambio.log",
+        "data/b1-washington-20261210/1-multi-sin_cache.log",
+        "data/b1-washington-20261210/1-single-arranque.log",
+        "data/b1-washington-20261210/1-single-con_cache_cambio.log",
+        "data/b1-washington-20261210/1-single-sin_cache.log",
+        "data/b1-washington-20261210/2-multi-arranque.log",
+        "data/b1-washington-20261210/2-multi-con_cache_cambio.log",
+        "data/b1-washington-20261210/2-multi-sin_cache.log",
+        "data/b1-washington-20261210/2-single-arranque.log",
+        "data/b1-washington-20261210/2-single-con_cache_cambio.log",
+        "data/b1-washington-20261210/2-single-sin_cache.log",
+        "data/b1-washington-20261210/3-multi-arranque.log",
+        "data/b1-washington-20261210/3-multi-con_cache_cambio.log",
+        "data/b1-washington-20261210/3-multi-sin_cache.log",
+        "data/b1-washington-20261210/3-single-arranque.log",
+        "data/b1-washington-20261210/3-single-con_cache_cambio.log",
+        "data/b1-washington-20261210/3-single-sin_cache.log",
+        "data/b1-washington-20261210/COMPLETADO.txt",
+        "data/b1-washington-20261210/SHA256SUMS",
+        "data/b1-washington-20261210/b1.csv",
+        "data/b1-washington-20261210/entorno.json",
+        "data/b1-washington-20261210/plantillas/Dockerfile.multi",
+        "data/b1-washington-20261210/plantillas/Dockerfile.single",
+        "data/b1-washington-20261210/plantillas/SaludB1.java"
+      ]
+    },
+    {
+      "sha": "6bef7b4a7fea9bbe5184780c3ae98980a9d54148",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué entorno-manual.txt con el registro manual de hardware, recursos asignados a Docker, alimentación, procesos activos y ensayos previos de la medición definitiva de B1",
+      "archivos": [
+        "data/b1-washington-20261210/entorno-manual.txt"
+      ]
+    },
+    {
+      "sha": "ab6cfd8e1ea540b4f28dacda286a1aa54ffdfa38",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué la tabla, los gráficos y el resumen generados por analizar_b1.py con matplotlib 3.11.1 sobre la sesión sellada b1-washington-20261210",
+      "archivos": [
+        "analysis/resultados-b1-washington-20261210/b1_arranque.png",
+        "analysis/resultados-b1-washington-20261210/b1_con_cache_cambio.png",
+        "analysis/resultados-b1-washington-20261210/b1_sin_cache.png",
+        "analysis/resultados-b1-washington-20261210/b1_tamano.png",
+        "analysis/resultados-b1-washington-20261210/procedencia.json",
+        "analysis/resultados-b1-washington-20261210/resumen_b1.csv",
+        "analysis/resultados-b1-washington-20261210/tabla_b1.tex"
+      ]
+    },
+    {
+      "sha": "1071f239fd0ead0487f277cfdd05e817ded7bd06",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué en BITACORA.md mis entradas del 9 y 10 de diciembre sobre la implementación del endpoint POST /api/v1/borradores y la medición definitiva con análisis del experimento B1",
+      "archivos": [
+        "BITACORA.md"
+      ]
+    },
+    {
+      "sha": "72f2e0eda2cb7f6f8edc331c4c35f7ce25988a68",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Corregí las pruebas de servicio-eventos eliminando el endpoint falso de BasePeU2Tests que chocaba con el POST real, actualizando los contadores de migraciones en SinDatosPocTests y ServicioEventosApplicationTests por la V10, y agregando las pruebas del POST /api/v1/borradores real (201 con Location para docente y 403 para asistente)",
+      "archivos": [
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ServicioEventosApplicationTests.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/SinDatosPocTests.java"
+      ]
+    },
+    {
+      "sha": "99eb1e32b8ff1da823b4c719b07d4b1bf81f3a83",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Corregí el desfase de 1 microsegundo en fechaCreacion que salió en el ensayo del demo al repetir un POST idempotente, truncando a microsegundos desde @PrePersist en Borrador (Java cortaba nanosegundos al responder mientras Postgres redondeaba al guardar), y agregué en BasePeU2Tests la prueba que repite el POST y verifica el 200 con fechaCreacion idéntica",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Borrador.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java"
+      ]
+    },
+    {
+      "sha": "ea361f813fdf8c5951efad1c7d34c4adb4b36bea",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué mis 3 capturas del despliegue local con Docker Compose, los tamaños de imagen y Portainer, junto con el JSON de procedencia y sus hashes SHA-256 en capturas-washington-PE-U2.json",
+      "archivos": [
+        "docs/fuentes/capturas-washington-PE-U2.json",
+        "evidencias/pe-u2/capturas-washington/washington-01-compose-healthy.png",
+        "evidencias/pe-u2/capturas-washington/washington-02-tamanos-imagen.png",
+        "evidencias/pe-u2/capturas-washington/washington-03-portainer-contenedores.png"
+      ]
+    },
+    {
+      "sha": "7f4e2ebf2f9f3921e739ddba6d2f94b28eba481f",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: alinear listado de eventos con el contrato de PE-U2",
+      "archivos": [
+        "BITACORA.md",
+        "evidencias/pe-u2/listado-20261210/SHA256SUMS",
+        "evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/SHA256SUMS",
+        "evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/http.log",
+        "evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/jordan-get-y-rechazo-sin-token.png",
+        "evidencias/pe-u2/listado-20261210/comprobacion.json",
+        "evidencias/pe-u2/listado-20261210/diagnostico-504/SHA256SUMS",
+        "evidencias/pe-u2/listado-20261210/diagnostico-504/SHA256SUMS-intento",
+        "evidencias/pe-u2/listado-20261210/diagnostico-504/consulta-directa.log",
+        "evidencias/pe-u2/listado-20261210/diagnostico-504/consultas-gateway.json",
+        "evidencias/pe-u2/listado-20261210/diagnostico-504/contenedores.log",
+        "evidencias/pe-u2/listado-20261210/diagnostico-504/intento-504-hasta-revision.log",
+        "evidencias/pe-u2/listado-20261210/pruebas-gateway.log",
+        "evidencias/pe-u2/listado-20261210/pruebas-servicio-eventos.log",
+        "gateway/src/main/java/ec/edu/uteq/srei/gateway/FiltroJwt.java",
+        "gateway/src/test/java/ec/edu/uteq/srei/gateway/FiltroJwtTest.java",
+        "src/servicio-eventos/README.md",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/controller/EventoV1Controller.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoListado.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoResponse.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventosPaginadosRespuesta.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/ApiExceptionHandler.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Evento.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/service/EventoService.java",
+        "src/servicio-eventos/src/main/resources/db/migration/V11__campos_publicacion_eventos.sql",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ListadoEventosPeU2Tests.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ServicioEventosApplicationTests.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/SinDatosPocTests.java"
+      ]
+    },
+    {
+      "sha": "0c9e46ca78548e13fc13e497063b0810cf80e78d",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué en BasePeU2Tests las pruebas de error del POST /api/v1/borradores (404 por tipo de evento y lugar inexistentes, 400 por regla de aforo en espacio abierto y cerrado, y 400 por falta o repetición de Idempotency-Key con distinto cuerpo), verificando en los 400 el campo exacto que falló en $.errores[0].campo",
+      "archivos": [
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java"
+      ]
+    },
+    {
+      "sha": "171b567f45082bfc6af4371a4298ae26ce24b443",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: registrar B2 y el avance del informe de PE-U2",
+      "archivos": [
+        ".gitattributes",
+        "BITACORA.md",
+        "README.md",
+        "analysis/analizar_b2.py",
+        "analysis/resultados-b2-jordan-20261211/SHA256SUMS",
+        "analysis/resultados-b2-jordan-20261211/analizador-origen.json",
+        "analysis/resultados-b2-jordan-20261211/b2_latencia_fases.png",
+        "analysis/resultados-b2-jordan-20261211/b2_recuperacion_servicio.png",
+        "analysis/resultados-b2-jordan-20261211/procedencia.json",
+        "analysis/resultados-b2-jordan-20261211/resumen_b2_fases.csv",
+        "analysis/resultados-b2-jordan-20261211/resumen_b2_recuperacion.csv",
+        "analysis/resultados-b2-jordan-20261211/tabla_b2_fases.tex",
+        "analysis/resultados-b2-jordan-20261211/tabla_b2_recuperacion.tex",
+        "data/b2-jordan-20261211-02/COMPLETADO.txt",
+        "data/b2-jordan-20261211-02/SHA256SUMS",
+        "data/b2-jordan-20261211-02/b2.csv",
+        "data/b2-jordan-20261211-02/b2_recuperacion-usado.py",
+        "data/b2-jordan-20261211-02/calentamiento.jsonl",
+        "data/b2-jordan-20261211-02/entorno-equipo.json",
+        "data/b2-jordan-20261211-02/entorno-imagenes.json",
+        "data/b2-jordan-20261211-02/entorno.json",
+        "data/b2-jordan-20261211-02/fallo-servicio-1.txt",
+        "data/b2-jordan-20261211-02/fallo-servicio-2.txt",
+        "data/b2-jordan-20261211-02/fallo-servicio-3.txt",
+        "data/b2-jordan-20261211-02/fallo-servicio-4.txt",
+        "data/b2-jordan-20261211-02/fallo-servicio-5.txt",
+        "data/b2-jordan-20261211-02/hipotesis-previa.tex",
+        "data/b2-jordan-20261211-02/http-restauracion.jsonl",
+        "docs/pe-u2-b2.pdf",
+        "docs/pe-u2-b2.tex",
+        "docs/pe-u2.pdf",
+        "docs/pe-u2.tex",
+        "docs/secciones/pe-u2-00-portada.tex",
+        "docs/secciones/pe-u2-04-contrato-implementacion.tex",
+        "docs/secciones/pe-u2-05-metodologia.tex",
+        "docs/secciones/pe-u2-06-b1-resultados.tex",
+        "docs/secciones/pe-u2-b2-protocolo.tex",
+        "docs/secciones/pe-u2-b2-resultados.tex",
+        "evidencias/pe-u2/b2-capturas-20261211-01/COMPLETADO.txt",
+        "evidencias/pe-u2/b2-capturas-20261211-01/SHA256SUMS",
+        "evidencias/pe-u2/b2-capturas-20261211-01/b2.csv",
+        "evidencias/pe-u2/b2-capturas-20261211-01/b2_recuperacion-usado.py",
+        "evidencias/pe-u2/b2-capturas-20261211-01/calentamiento.jsonl",
+        "evidencias/pe-u2/b2-capturas-20261211-01/entorno.json",
+        "evidencias/pe-u2/b2-capturas-20261211-01/hipotesis-previa.tex",
+        "evidencias/pe-u2/b2-capturas-20261211-01/http-restauracion.jsonl",
+        "evidencias/pe-u2/b2-capturas-20261211-01/jordan-01-bd-detenida.png",
+        "evidencias/pe-u2/b2-capturas-20261211-01/jordan-02-recuperacion.png",
+        "evidencias/pe-u2/b2-capturas-20261211-01/procedencia-capturas.json",
+        "evidencias/pe-u2/preparacion-b2-20261211/SHA256SUMS",
+        "evidencias/pe-u2/preparacion-b2-20261211/diagnostico-504/contenedores.log",
+        "evidencias/pe-u2/preparacion-b2-20261211/diagnostico-504/diagnosticar_gateway-usado.py",
+        "evidencias/pe-u2/preparacion-b2-20261211/diagnostico-504/directa-antes-1.log",
+        "evidencias/pe-u2/preparacion-b2-20261211/diagnostico-504/directa-antes-2.log",
+        "evidencias/pe-u2/preparacion-b2-20261211/diagnostico-504/directa-antes-3.log",
+        "evidencias/pe-u2/preparacion-b2-20261211/diagnostico-504/entorno.json",
+        "evidencias/pe-u2/preparacion-b2-20261211/diagnostico-504/peticiones.jsonl",
+        "evidencias/pe-u2/preparacion-b2-20261211/diagnostico-504/resumen.json",
+        "evidencias/pe-u2/preparacion-b2-20261211/ensayo-b2/COMPLETADO.txt",
+        "evidencias/pe-u2/preparacion-b2-20261211/ensayo-b2/b2.csv",
+        "evidencias/pe-u2/preparacion-b2-20261211/ensayo-b2/b2_recuperacion-usado.py",
+        "evidencias/pe-u2/preparacion-b2-20261211/ensayo-b2/calentamiento.jsonl",
+        "evidencias/pe-u2/preparacion-b2-20261211/ensayo-b2/entorno.json",
+        "evidencias/pe-u2/preparacion-b2-20261211/ensayo-b2/hipotesis-previa.tex",
+        "evidencias/pe-u2/preparacion-b2-20261211/ensayo-b2/http-restauracion.jsonl",
+        "evidencias/pe-u2/preparacion-b2-20261211/entorno-equipo.json",
+        "evidencias/pe-u2/preparacion-b2-20261211/procedencia.json",
+        "experimentos/B2_PROTOCOLO.md",
+        "experimentos/b2_recuperacion.py"
+      ]
+    },
+    {
+      "sha": "34e543f8839489be335ee41f3a4c612a7e79d2e3",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego controlador PUT de eventos y actualizo pruebas reales de autorizacion",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/controller/EventoEdicionController.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/EventoEdicionPeU2Tests.java"
+      ]
+    },
+    {
+      "sha": "9fdbc76c7ec989540737994a09295a3ab84a2b74",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego servicio de actualizacion de eventos publicados con validaciones y conflicto de horario",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/service/EventoEdicionService.java"
+      ]
+    },
+    {
+      "sha": "7999b5c48bf7007be30c99764bade11b709ba418",
+      "autor_git": "CesarMacias007",
+      "asunto": "Adapto actualizacion de eventos al modelo Evento y migracion V11 de main",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoRespuesta.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Evento.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/EventoPublicado.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/repository/EventoPublicadoRepository.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/repository/EventoRepository.java",
+        "src/servicio-eventos/src/main/resources/db/datos-poc/V12__evento_publicado_poc.sql",
+        "src/servicio-eventos/src/main/resources/db/migration/V11__crear_eventos_publicados.sql",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ServicioEventosApplicationTests.java"
+      ]
+    },
+    {
+      "sha": "bf8a0e8668b57fcd73d6c6f7f6720d678077a8b8",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego excepcion de conflicto de estado y su manejo en ApiExceptionHandler",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/ApiExceptionHandler.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/ConflictoEvento.java"
+      ]
+    },
+    {
+      "sha": "6949386d297ecf1618a6710adcb0b727c8f50cbb",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego DTOs de solicitud y respuesta para actualizar eventos",
+      "archivos": [
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoRespuesta.java",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoSolicitud.java"
+      ]
+    },
+    {
+      "sha": "1afaa8b48b61609e651ac5fac189f8822b5c3ada",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego script de analisis para los resultados del experimento B2",
+      "archivos": [
+        "analysis/analizar_b2.py"
+      ]
+    },
+    {
+      "sha": "241b685f185c97706c5f8ad52fd00ccee7f6660d",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego coleccion Postman de PE-U2 con los tres endpoints y pruebas basicas",
+      "archivos": [
+        "docs/api/srei-eventos.postman_collection.json"
+      ]
+    },
+    {
+      "sha": "3c3797272620c56b54caf1520e1695220d1c1775",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego entorno local de Postman con token vacio para el gateway",
+      "archivos": [
+        "docs/api/srei-local.postman_environment.json"
+      ]
+    }
+  ],
+  "analizador_cesar_origen": "1afaa8b48b61609e651ac5fac189f8822b5c3ada",
+  "head_local": "34e543f8839489be335ee41f3a4c612a7e79d2e3"
+}

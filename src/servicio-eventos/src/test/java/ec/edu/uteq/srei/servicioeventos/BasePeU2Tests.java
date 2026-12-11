@@ -192,10 +192,26 @@ class BasePeU2Tests {
           .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value(403));
     }
     @Test void modificacionExigeCoordinador() throws Exception {
-        mvc.perform(put("/api/v1/eventos/101").header("Authorization","Bearer "+acceso("DOCENTE")))
+        long tipo=jdbc.queryForObject("SELECT min(id) FROM tipos_evento",Long.class);
+        long lugar=jdbc.queryForObject("SELECT min(id) FROM lugares WHERE tipo_espacio='CERRADO'",Long.class);
+        long eventoId=jdbc.queryForObject("INSERT INTO eventos(nombre,descripcion,fecha_inicio,fecha_fin,ubicacion,aforo,estado,dato_prueba,"
+                +"propuesta_id,tipo_evento_id,lugar_id,responsable_correo,fecha_publicacion) "
+                +"VALUES ('Evento inicial','Descripcion inicial','2026-12-18T09:00:00-05:00','2026-12-18T11:00:00-05:00','Sala',50,'PUBLICADO',true,"
+                +"8,?,?,'docente@uteq.edu.ec','2026-12-01T11:00:00-05:00') RETURNING id",Long.class,tipo,lugar);
+        String cuerpo="""
+                {"titulo":"Evento actualizado","descripcion":"Nueva jornada intercultural",
+                 "tipoEventoId":%d,"lugarId":%d,"fecha":"2026-12-19","horaInicio":"10:00",
+                 "horaFin":"13:00","aforo":120,"responsableCorreo":"coordinador@uteq.edu.ec"}""".formatted(tipo,lugar);
+        mvc.perform(put("/api/v1/eventos/"+eventoId).header("Authorization","Bearer "+acceso("DOCENTE"))
+                .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
           .andExpect(status().isForbidden());
-        mvc.perform(put("/api/v1/eventos/101").header("Authorization","Bearer "+acceso("COORDINADOR")))
-          .andExpect(status().isOk());
+        mvc.perform(put("/api/v1/eventos/"+eventoId).header("Authorization","Bearer "+acceso("COORDINADOR"))
+                .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.id").value(eventoId))
+          .andExpect(jsonPath("$.titulo").value("Evento actualizado"))
+          .andExpect(jsonPath("$.estado").value("PUBLICADO"))
+          .andExpect(jsonPath("$.fechaActualizacion").isString());
     }
     @Test void repositorioConservaPropiedadYClaveIdempotente() {
         long tipo=jdbc.queryForObject("INSERT INTO tipos_evento(nombre) VALUES ('Fixture sintetico') RETURNING id",Long.class);
@@ -215,6 +231,5 @@ class BasePeU2Tests {
     // Controladores SOLO del contexto de prueba: no implementan endpoints de otros integrantes.
     @RestController static class RecursoDePrueba {
         @PostMapping("/api/v1/propuestas") Map<String,String> identidad(java.security.Principal p) {return Map.of("id",p.getName());}
-        @PutMapping("/api/v1/eventos/{id}") Map<String,String> modificar() {return Map.of("estado","fixture");}
     }
 }

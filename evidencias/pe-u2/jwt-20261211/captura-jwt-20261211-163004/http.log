@@ -1,0 +1,46 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261211163004
+Nombre de usuario: JORDAN\Jordan
+Usuario RunAs: JORDAN\Jordan
+Nombre de la configuración: 
+Máquina: JORDAN (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -File .\scripts\captura_jwt_peu2.ps1
+Id. de proceso: 972
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PE-U2 | JWT firmado y permisos | Jordan Loor
+Usuario: jordan\jordan | Equipo: JORDAN
+Fecha y hora: 2026-12-11 16:30:04 -05:00 | Zona: SA Pacific Standard Time
+Gateway: http://127.0.0.1:18000 | Cuenta sintetica ASISTENTE | Tokens ocultos
+
+Cuenta sintetica: HTTP 201 | Esperado 201
+Login del servicio-usuarios: HTTP 200 | Esperado 200
+JWT de acceso recibido por login; contenido y clave no se imprimen.
+
+POST /api/v1/borradores | Sin token
+HTTP 401 | Esperado 401 | application/problem+json
+{"type":"about:blank","title":"Unauthorized","status":401,"detail":"Se requiere un token de acceso valido.","instance":"/api/v1/borradores"}
+
+POST /api/v1/borradores | JWT valido de ASISTENTE
+HTTP 403 | Esperado 403 | application/problem+json; charset=UTF-8
+{"detail":"No tiene el rol requerido para esta operacion.","title":"Sin permiso","instance":"/api/v1/borradores","type":"https://srei.example/problemas/sin-permiso","status":403}
+
+POST /api/v1/borradores | JWT con firma alterada
+HTTP 401 | Esperado 401 | application/problem+json
+{"type":"about:blank","title":"Unauthorized","status":401,"detail":"Se requiere un token de acceso valido.","instance":"/api/v1/borradores"}
+
+Final: 2026-12-11 16:30:05 -05:00
+Evidencia: C:\Users\jhosu\OneDrive\Desktop\Aplicaciones Distribuidas\GrupoALM\GA-SUM-03-PE-U2\PFC-SREI\evidencias\pe-u2\jwt-20261211\captura-jwt-20261211-163004
+Comprobacion terminada. La salida queda visible para tomar la captura.
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261211163005
+**********************

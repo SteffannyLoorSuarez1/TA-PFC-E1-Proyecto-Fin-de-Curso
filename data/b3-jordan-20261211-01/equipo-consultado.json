@@ -1,0 +1,15 @@
+{
+  "consulta": "2026-12-11T17:13:59.5826583-05:00",
+  "usuario": "jordan\\jordan",
+  "equipo": "JORDAN",
+  "cpu": {
+    "Name": "AMD Ryzen 5 5500U with Radeon Graphics         ",
+    "NumberOfCores": 6,
+    "NumberOfLogicalProcessors": 12
+  },
+  "ramBytes": 7866085376,
+  "bateria": {
+    "BatteryStatus": 2,
+    "EstimatedChargeRemaining": 80
+  }
+}

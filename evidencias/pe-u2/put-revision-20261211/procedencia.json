@@ -1,0 +1,6 @@
+{
+  "origen": "C:\\Users\\jhosu\\.codex\\worktrees\\pe-u2-revision-put\\PFC-SREI\\.ensayos\\pruebas-correccion.log",
+  "archivo": "pruebas-correccion.log",
+  "sha256": "1edda5406618cf714475afbce3c35d865a8445d8b96d89bd1d4225f25209c22f",
+  "alcance": "45 pruebas de servicio-eventos; codigo transferido y comparado byte a byte con la rama habitual antes de este despliegue."
+}

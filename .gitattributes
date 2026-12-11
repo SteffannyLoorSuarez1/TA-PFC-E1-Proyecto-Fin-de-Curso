@@ -13,3 +13,11 @@ docs/api/openapi.yaml text eol=lf
 # Conservar los resultados sellados de B2 y el analizador de origen.
 analysis/resultados-b2-jordan-20261211/** -text -whitespace
 analysis/analizar_b2.py text eol=lf
+
+# Fuentes verificadas y hashes de referencias PE-U2.
+docs/fuentes/pe-u2-referencias-jordan/** -text -whitespace
+
+analysis/resultados-b3-jordan-20261211/** -text -whitespace
+docs/fuentes/pe-u2-referencias-equipo/** -text -whitespace
+
+data/b3-jordan-20261211-01/** -text -whitespace

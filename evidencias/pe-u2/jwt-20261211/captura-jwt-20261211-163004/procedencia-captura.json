@@ -1,0 +1,23 @@
+{
+  "autor_captura": "Jordan Loor",
+  "archivo_original": "codex-clipboard-73a80a61-de52-401f-8e02-70b702180dce.png",
+  "copia_sin_transformaciones": true,
+  "usuario_visible": "jordan\\jordan",
+  "equipo_visible": "JORDAN",
+  "inicio_local_visible": "2026-12-11T16:30:04-05:00",
+  "final_local_visible": "2026-12-11T16:30:05-05:00",
+  "log": "http.log",
+  "resultados": "resultados.json",
+  "codigo_referencia": "scripts/captura_jwt_peu2.ps1",
+  "estados_observados": [
+    401,
+    403,
+    401
+  ],
+  "casos": [
+    "sin token",
+    "JWT valido de ASISTENTE",
+    "firma alterada"
+  ],
+  "tokens_y_claves_visibles": false
+}

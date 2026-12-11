@@ -1,0 +1,11 @@
+[
+  {
+    "id": "b8a6b7ad98db7ed9191032dd9c18c2a9066a5ada8f630fac7f170ca9e19cc9d5",
+    "imagen": "sha256:350214f2b69def271547b3baaeb17f3e5a5cbb0ea15256fa93db45309f4460d4",
+    "salud": "healthy",
+    "ips": [
+      "172.31.0.3",
+      "192.168.0.2"
+    ]
+  }
+]

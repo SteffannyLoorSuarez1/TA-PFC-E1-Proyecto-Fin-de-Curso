@@ -1,0 +1,32 @@
+\section{Arquitectura y recorrido de las solicitudes}
+El cliente accede por el Gateway; sus rutas dirigen autenticación a usuarios, operaciones de eventos a Nginx y consultas e inscripciones al servicio de consulta. Nginx distribuye las operaciones de eventos entre las réplicas del mismo servicio. Cada microservicio conserva una base PostgreSQL propia. Consulta utiliza además una llamada HTTP a eventos para comprobar la información necesaria en su flujo histórico INT-01.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth,box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm,text width=27mm},db/.style={box,fill=gray!12},node distance=6mm and 11mm]
+\node[box] (g) {Gateway\\8000};
+\node[box,above=of g] (c) {Cliente\\puerto local 18000};
+\node[box,below=of g] (n) {Nginx\\8088};
+\node[box,below=of n] (e) {Eventos\\8080; 1 o 3 réplicas};
+\node[db,below=of e] (de) {db-eventos\\datos-eventos};
+\node[box,left=of n] (u) {Usuarios\\8082};
+\node[db,below=of u] (du) {db-usuarios\\datos-usuarios};
+\node[box,right=of n] (q) {Consulta\\8081};
+\node[db,below=of q] (dq) {db-consulta\\datos-consulta};
+\node[box,right=of c] (port) {Portainer\\9443; datos-portainer};
+\draw[->] (c)--node[right,font=\scriptsize]{red-publica}(g);
+\draw[->] (g)--node[right,font=\scriptsize]{red-servicios}(n);
+\draw[->] (g)-|(u);
+\draw[->] (g)-|(q);
+\draw[->] (n)--(e);
+\draw[->] (e)--node[right,font=\scriptsize]{red-eventos}(de);
+\draw[->] (u)--node[left,font=\scriptsize]{red-usuarios}(du);
+\draw[->] (q)--node[right,font=\scriptsize]{red-consulta}(dq);
+\draw[->,dashed] (q.south west)--node[above,sloped,font=\scriptsize]{HTTP INT-01}(e.east);
+\end{tikzpicture}
+\caption{Recorrido de la API en PE-U2. Las conexiones a PostgreSQL utilizan redes separadas; las flechas entre aplicaciones representan HTTP síncrono.}
+\end{figure}
+
+Las redes internas de servicios y de cada base limitan la exposición. Solo el Gateway y Portainer publican puertos de host, enlazados a la interfaz local. Portainer utiliza el volumen \texttt{datos-portainer} y administra Docker mediante el socket y queda fuera del recorrido de la API. En el escenario base hay nueve contenedores; al escalar eventos a tres, hay once. Las réplicas comparten \texttt{db-eventos}: se replica el proceso de aplicación, no la base ni el host.
+
+La separación permite mantener usuarios y consulta sin introducir su persistencia dentro de eventos. El Gateway concentra enrutamiento y validación del token; las reglas de aforo, horarios, estados y persistencia permanecen en eventos. Se conserva comunicación síncrona porque estas operaciones requieren respuesta inmediata. RabbitMQ sigue siendo una alternativa arquitectónica histórica del PFC; no participa en este despliegue ni en las mediciones.

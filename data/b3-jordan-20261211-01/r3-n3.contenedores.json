@@ -1,0 +1,29 @@
+[
+  {
+    "id": "b8a6b7ad98db7ed9191032dd9c18c2a9066a5ada8f630fac7f170ca9e19cc9d5",
+    "imagen": "sha256:350214f2b69def271547b3baaeb17f3e5a5cbb0ea15256fa93db45309f4460d4",
+    "salud": "healthy",
+    "ips": [
+      "172.31.0.3",
+      "192.168.0.2"
+    ]
+  },
+  {
+    "id": "686bfe19ead90b239766767eea0e04bf32d025918d8650160c5dfb2b740f8ac6",
+    "imagen": "sha256:350214f2b69def271547b3baaeb17f3e5a5cbb0ea15256fa93db45309f4460d4",
+    "salud": "healthy",
+    "ips": [
+      "172.31.0.4",
+      "192.168.0.7"
+    ]
+  },
+  {
+    "id": "0319256484b206db8b4b46dcdf714ec6989e179a729ee366ba3c75631de33ea4",
+    "imagen": "sha256:350214f2b69def271547b3baaeb17f3e5a5cbb0ea15256fa93db45309f4460d4",
+    "salud": "healthy",
+    "ips": [
+      "172.31.0.5",
+      "192.168.0.8"
+    ]
+  }
+]

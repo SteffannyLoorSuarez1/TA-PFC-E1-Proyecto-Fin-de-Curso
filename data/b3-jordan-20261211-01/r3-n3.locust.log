@@ -1,0 +1,19 @@
+[2026-12-11 17:14:24,023] Jordan/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-11 17:14:24,025] Jordan/INFO/locust.main: Run time limit set to 120 seconds
+[2026-12-11 17:14:24,026] Jordan/WARNING/locust.runners: Your selected spawn rate is very high (>100), and this is known to sometimes cause issues. Do you really need to ramp up that fast?
+[2026-12-11 17:14:24,026] Jordan/INFO/locust.runners: Ramping to 20 users at a rate of 1000.00 per second
+[2026-12-11 17:14:24,029] Jordan/INFO/locust.runners: All users spawned: {"ConsultaEventos": 20} (20 total users)
+[2026-12-11 17:14:27,225] Jordan/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET eventos                                                                      500     0(0.00%) |     97      23     455     77 |  179.49        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                       500     0(0.00%) |     97      23     455     77 |  179.49        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET eventos                                                                            77     91    100    120    150    180    400    410    455    455    455    500
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                             77     91    100    120    150    180    400    410    455    455    455    500
+

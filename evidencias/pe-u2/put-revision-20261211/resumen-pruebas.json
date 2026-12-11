@@ -1,0 +1,52 @@
+{
+  "totales": {
+    "tests": 45,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "clases": [
+    {
+      "name": "ec.edu.uteq.srei.servicioeventos.BasePeU2Tests",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "40.751"
+    },
+    {
+      "name": "ec.edu.uteq.srei.servicioeventos.EventoEdicionPeU2Tests",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "11.336"
+    },
+    {
+      "name": "ec.edu.uteq.srei.servicioeventos.ListadoEventosPeU2Tests",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.533"
+    },
+    {
+      "name": "ec.edu.uteq.srei.servicioeventos.ServicioEventosApplicationTests",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.12"
+    },
+    {
+      "name": "ec.edu.uteq.srei.servicioeventos.SinDatosPocTests",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "10.291"
+    }
+  ],
+  "origen": "C:\\Users\\jhosu\\.codex\\worktrees\\pe-u2-revision-put\\PFC-SREI\\src\\servicio-eventos\\target\\surefire-reports",
+  "nota": "Resumen extraido de los XML originales; los informes txt conservan sus bytes."
+}

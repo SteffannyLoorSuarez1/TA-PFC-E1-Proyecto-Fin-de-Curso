@@ -1,0 +1,158 @@
+{
+  "sesion": "data/b3-jordan-20261211-01",
+  "ejecuciones": [
+    {
+      "replicas": 1,
+      "repeticion": 1,
+      "solicitudes": 500,
+      "clientes": 20,
+      "media_ms": 112.65730200023972,
+      "p95_ms": 191.62699999287724,
+      "rps": 157.9599909456243,
+      "errores": 0,
+      "errores_pct": 0.0,
+      "duracion_s": 3.165358500002185,
+      "upstreams": {
+        "192.168.0.2:8080": 500
+      },
+      "csv_sha256": "3316912e28b675dfdff78f80a8a5f4b958ed422b7625ed621f37d685a07ac79b"
+    },
+    {
+      "replicas": 1,
+      "repeticion": 2,
+      "solicitudes": 500,
+      "clientes": 20,
+      "media_ms": 125.1505112000159,
+      "p95_ms": 273.8279000041075,
+      "rps": 140.67637765095287,
+      "errores": 0,
+      "errores_pct": 0.0,
+      "duracion_s": 3.5542569999961415,
+      "upstreams": {
+        "192.168.0.2:8080": 500
+      },
+      "csv_sha256": "c90d1d178b59c760cef6d942eef1b13adf6722620c8d44b48b4583121b83fb4e"
+    },
+    {
+      "replicas": 1,
+      "repeticion": 3,
+      "solicitudes": 500,
+      "clientes": 20,
+      "media_ms": 118.81923420008388,
+      "p95_ms": 211.28150000004098,
+      "rps": 141.067432433286,
+      "errores": 0,
+      "errores_pct": 0.0,
+      "duracion_s": 3.544404200001736,
+      "upstreams": {
+        "192.168.0.2:8080": 500
+      },
+      "csv_sha256": "34f9a93e47e225e5cba2f3bf56fab402b4041a11acdab0c5d0b0b8d3ea1b265f"
+    },
+    {
+      "replicas": 3,
+      "repeticion": 1,
+      "solicitudes": 500,
+      "clientes": 20,
+      "media_ms": 142.23646419969737,
+      "p95_ms": 280.4212000046391,
+      "rps": 130.64684402191452,
+      "errores": 0,
+      "errores_pct": 0.0,
+      "duracion_s": 3.8271111999929417,
+      "upstreams": {
+        "192.168.0.7:8080": 167,
+        "192.168.0.2:8080": 166,
+        "192.168.0.8:8080": 167
+      },
+      "csv_sha256": "fe2e79638aa85910a943a0877ec2e1f632b28745709062298fb6c21d1c71310e"
+    },
+    {
+      "replicas": 3,
+      "repeticion": 2,
+      "solicitudes": 500,
+      "clientes": 20,
+      "media_ms": 180.9242266000656,
+      "p95_ms": 471.9164999987697,
+      "rps": 100.16519644857324,
+      "errores": 0,
+      "errores_pct": 0.0,
+      "duracion_s": 4.991753800000879,
+      "upstreams": {
+        "192.168.0.7:8080": 167,
+        "192.168.0.8:8080": 167,
+        "192.168.0.2:8080": 166
+      },
+      "csv_sha256": "eebb135c79f51a563f0696eb28ecb3a1b5d4eaca2ab7a23a02a505af1f41eeee"
+    },
+    {
+      "replicas": 3,
+      "repeticion": 3,
+      "solicitudes": 500,
+      "clientes": 20,
+      "media_ms": 97.41257820019382,
+      "p95_ms": 181.18210000102408,
+      "rps": 179.74843415712337,
+      "errores": 0,
+      "errores_pct": 0.0,
+      "duracion_s": 2.781665400005295,
+      "upstreams": {
+        "192.168.0.2:8080": 166,
+        "192.168.0.7:8080": 167,
+        "192.168.0.8:8080": 167
+      },
+      "csv_sha256": "7a172bc50929cbd412ad4f66aa9289d19b4ae8c3a7b008242887babf73e083f8"
+    }
+  ],
+  "resumen": [
+    {
+      "replicas": 1,
+      "repeticiones": 3,
+      "media_ms": {
+        "media": 118.87568246677984,
+        "desviacion_muestral": 6.246795885288132
+      },
+      "p95_ms": {
+        "media": 225.57879999900857,
+        "desviacion_muestral": 42.925011136975
+      },
+      "rps": {
+        "media": 146.56793367662107,
+        "desviacion_muestral": 9.867748353899364
+      },
+      "errores_pct": {
+        "media": 0.0,
+        "desviacion_muestral": 0.0
+      }
+    },
+    {
+      "replicas": 3,
+      "repeticiones": 3,
+      "media_ms": {
+        "media": 140.19108966665226,
+        "desviacion_muestral": 41.79337892957775
+      },
+      "p95_ms": {
+        "media": 311.1732666681443,
+        "desviacion_muestral": 147.78663687414297
+      },
+      "rps": {
+        "media": 136.85349154253703,
+        "desviacion_muestral": 40.153017148501256
+      },
+      "errores_pct": {
+        "media": 0.0,
+        "desviacion_muestral": 0.0
+      }
+    }
+  ],
+  "contraste": {
+    "variacion_rps_pct": -6.627945069838681,
+    "reduccion_p95_pct": -37.94437538878297,
+    "errores_menores_uno_pct": true,
+    "hipotesis_conjunta": false
+  },
+  "fuente_analizador_sha256": "1f1f4f135f6f1523b165de19e04844388f66c537735368dbb522d66dbda6099f",
+  "p95": "rango mas proximo, ceil(0.95*n)",
+  "rps": "500 / intervalo primera solicitud a ultima respuesta"
+}

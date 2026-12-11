@@ -38,7 +38,16 @@ La identidad procede del JWT firmado; las cabeceras \texttt{X-Usuario-*} no sust
 \subsection{Fuentes de comprobación}
 Los controladores y servicios están en \path{src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/}; las pruebas se conservan bajo la misma estructura en \path{src/test/java/}. Los registros de seguridad y listado están en \path{evidencias/pe-u2/base-seguridad-20261209/}, \path{evidencias/pe-u2/listado-20261210/} y \path{evidencias/pe-u2/integracion-20261210/}.
 
-El PUT del cuadro~\ref{tab:peu2-contrato} representa la especificación de FORM-TL-03. La prueba de permisos \texttt{modificacionExigeCoordinador} utiliza un controlador ficticio y acredita autorización; no demuestra persistencia ni actualización de un evento real.
+\subsection{Actualización real de eventos}
+César incorporó \texttt{EventoEdicionController}, \texttt{EventoEdicionService} y sus DTO. El PUT requiere COORDINADOR, busca el identificador y modifica la entidad \texttt{Evento} sobre la misma tabla \texttt{eventos} utilizada por el GET. La adaptación conserva una sola migración V11; V12 añade un evento PUBLICADO únicamente al perfil \texttt{poc}. Así, la actualización y el listado comparten los datos.
+
+El servicio comprueba estado PUBLICADO, referencias existentes, intervalo horario, aforo y solapamiento con otro evento publicado en el mismo lugar. Devuelve 404 si el recurso no existe y 409 ante estado incompatible o conflicto de horario. PUT sustituye los campos editables y devuelve la representación actualizada; el sentido de este método se contrasta con HTTP Semantics~\cite{rfc9110}.
+
+La revisión añadió una comprobación de presencia de \texttt{aforo}: omitir el miembro produce 400, mientras que enviarlo explícitamente como \texttt{null} conserva la posibilidad de un lugar abierto. \texttt{EventoEdicionPeU2Tests} comprueba el PUT real, permisos, validación, conflictos y persistencia. El conjunto de servicio-eventos con esta corrección registra 45 pruebas satisfactorias; el registro original se conserva en \path{evidencias/pe-u2/put-revision-20261211/pruebas-correccion.log}. El controlador PUT ficticio se retiró de \texttt{BasePeU2Tests}.
+
+La colección Postman separa los tokens DOCENTE y COORDINADOR, verifica los campos devueltos y consulta después el GET para contrastar lo persistido. Los scripts de esas aserciones se comprobaron con respuestas simuladas correctas e incorrectas; esa comprobación de scripts se distingue de una ejecución completa de la colección contra el despliegue.
 
 \subsection{Respuesta al fallo de una dependencia}
 En B2 el listado devolvió 503 con \texttt{application/problem+json} al detener PostgreSQL. Este código observado es una respuesta adicional de indisponibilidad temporal respecto de los códigos enumerados en el contrato del GET. Se conserva esa diferencia al interpretar la medición, sin convertir el 503 en un 500 ni modificar el CSV.
+
+El formato de errores utiliza los miembros de Problem Details, como \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}. El arreglo \texttt{errores} es una extensión para identificar campos inválidos. El RFC~9457 define este formato para comunicar problemas mediante respuestas HTTP y el tipo \texttt{application/problem+json}~\cite{rfc9457}.

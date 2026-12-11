@@ -1,0 +1,32 @@
+﻿[
+    {
+        "instante_utc":  "2026-12-11T21:30:05.5063109Z",
+        "caso":  "Sin token",
+        "metodo":  "POST",
+        "ruta":  "/api/v1/borradores",
+        "esperado":  401,
+        "estado_http":  401,
+        "content_type":  "application/problem+json",
+        "respuesta":  "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token de acceso valido.\",\n  \"instance\": \"/api/v1/borradores\"\n}\n"
+    },
+    {
+        "instante_utc":  "2026-12-11T21:30:05.6315330Z",
+        "caso":  "JWT valido de ASISTENTE",
+        "metodo":  "POST",
+        "ruta":  "/api/v1/borradores",
+        "esperado":  403,
+        "estado_http":  403,
+        "content_type":  "application/problem+json; charset=UTF-8",
+        "respuesta":  "{\"detail\":\"No tiene el rol requerido para esta operacion.\",\"title\":\"Sin permiso\",\"instance\":\"/api/v1/borradores\",\"type\":\"https://srei.example/problemas/sin-permiso\",\"status\":403}"
+    },
+    {
+        "instante_utc":  "2026-12-11T21:30:05.6529275Z",
+        "caso":  "JWT con firma alterada",
+        "metodo":  "POST",
+        "ruta":  "/api/v1/borradores",
+        "esperado":  401,
+        "estado_http":  401,
+        "content_type":  "application/problem+json",
+        "respuesta":  "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token de acceso valido.\",\n  \"instance\": \"/api/v1/borradores\"\n}\n"
+    }
+]

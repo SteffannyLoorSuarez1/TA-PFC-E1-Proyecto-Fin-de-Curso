@@ -1,0 +1,11 @@
+\section{Comprobación local de autenticación y permisos}
+La captura de Jordan Loor corresponde a la ejecución del guion \path{scripts/captura_jwt_peu2.ps1} mediante el Gateway local. Una cuenta sintética obtuvo su JWT por el login de \texttt{servicio-usuarios}. El POST de borradores respondió 401 sin token, 403 con un token válido de ASISTENTE y 401 al alterar la firma. El 403 comprueba que el usuario autenticado no posee el rol DOCENTE requerido; esta secuencia no crea un borrador.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{../evidencias/pe-u2/jwt-20261211/captura-jwt-20261211-163004/jordan-jwt-y-permisos.png}
+\caption{Comprobación personal de Jordan: usuario, equipo, fecha y respuestas 401, 403 y 401, sin exponer claves ni tokens.}
+\label{fig:peu2-jwt-jordan}
+\end{figure}
+
+El log original, las tres respuestas JSON, la procedencia y sus hashes se conservan en \path{evidencias/pe-u2/jwt-20261211/captura-jwt-20261211-163004/}. Los registros JSON utilizan UTC y la pantalla muestra UTC$-05{:}00$; ambos corresponden a la misma ejecución.
