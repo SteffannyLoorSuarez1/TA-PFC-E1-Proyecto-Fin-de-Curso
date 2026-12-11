@@ -1,0 +1,29 @@
+{
+  "fecha": "2026-12-10",
+  "rama": "jordan-loor/pe-u2-implementacion",
+  "padres": [
+    "7f4e2ebf2f9f3921e739ddba6d2f94b28eba481f",
+    "c0292d37f4b16f4578cbb98b47f8abdbd088fa48"
+  ],
+  "resultados": {
+    "servicio-eventos": {
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "gateway": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "java": "21.0.10",
+  "archivos_resueltos": [
+    "BITACORA.md",
+    "BasePeU2Tests.java",
+    "ServicioEventosApplicationTests.java",
+    "SinDatosPocTests.java"
+  ]
+}

@@ -1,5 +1,6 @@
 package ec.edu.uteq.srei.servicioeventos;
 
+import com.jayway.jsonpath.JsonPath;
 import ec.edu.uteq.srei.servicioeventos.model.Borrador;
 import ec.edu.uteq.srei.servicioeventos.repository.BorradorRepository;
 import io.jsonwebtoken.Jwts;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -75,6 +77,49 @@ class BasePeU2Tests {
         }
     }
     @Test void docenteTieneIdentidadFirmadaYAsistenteNoPuedeCrear() throws Exception {
+        String claveIdempotencia=UUID.randomUUID().toString();
+        String tokenDocente=acceso("DOCENTE");
+        String cuerpo="""
+                {"titulo":"Seminario intercultural","descripcion":"Jornada academica de prueba",
+                 "tipoEventoId":1,"lugarId":1,"fecha":"2026-12-20","horaInicio":"09:00",
+                 "horaFin":"11:00","aforo":null,"responsableCorreo":"docente@uteq.edu.ec"}""";
+        var respuesta=mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+tokenDocente)
+                .header("Idempotency-Key",claveIdempotencia)
+                .header("X-Usuario-Id","suplantacion").header("X-Usuario-Rol","COORDINADOR")
+                .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+          .andExpect(status().isCreated())
+          .andExpect(header().string("Location",org.hamcrest.Matchers.matchesPattern("/api/v1/borradores/\\d+")))
+          .andExpect(jsonPath("$.id").isNumber())
+          .andExpect(jsonPath("$.titulo").value("Seminario intercultural"))
+          .andExpect(jsonPath("$.descripcion").value("Jornada academica de prueba"))
+          .andExpect(jsonPath("$.tipoEventoId").value(1))
+          .andExpect(jsonPath("$.lugarId").value(1))
+          .andExpect(jsonPath("$.fecha").value("2026-12-20"))
+          .andExpect(jsonPath("$.horaInicio").value("09:00"))
+          .andExpect(jsonPath("$.horaFin").value("11:00"))
+          .andExpect(jsonPath("$.aforo").value(org.hamcrest.Matchers.nullValue()))
+          .andExpect(jsonPath("$.responsableCorreo").value("docente@uteq.edu.ec"))
+          .andExpect(jsonPath("$.fechaCreacion").isString())
+          .andReturn().getResponse();
+        long creadoId=Long.parseLong(respuesta.getHeader("Location").replace("/api/v1/borradores/",""));
+        assertThat(borradores.findByIdAndPropietarioId(creadoId,UUID.fromString("11111111-1111-4111-8111-111111111111"))).isPresent();
+        String fechaCreacionInicial=JsonPath.read(respuesta.getContentAsString(),"$.fechaCreacion");
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+tokenDocente)
+                .header("Idempotency-Key",claveIdempotencia)
+                .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+          .andExpect(status().isOk())
+          .andExpect(header().doesNotExist("Location"))
+          .andExpect(jsonPath("$.id").value(Math.toIntExact(creadoId)))
+          .andExpect(jsonPath("$.fechaCreacion").value(fechaCreacionInicial));
+        mvc.perform(post("/api/v1/borradores")
+                .header("Authorization","Bearer "+acceso("ASISTENTE"))
+                .header("Idempotency-Key",UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+          .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value(403));
+    }
+    @Test void identidadDePruebaProcedeDelJwtAunqueSeSuplantenCabeceras() throws Exception {
         mvc.perform(post("/api/v1/propuestas").header("Authorization","Bearer "+acceso("DOCENTE"))
                 .header("X-Usuario-Id","suplantacion").header("X-Usuario-Rol","COORDINADOR"))
           .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("11111111-1111-4111-8111-111111111111"));

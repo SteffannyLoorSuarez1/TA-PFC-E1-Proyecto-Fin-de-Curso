@@ -1,0 +1,25 @@
+{
+  "fecha": "2026-12-10",
+  "aportante": "Washington Apunte",
+  "ejecucion": "Terminal cmd.exe en Windows Terminal; usuario visible Washington Apunte, equipo WASHING-PC; la captura 3 es el navegador con Portainer y un cmd debajo.",
+  "originales": [
+    {
+      "archivo": "evidencias/pe-u2/capturas-washington/washington-01-compose-healthy.png",
+      "horaVisible": "10/12/2026 20:40:50,75 (-05:00)",
+      "sha256": "e93949a3291dac8653d0f631cb4548440394f4dc57f8b3b49b39a140d9cc667e",
+      "transformaciones": "ninguna"
+    },
+    {
+      "archivo": "evidencias/pe-u2/capturas-washington/washington-02-tamanos-imagen.png",
+      "horaVisible": "10/12/2026 20:45:28,80 (-05:00)",
+      "sha256": "fc9fabaaf184a54215cfd958e5737a060b819d22abf2de51fc931142dfc2ed92",
+      "transformaciones": "ninguna"
+    },
+    {
+      "archivo": "evidencias/pe-u2/capturas-washington/washington-03-portainer-contenedores.png",
+      "horaVisible": "10/12/2026 20:58:33,50 (-05:00)",
+      "sha256": "bd692ca94957ee698ff383fb9fc2083d4ad76b4870a3b05753b7aaaa2c6635a6",
+      "transformaciones": "ninguna"
+    }
+  ]
+}

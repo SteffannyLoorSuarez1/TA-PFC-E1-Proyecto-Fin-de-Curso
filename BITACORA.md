@@ -230,6 +230,30 @@ Las transferencias del taller y su corrección documental son actividades relaci
 
 **Integridad de datos:** se añadió `data/** -text` a `.gitattributes` para impedir la conversión automática de finales de línea en los datos crudos y sus manifiestos. Se comprobó con `git check-attr text` sobre rutas representativas de CSV y SHA256SUMS; Git devolvió `text: unset`. No se modificaron archivos de datos.
 
+### 9 de diciembre de 2026 — PE-U2: Implementación de POST /api/v1/borradores
+
+**Sesión:** Trabajo local de Washington Apunte en la noche (commits entre las 22:40 y las 23:43).
+
+**Trabajo:** Terminé el endpoint `POST /api/v1/borradores` en `servicio-eventos` con las entidades `TipoEvento` y `Lugar`, el servicio con validaciones, aforo según tipo de espacio e idempotencia con `Idempotency-Key` (SHA-256), el controlador (`201` con `Location` y `200` si se repite) y la migración `V10` con datos de catálogo; subí mi parte con el PR #69.
+
+**Problema resuelto:** Cambié `abierto` por `tipoEspacio` (`String`) en `Lugar` para que coincidiera con la tabla `V3` y no fallara Hibernate, y truncué `fechaCreacion` a microsegundos en `BorradorRespuesta` porque PostgreSQL recorta los nanosegundos y el `200` repetido salía distinto al `201`.
+
+**Comprobaciones:** Probé el endpoint a mano pasando por el gateway con Docker Compose (`201`, `200`, `400`, `404`, `401` y `403`) usando usuarios locales que no subí al repositorio.
+
+**Evidencia:** Comprobaciones hechas a mano en local, sin capturas guardadas.
+
+### 10 de diciembre de 2026 — PE-U2: Medición definitiva y análisis del experimento B1
+
+**Sesión:** Trabajo local de Washington Apunte en la mañana (primera medición a las 10:59 hora de Ecuador y commits entre las 11:19 y las 11:35).
+
+**Trabajo:** Arreglé `experimentos/b1_imagenes.py` (commit `04ea9f5`) para que el comentario de prueba incluya variante, repetición y sesión, y corrí la medición definitiva de B1 con n = 3 repeticiones en orden alterno. Guardé la hipótesis en `entorno.json` antes de la corrida definitiva (aunque la escribí después de ver el primer ensayo piloto), anoté los datos del equipo en `entorno-manual.txt`, sellé el CSV y generé la tabla y los gráficos con `analizar_b1.py`.
+
+**Problema resuelto:** Eliminé el sesgo de caché en `con_cache_cambio` donde `multi` reutilizaba las capas de `single` porque ambas recibían el mismo comentario, y forcé el agregado de los archivos `*.log` con `git add -f` después de revisar que no tuvieran claves ni tokens.
+
+**Comprobaciones:** Revisé los logs de la corrida definitiva para confirmar que `COPY src` y `mvn package` sí se volvieron a ejecutar en `multi`, y verifiqué los hashes en `SHA256SUMS`.
+
+**Evidencia:** Datos sellados en `data/b1-washington-20261210/` y resultados en `analysis/resultados-b1-washington-20261210/`, integrados a `main` en los PR #71 y #72.
+
 ### 10 de diciembre de 2026 — PE-U2: listado de eventos del contrato grupal
 
 **Integrante:** Jordan Loor. Trabajo local con comprobaciones automatizadas.
@@ -243,3 +267,5 @@ Las transferencias del taller y su corrección documental son actividades relaci
 **Comprobación desplegada:** se reconstruyeron servicio-eventos y Gateway y se verificó el GET público por el puerto local 18000. La ejecución capturada devolvió 200 para el listado, 400 para pagina=0 y 401 para el POST de borradores sin token. El listado no tenía publicaciones; los datos históricos de E2 se conservaron. Durante los intentos se observó un 504 intermitente; la consulta directa posterior respondió 200 y cinco consultas por Gateway devolvieron 200 entre 50 y 315 ms. Se conservó el diagnóstico, sin atribuir una causa no comprobada.
 
 **Evidencias:** [pruebas automatizadas y hashes de fuentes](evidencias/pe-u2/listado-20261210/), [captura original](evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/jordan-get-y-rechazo-sin-token.png), [log de la misma ejecución](evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/http.log), [hashes de imagen y log](evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/SHA256SUMS) y [diagnóstico del 504](evidencias/pe-u2/listado-20261210/diagnostico-504/).
+
+**Integración comprobada:** se combinaron las entradas de ambos integrantes y las pruebas del POST real, idempotencia e identidad JWT; se conservaron los conteos de migraciones que incluyen V11. La ejecución conjunta completó 35 pruebas de servicio-eventos y 16 del Gateway, sin fallos, errores u omisiones. [Registros y hashes de la integración](evidencias/pe-u2/integracion-20261210/).
