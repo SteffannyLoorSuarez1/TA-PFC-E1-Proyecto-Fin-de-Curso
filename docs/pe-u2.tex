@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx,booktabs,longtable,tabularx,array}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\IfFileExists{pe-u2.bib}{\usepackage[backend=biber,style=ieee,sorting=none]{biblatex}\addbibresource{pe-u2.bib}}{}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0.2em}
+\begin{document}
+\input{secciones/pe-u2-00-portada}
+\tableofcontents
+\clearpage
+% Los módulos se incorporan por archivo, conservando los responsables.
+% No se importan textos, integrantes, referencias ni evidencias de E2 como nuevos.
+\IfFileExists{secciones/pe-u2-01-objetivos-hipotesis.tex}{\input{secciones/pe-u2-01-objetivos-hipotesis}}{}
+\IfFileExists{secciones/pe-u2-02-arquitectura.tex}{\input{secciones/pe-u2-02-arquitectura}}{}
+\IfFileExists{secciones/pe-u2-03-dockerfile-compose.tex}{\input{secciones/pe-u2-03-dockerfile-compose}}{}
+\input{secciones/pe-u2-04-contrato-implementacion}
+\input{secciones/pe-u2-05-metodologia}
+\clearpage
+\input{secciones/pe-u2-06-b1-resultados}
+\IfFileExists{secciones/pe-u2-06-b1-discusion.tex}{\input{secciones/pe-u2-06-b1-discusion}\clearpage}{}
+\input{secciones/pe-u2-b2-resultados}
+\IfFileExists{secciones/pe-u2-07-b3.tex}{\clearpage\input{secciones/pe-u2-07-b3}}{}
+\IfFileExists{secciones/pe-u2-08-discusion.tex}{\clearpage\input{secciones/pe-u2-08-discusion}}{}
+\IfFileExists{secciones/pe-u2-09-conceptos-unidad.tex}{\input{secciones/pe-u2-09-conceptos-unidad}}{}
+\IfFileExists{secciones/pe-u2-10-conclusiones.tex}{\input{secciones/pe-u2-10-conclusiones}}{}
+\IfFileExists{secciones/pe-u2-11-aportes.tex}{\clearpage\input{secciones/pe-u2-11-aportes}}{}
+\IfFileExists{secciones/pe-u2-12-ia.tex}{\input{secciones/pe-u2-12-ia}}{}
+\IfFileExists{pe-u2.bib}{\printbibliography[heading=bibintoc,title={Referencias}]}{}
+\end{document}
