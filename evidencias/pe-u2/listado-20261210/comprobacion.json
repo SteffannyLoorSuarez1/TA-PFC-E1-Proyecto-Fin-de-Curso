@@ -1,0 +1,43 @@
+{
+  "fecha": "2026-12-10",
+  "base": "3df2ea429023ccea83e5ac0575e1206bd45d7630",
+  "comandos": [
+    "src\\servicio-eventos\\mvnw.cmd -B -f src/servicio-eventos/pom.xml test",
+    "gateway\\mvnw.cmd -B -f gateway/pom.xml test"
+  ],
+  "java": "21.0.10",
+  "docker": "29.9.3",
+  "postgresql_pruebas": "18.6",
+  "resultados": {
+    "src/servicio-eventos": {
+      "tests": 34,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "gateway": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "entorno": "PostgreSQL temporal de Testcontainers; MockMvc del servicio y filtros del Gateway probados por separado",
+  "fuentes_sha256": {
+    "gateway/src/main/java/ec/edu/uteq/srei/gateway/FiltroJwt.java": "4f7f9a4af4d65ba63f23805fda800b4763c351c69dfbf0bf7e53f5c640ee63eb",
+    "gateway/src/test/java/ec/edu/uteq/srei/gateway/FiltroJwtTest.java": "96660cd6cdaf7c3ad3336db803a6797fafbbd4493e5dc6a7b2fb281147a72e8b",
+    "src/servicio-eventos/README.md": "92c54334afb3366030cd758979b820f928d81b3394249563b0a2f4dc9df1e55b",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/controller/EventoV1Controller.java": "2c2293f939d089b1f7f84977f0c619ec63e185319eaa1b51ab790baf78b68b22",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoListado.java": "d29e395d8b8733c2be7f7de3c29d7f2c5a4975d7e27bc2717632049985166a8a",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoResponse.java": "2d11cac50e45be942a2e09ec5dc92c5e0faf10f1d52069a8c09141a14009cd62",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventosPaginadosRespuesta.java": "a0ba57d47934e17ce924cecaade056e53239901b205e3e239cd0650ea99d31d5",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/error/ApiExceptionHandler.java": "2e9a901f5fa171adf6fc62a9b49b0be642bf65f3921e0163daf4089f70bf27d3",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/model/Evento.java": "aac070055f62109e785a4df9ca0213496aac91c2512a7f0bdf04337b40d37d87",
+    "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/service/EventoService.java": "33475fdff06722424534db335df48155b018393fe1f1e2ce11fe32d0c0455fb9",
+    "src/servicio-eventos/src/main/resources/db/migration/V11__campos_publicacion_eventos.sql": "daa770816bf35d5d5703fd95068c6853b9cb81edc9f5dcb2e955e65dd0c1f23d",
+    "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java": "08ea7c5e38c0dade5c9b6de07da55bcea56e8527e7c9e41bb71caca1e142c4a9",
+    "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ListadoEventosPeU2Tests.java": "2d82e8093ccf040fe730505bf8a6efb6fc71a94bd6b693521d266fa7e23f5662",
+    "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/ServicioEventosApplicationTests.java": "bf6169ce7e8860bcc159251dedeffc13461fd77d01feb2852efb01548ee48bce",
+    "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/SinDatosPocTests.java": "b502d9eb06305070087619c2862bb8007fe714e0efc2317106c937649b4b31c9"
+  }
+}

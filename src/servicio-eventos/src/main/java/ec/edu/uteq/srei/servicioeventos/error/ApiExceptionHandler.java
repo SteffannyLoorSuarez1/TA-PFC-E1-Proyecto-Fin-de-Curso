@@ -67,6 +67,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status, WebRequest request) {
         if (body instanceof ProblemDetail problem) {
             problem.setType(URI.create("about:blank"));
+            var peticion = ((ServletWebRequest) request).getRequest();
+            if (peticion.getMethod().equals("GET") && peticion.getRequestURI().equals("/api/v1/eventos")) {
+                if (status.value() == 400) {
+                    problem.setType(URI.create("https://srei.example/problemas/solicitud-invalida"));
+                    problem.setTitle("Solicitud inválida");
+                } else if (status.value() == 500) {
+                    problem.setType(URI.create("https://srei.example/problemas/error-interno"));
+                    problem.setTitle("Error interno");
+                }
+            }
             problem.setInstance(URI.create(((ServletWebRequest) request).getRequest().getRequestURI()));
             if (problem.getDetail() == null) problem.setDetail("No fue posible atender la solicitud.");
             if (status.value() == 400 && (problem.getProperties() == null || !problem.getProperties().containsKey("errores"))) {

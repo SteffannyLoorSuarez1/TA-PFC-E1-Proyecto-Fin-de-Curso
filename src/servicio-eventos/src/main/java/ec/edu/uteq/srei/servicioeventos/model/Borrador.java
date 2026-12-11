@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 @Entity
@@ -34,7 +35,7 @@ public class Borrador {
         this.titulo=titulo; this.descripcion=descripcion; this.tipoEventoId=tipoEventoId; this.lugarId=lugarId;
         this.fecha=fecha; this.horaInicio=horaInicio; this.horaFin=horaFin; this.aforo=aforo; this.responsableCorreo=responsableCorreo;
     }
-    @PrePersist private void registrarCreacion() { if (fechaCreacion==null) fechaCreacion=Instant.now(); }
+    @PrePersist private void registrarCreacion() { if (fechaCreacion==null) fechaCreacion=Instant.now().truncatedTo(ChronoUnit.MICROS); }
     public Long getId(){return id;}
     public UUID getPropietarioId(){return propietarioId;}
     public UUID getIdempotencyKey(){return idempotencyKey;}
