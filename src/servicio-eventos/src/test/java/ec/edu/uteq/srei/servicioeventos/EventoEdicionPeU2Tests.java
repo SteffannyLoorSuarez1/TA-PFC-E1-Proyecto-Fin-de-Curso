@@ -208,4 +208,25 @@ class EventoEdicionPeU2Tests {
                         .content(cuerpo(tipoId, lugarCerradoId, "2026-12-22", "09:30", "11:30", 60)))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void exigeAforoPresenteAunqueElLugarAbiertoAdmitaNull() throws Exception {
+        long id = insertarEvento("Evento", "2026-12-15T09:00:00-05:00", "2026-12-15T11:00:00-05:00",
+                lugarAbiertoId, null, "PUBLICADO");
+        String completo = cuerpo(tipoId, lugarAbiertoId, "2026-12-20", "14:00", "17:00", null);
+        String sinAforo = completo.replace("\"aforo\":null,", "");
+        org.assertj.core.api.Assertions.assertThat(sinAforo).doesNotContain("\"aforo\"");
+        String auth = "Bearer " + token("COORDINADOR");
+
+        mvc.perform(put("/api/v1/eventos/" + id).header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content(sinAforo))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+            .andExpect(jsonPath("$.status").value(400));
+
+        mvc.perform(put("/api/v1/eventos/" + id).header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content(completo))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.aforo").value(nullValue()));
+    }
 }

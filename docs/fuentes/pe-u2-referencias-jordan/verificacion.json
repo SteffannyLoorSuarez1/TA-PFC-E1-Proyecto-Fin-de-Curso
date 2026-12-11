@@ -1,0 +1,31 @@
+{
+  "verificacion_utc": "2026-12-11T19:08:46.298737+00:00",
+  "articulo": {
+    "doi": "10.1007/s10664-021-10088-0",
+    "editorial": "https://link.springer.com/article/10.1007/s10664-021-10088-0",
+    "crossref": "https://api.crossref.org/works/10.1007/s10664-021-10088-0",
+    "indexacion_revista_fuente": "https://link.springer.com/journal/10664",
+    "indexacion_observada": [
+      "SCOPUS",
+      "Science Citation Index Expanded (SCIE)"
+    ],
+    "datos_contrastados": [
+      "autores",
+      "titulo",
+      "revista",
+      "fecha",
+      "volumen",
+      "numero",
+      "numero de articulo",
+      "DOI"
+    ],
+    "uso": "Criterios de rendimiento y limites de la evidencia de recuperacion; no se aplican los modelos de crecimiento del articulo."
+  },
+  "norma": {
+    "fuente": "https://www.rfc-editor.org/rfc/rfc9457.html",
+    "xml": "https://www.rfc-editor.org/rfc/rfc9457.xml",
+    "uso": "Formato application/problem+json, miembros y extensiones de errores HTTP.",
+    "crossref": "https://api.crossref.org/works/10.17487/RFC9457",
+    "doi_contrastado": "10.17487/rfc9457"
+  }
+}

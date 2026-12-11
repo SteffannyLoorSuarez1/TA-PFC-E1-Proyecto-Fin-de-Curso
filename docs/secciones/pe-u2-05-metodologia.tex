@@ -1,8 +1,13 @@
 \section{Metodología experimental}
-B1 compara imágenes de una etapa y multietapa mediante tamaño, tiempo de construcción y arranque saludable. B2 registra el efecto de detener PostgreSQL y el tiempo de recuperación del microservicio tras terminar su proceso. Cada experimento conserva su sesión, entorno y datos crudos por separado.
+B1 compara imágenes de una etapa y multietapa mediante tamaño, tiempo de construcción y arranque saludable. B2 registra el efecto de detener PostgreSQL y el tiempo de recuperación del microservicio tras terminar su proceso. B3 compara una y tres réplicas con carga HTTP concurrente. Cada experimento conserva su sesión, entorno y datos crudos por separado.
 
-Los datos de B1 proceden de la ejecución de Washington en \texttt{WASHING-PC}; los de B2, del equipo de Jordan. Por ello, los tiempos absolutos de ambos experimentos no se tratan como una comparación bajo el mismo hardware. Cada contraste se interpreta dentro de sus condiciones y repeticiones.
+Los datos de B1 proceden de la ejecución de Washington en \texttt{WASHING-PC}; los de B2 y B3, del equipo de Jordan. Por ello, los tiempos absolutos de ambos experimentos no se tratan como una comparación bajo el mismo hardware. Cada contraste se interpreta dentro de sus condiciones y repeticiones.
 
 Los CSV originales se conservan en \path{data/}, con sus manifiestos \texttt{SHA256SUMS}. Las reglas de \path{.gitattributes} mantienen sus bytes al pasar por Git. El sello permite comprobar integridad respecto del manifiesto, mientras los registros, fuentes y capturas documentan la ejecución.
 
-Las tablas y figuras se generan mediante \path{analysis/analizar_b1.py} y \path{analysis/analizar_b2.py}. B1 utiliza tres repeticiones por variante y condición; B2, cinco repeticiones con cuatro fases cada una. Los resúmenes presentan medias y desviaciones estándar muestrales. El protocolo, entorno e hipótesis de B2 se desarrollan en su sección, junto con las limitaciones de la medición.
+Las tablas y figuras se generan mediante \path{analysis/analizar_b1.py} y \path{analysis/analizar_b2.py} y \path{analysis/analizar_b3.py}. B1 utiliza tres repeticiones por variante y condición; B2, cinco repeticiones con cuatro fases cada una. Los resúmenes presentan medias y desviaciones estándar muestrales. El protocolo, entorno e hipótesis de B2 se desarrollan en su sección, junto con las limitaciones de la medición.
+
+Camilli y Russo estudian la resiliencia a partir de violaciones de requisitos de rendimiento y su evolución temporal~\cite{camilli2022}. En esta práctica se utiliza una comprobación más acotada: recuperar proceso, salud y respuesta HTTP bajo un umbral previo. Las cinco repeticiones de B2 no aplican los modelos de crecimiento del artículo ni permiten inferir resiliencia bajo una carga variable.
+
+
+B3 utiliza Locust 2.48.0~\cite{locust248}. Cada usuario mantiene su propia secuencia de 25 solicitudes; el registro permite comprobar 20 clientes y 500 filas por ejecución. Se informa el p95 exacto calculado sobre esas filas, separado de los percentiles aproximados del resumen de consola de Locust. La comparación usa la misma imagen, un evento publicado sintético y el mismo límite de recursos Docker. Los valores no se combinan con el listado vacío que existía durante B2.

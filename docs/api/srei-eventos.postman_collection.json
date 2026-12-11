@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "c9b2d714-5e6a-4f31-8b9c-1a2d3e4f5b60",
     "name": "SREI - PE-U2 servicio-eventos",
-    "description": "Coleccion para probar los tres endpoints de PE-U2 por el API Gateway. Base adaptada de FORM-TL-03 (Washinton-Apunte/PFC-SREI-API-ALM, commit 48b1fde).",
+    "description": "Coleccion para probar los tres endpoints de PE-U2 por el API Gateway. Base adaptada de FORM-TL-03 (Washinton-Apunte/PFC-SREI-API-ALM, commit 48b1fde).\nPara ejecutar la coleccion: configurar baseUrl, tokenDocente y tokenCoordinador (JWT de acceso de cada rol) y eventoId de un evento PUBLICADO. El perfil poc incluye el evento 3. La consulta posterior al PUT compara los datos enviados con el listado publico.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -28,14 +28,7 @@
       ],
       "request": {
         "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
+          "type": "noauth"
         },
         "method": "GET",
         "header": [],
@@ -98,7 +91,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{token}}",
+              "value": "{{tokenDocente}}",
               "type": "string"
             }
           ]
@@ -141,6 +134,16 @@
       "name": "Actualizar evento (PUT)",
       "event": [
         {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('eventoActualizadoEsperado');",
+              "pm.collectionVariables.unset('fechaActualizada');"
+            ]
+          }
+        },
+        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
@@ -148,11 +151,24 @@
               "pm.test('Devuelve HTTP 200 al actualizar', function () {",
               "    pm.response.to.have.status(200);",
               "});",
-              "pm.test('Mantiene id y estado del evento', function () {",
+              "if (pm.response.code === 200) {",
               "    const cuerpo = pm.response.json();",
-              "    pm.expect(cuerpo.id).to.be.a('number');",
-              "    pm.expect(cuerpo.estado).to.be.a('string');",
-              "});"
+              "    const enviado = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+              "    const id = Number(pm.variables.get('eventoId'));",
+              "    pm.test('Conserva el identificador solicitado y estado PUBLICADO', function () {",
+              "        pm.expect(cuerpo.id).to.eql(id);",
+              "        pm.expect(cuerpo.estado).to.eql('PUBLICADO');",
+              "    });",
+              "    pm.test('La respuesta contiene los datos enviados', function () {",
+              "        Object.keys(enviado).forEach(function (campo) {",
+              "            pm.expect(cuerpo[campo], campo).to.eql(enviado[campo]);",
+              "        });",
+              "        pm.expect(cuerpo.fechaActualizacion).to.be.a('string');",
+              "        pm.expect(Number.isNaN(Date.parse(cuerpo.fechaActualizacion))).to.eql(false);",
+              "    });",
+              "    pm.collectionVariables.set('eventoActualizadoEsperado', JSON.stringify(Object.assign({id: id, estado: 'PUBLICADO'}, enviado)));",
+              "    pm.collectionVariables.set('fechaActualizada', enviado.fecha);",
+              "}"
             ]
           }
         }
@@ -163,7 +179,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "{{token}}",
+              "value": "{{tokenCoordinador}}",
               "type": "string"
             }
           ]
@@ -185,7 +201,7 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/api/v1/eventos/3",
+          "raw": "{{baseUrl}}/api/v1/eventos/{{eventoId}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -193,7 +209,68 @@
             "api",
             "v1",
             "eventos",
-            "3"
+            "{{eventoId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verificar actualizacion en listado (GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El listado publico devuelve HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const lista = pm.response.json();",
+              "const esperado = JSON.parse(pm.collectionVariables.get('eventoActualizadoEsperado') || 'null');",
+              "pm.test('El PUT anterior dejo los datos esperados', function () {",
+              "    pm.expect(esperado, 'Ejecutar primero Actualizar evento (PUT)').to.be.an('object');",
+              "});",
+              "pm.test('El listado contiene los cambios persistidos del PUT', function () {",
+              "    pm.expect(lista.eventos).to.be.an('array');",
+              "    pm.expect(esperado).to.be.an('object');",
+              "    const evento = lista.eventos.find(function (e) { return e.id === esperado.id; });",
+              "    pm.expect(evento, 'Evento actualizado en el listado').to.be.an('object');",
+              "    Object.keys(esperado).forEach(function (campo) {",
+              "        pm.expect(evento[campo], campo).to.eql(esperado[campo]);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/eventos?pagina=1&tamano=50&fecha={{fechaActualizada}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "eventos"
+          ],
+          "query": [
+            {
+              "key": "pagina",
+              "value": "1"
+            },
+            {
+              "key": "tamano",
+              "value": "50"
+            },
+            {
+              "key": "fecha",
+              "value": "{{fechaActualizada}}"
+            }
           ]
         }
       },
@@ -239,7 +316,7 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/api/v1/eventos/3",
+          "raw": "{{baseUrl}}/api/v1/eventos/{{eventoId}}",
           "host": [
             "{{baseUrl}}"
           ],
@@ -247,7 +324,7 @@
             "api",
             "v1",
             "eventos",
-            "3"
+            "{{eventoId}}"
           ]
         }
       },

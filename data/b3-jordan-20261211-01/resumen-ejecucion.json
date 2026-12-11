@@ -1,0 +1,74 @@
+[
+  {
+    "solicitudes": 500,
+    "usuarios_iniciados": 20,
+    "pico_usuarios": 20,
+    "duracion_s": 3.165358500002185,
+    "replicas": 1,
+    "repeticion": 1,
+    "calentamiento_por_upstream": {
+      "192.168.0.2:8080": 100
+    }
+  },
+  {
+    "solicitudes": 500,
+    "usuarios_iniciados": 20,
+    "pico_usuarios": 20,
+    "duracion_s": 3.8271111999929417,
+    "replicas": 3,
+    "repeticion": 1,
+    "calentamiento_por_upstream": {
+      "192.168.0.7:8080": 100,
+      "192.168.0.8:8080": 100,
+      "192.168.0.2:8080": 100
+    }
+  },
+  {
+    "solicitudes": 500,
+    "usuarios_iniciados": 20,
+    "pico_usuarios": 20,
+    "duracion_s": 4.991753800000879,
+    "replicas": 3,
+    "repeticion": 2,
+    "calentamiento_por_upstream": {
+      "192.168.0.7:8080": 100,
+      "192.168.0.8:8080": 100,
+      "192.168.0.2:8080": 100
+    }
+  },
+  {
+    "solicitudes": 500,
+    "usuarios_iniciados": 20,
+    "pico_usuarios": 20,
+    "duracion_s": 3.5542569999961415,
+    "replicas": 1,
+    "repeticion": 2,
+    "calentamiento_por_upstream": {
+      "192.168.0.2:8080": 100
+    }
+  },
+  {
+    "solicitudes": 500,
+    "usuarios_iniciados": 20,
+    "pico_usuarios": 20,
+    "duracion_s": 3.544404200001736,
+    "replicas": 1,
+    "repeticion": 3,
+    "calentamiento_por_upstream": {
+      "192.168.0.2:8080": 100
+    }
+  },
+  {
+    "solicitudes": 500,
+    "usuarios_iniciados": 20,
+    "pico_usuarios": 20,
+    "duracion_s": 2.781665400005295,
+    "replicas": 3,
+    "repeticion": 3,
+    "calentamiento_por_upstream": {
+      "192.168.0.7:8080": 100,
+      "192.168.0.8:8080": 100,
+      "192.168.0.2:8080": 100
+    }
+  }
+]

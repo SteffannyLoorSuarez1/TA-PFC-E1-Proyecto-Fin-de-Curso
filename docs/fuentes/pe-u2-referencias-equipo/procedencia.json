@@ -1,0 +1,60 @@
+{
+  "consulta_utc": "2026-12-11T22:10:34.308621+00:00",
+  "fuentes": [
+    {
+      "archivo": "biegajlo-editorial.html",
+      "url": "https://ph.pollub.pl/index.php/jcsi/article/view/6090",
+      "http": 200,
+      "sha256": "4b515c37699ea578ce35dc90d01b6f7398ff2e1fa2205613723357cea07f66c9"
+    },
+    {
+      "archivo": "jcsi-indexacion.html",
+      "url": "https://ph.pollub.pl/index.php/jcsi/about",
+      "http": 200,
+      "sha256": "e590688b64977b9571e7514e230994d363145fa3291e7e6f1148e723762fcc1b"
+    },
+    {
+      "archivo": "jcsi-doaj.html",
+      "url": "https://doaj.org/toc/2544-0764",
+      "http": 403,
+      "sha256": null
+    },
+    {
+      "archivo": "ieee-indexacion.html",
+      "url": "https://ieeeaccess.ieee.org/about/bibliometrics/",
+      "http": 403,
+      "sha256": null
+    },
+    {
+      "archivo": "rfc9110.html",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "http": 200,
+      "sha256": "d431760660ea44e130f6e919dab216df2d0b3a490567a98089267523368fe1e5"
+    },
+    {
+      "archivo": "locust-2.48.0.json",
+      "url": "https://pypi.org/pypi/locust/2.48.0/json",
+      "http": 200,
+      "sha256": "2ecc4d3b18a862c8b68a484dac64b8e3907c28d9e30d9aa6e272e17ec6815967"
+    },
+    {
+      "archivo": "nginx-upstream.html",
+      "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html",
+      "http": 200,
+      "sha256": "1df8a0d93079aaf1c1d98dde810601ecd8cc9d0bec466baf81b67e28a74ee390"
+    },
+    {
+      "archivo": "nginx-release.html",
+      "url": "https://nginx.org/en/download.html",
+      "http": 200,
+      "sha256": "af6014561edbf2981e4d58e8bd04e51aa10d41835836099e356a117eeb61dec7"
+    },
+    {
+      "archivo": "blinowski-autor.html",
+      "url": "https://www.researchgate.net/publication/358721590_Monolithic_vs_Microservice_Architecture_A_Performance_and_Scalability_Evaluation",
+      "http": 403,
+      "sha256": null
+    }
+  ],
+  "indexacion": "Camilli: Scopus/SCIE, fuente previa; Blinowski: IEEE Access Scopus/SCIE; Biegajlo: DOAJ, no se atribuye Scopus."
+}

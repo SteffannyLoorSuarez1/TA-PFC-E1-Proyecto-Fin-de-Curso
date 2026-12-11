@@ -1,0 +1,4 @@
+\section{Conclusiones}
+La imagen multietapa redujo el tamaño de 1377,606 a 385,554 MiB, un 72,01\,\%. El arranque saludable aumentó 0,377 s; por ello, reducir bytes no implicó arrancar más rápido. La recuperación de eventos en B2 promedió 23,228 s en cinco repeticiones, mientras que detener PostgreSQL produjo cinco respuestas 503.
+
+Nginx distribuyó las 1500 solicitudes del escenario de tres réplicas entre los tres procesos, y B3 completó 3000 solicitudes sin errores. Sin embargo, su rendimiento medio bajó de 146,57 a 136,85 solicitudes/s y la media de los p95 subió de 225,58 a 311,17 ms. En este despliegue local se mantiene una réplica como base operativa y se conserva el balanceador para contrastes posteriores con recursos definidos.

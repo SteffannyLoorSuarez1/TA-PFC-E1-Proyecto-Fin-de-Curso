@@ -1,0 +1,8 @@
+\section{Decisiones de despliegue y amenazas a la validez}
+Para el PFC se conserva la imagen multietapa: B1 reduce un 72,01\,\% su tamaño sin una penalización grande de arranque saludable en esta muestra. La mejora en tamaño facilita distribuir la imagen; no elimina la necesidad de medir arranque y construcción por separado. La política de reinicio y los chequeos de salud se mantienen por la recuperación observada en B2, cuya media fue 23,228 s; una dependencia detenida sigue impidiendo servir la consulta.
+
+Se conserva Nginx como punto de distribución para eventos, pero el despliegue local vuelve a una réplica. B3 no respalda dedicar de forma permanente los recursos de este equipo a tres procesos: la media de rendimiento disminuye y la dispersión aumenta. Escalar en un host con mayor memoria o aislar el generador constituye otro escenario experimental; los datos actuales no permiten prometer su resultado.
+
+B1, B2 y B3 responden a preguntas distintas y utilizan sesiones separadas. B1 se ejecutó en WASHING-PC y sus condiciones de caché y recursos difieren de las de Jordan. B2 empleó consultas secuenciales con lista vacía y una terminación controlada; B3 empleó un evento publicado sintético y carga concurrente. No se comparan directamente sus latencias como si solo hubiera cambiado Nginx.
+
+Las principales amenazas son la planificación de Windows/WSL y Docker, los procesos de fondo, las sondas de salud, la memoria compartida, la caché y el calentamiento. Las tres repeticiones de B3 muestran variabilidad y permiten describir esta muestra, sin atribuir significación estadística ni generalizar a tráfico de producción. Las tablas conservan los resultados contrarios a las hipótesis y separan las condiciones esperadas de las observadas.

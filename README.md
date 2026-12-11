@@ -35,20 +35,56 @@ B2 cuenta con una [sesión definitiva de cinco repeticiones](data/b2-jordan-2026
 
 Tras completar y revisar una sesión, ejecutar `python experimentos/sellar_csv.py data/<sesion>` para generar su manifiesto SHA256SUMS. El programa exige CSV y un manifiesto nuevo. Los hashes permiten detectar cambios respecto de ese manifiesto; no prueban por sí solos la autenticidad de los datos.
 
+### Nginx y experimento B3
+
+El Gateway dirige eventos a `balanceador-eventos:8088`, Nginx 1.30.9, con DNS dinámico de Docker. La configuración está en [nginx/eventos.conf](nginx/eventos.conf). Nginx no publica otro puerto en el host. El chequeo de Nginx verifica el proxy; la disponibilidad de la API se comprueba por HTTP.
+
+B3 se ejecutó en el equipo de Jordan con Locust 2.48.0: [seis CSV originales](data/b3-jordan-20261211-01/) y [análisis reproducible](analysis/resultados-b3-jordan-20261211/). Cada CSV contiene 500 solicitudes, 20 clientes y 25 solicitudes por cliente. Tres repeticiones por escenario, orden 1–3, 3–1 y 1–3. El protocolo previo y su hipótesis se conservan en la instantánea `fuentes/` de la sesión. El total registra 3000 solicitudes y cero errores. El rendimiento medio es 146,57 solicitudes/s con una réplica y 136,85 con tres; estos datos no respaldan la mejora planteada.
+
+Desde la raíz, con Python 3.12 y Docker Desktop:
+```powershell
+python -m venv .ensayos/venv-b3
+.\.ensayos\venv-b3\Scripts\python.exe -m pip install -r experimentos/requirements-b3.txt
+docker compose -p srei-pe-u2-alm build servicio-eventos
+```
+
+Un ensayo utiliza una carpeta nueva:
+```powershell
+.\.ensayos\venv-b3\Scripts\python.exe experimentos/b3_escalado.py --ensayo --salida .ensayos/b3-ensayo-nuevo
+```
+
+Una nueva sesión definitiva, con el equipo conectado a corriente y sin ejecutar otros experimentos:
+```powershell
+.\.ensayos\venv-b3\Scripts\python.exe experimentos/b3_escalado.py --base-url http://127.0.0.1:18000 --salida data/b3-nueva-sesion
+python experimentos/sellar_csv.py data/b3-nueva-sesion
+python -m pip install -r analysis/requirements.txt
+python analysis/analizar_b3.py data/b3-nueva-sesion --salida analysis/resultados-b3-nueva-sesion
+```
+
+El puerto debe coincidir con `.env` (8000 o 18000). El ejecutor controla exclusivamente `srei-pe-u2-alm`, espera réplicas saludables, conserva estabilización y calentamiento y restaura una réplica al finalizar. No elimina volúmenes. `COMPLETADO.txt` distingue una sesión terminada de una ejecución interrumpida. El p95 utiliza rango más próximo y las DE del resumen se calculan entre ejecuciones. Los ejemplos crean salidas nuevas sin modificar la sesión conservada.
+
+### PUT y colección Postman
+
+El PUT de César utiliza la misma entidad `Evento` y la tabla `eventos` que el GET. V11 corresponde a la ampliación compartida; V12 incorpora un evento publicado sintético con id 3 en el perfil `poc`. Las pruebas corregidas de servicio-eventos suman 45 casos satisfactorios.
+
+Importar [colección](docs/api/srei-eventos.postman_collection.json) y [entorno](docs/api/srei-local.postman_environment.json); ajustar `baseUrl` al Gateway local, `eventoId` al recurso de prueba y proporcionar los JWT de DOCENTE y COORDINADOR únicamente en el entorno local. Los valores publicados de tokens permanecen vacíos. El flujo contrasta la respuesta del PUT con un GET posterior; las aserciones tienen comprobaciones con respuestas simuladas, separadas de una ejecución de la colección contra los contenedores.
+
 ### Informe grupal de PE-U2
 
-Archivo principal: [docs/pe-u2.tex](docs/pe-u2.tex). PDF compilado: [docs/pe-u2.pdf](docs/pe-u2.pdf). La portada identifica al equipo ALM y sus roles. El documento incorpora los resultados disponibles de B1 y B2, la metodología y la correspondencia con FORM-TL-03, conservando la procedencia de cada aporte. Los módulos de la actividad se integran desde `docs/secciones/pe-u2-*.tex`; E2 conserva `docs/main.tex`.
+Archivo principal: [docs/pe-u2.tex](docs/pe-u2.tex). PDF compilado: [docs/pe-u2.pdf](docs/pe-u2.pdf). La portada identifica al equipo ALM y sus roles. El documento incorpora los resultados de B1, B2 y B3, la metodología y la correspondencia con FORM-TL-03, conservando la procedencia de cada aporte. Los módulos de la actividad se integran desde `docs/secciones/pe-u2-*.tex`; E2 conserva `docs/main.tex`.
 
-Compilador: pdfLaTeX; bibliografía IEEE con biblatex y Biber. Dependencias: babel en español, inputenc, fontenc, lmodern, microtype, geometry, graphicx, booktabs, longtable, tabularx, array, xurl, hyperref y biblatex. Compilar desde `docs/`. Con las fuentes y figuras de esta versión:
+Compilador: pdfLaTeX; bibliografía IEEE con biblatex y Biber. Dependencias: babel en español, inputenc, fontenc, lmodern, microtype, geometry, graphicx, booktabs, longtable, tabularx, array, csquotes, xurl, hyperref, TikZ (positioning, arrows.meta y babel) y biblatex. Compilar desde `docs/`. Con las fuentes, figuras y bibliografía de esta versión:
 
 ```powershell
 Set-Location docs
+pdflatex --interaction=nonstopmode --halt-on-error pe-u2.tex
+biber pe-u2
 pdflatex --interaction=nonstopmode --halt-on-error pe-u2.tex
 pdflatex --interaction=nonstopmode --halt-on-error pe-u2.tex
 Set-Location ..
 ```
 
-Al integrar la bibliografía específica `docs/pe-u2.bib`, el orden de compilación es `pdflatex pe-u2.tex`, `biber pe-u2`, `pdflatex pe-u2.tex` y `pdflatex pe-u2.tex`. El documento de B2 puede seguir compilándose por separado.
+La bibliografía específica está en `docs/pe-u2.bib` y su verificación en `docs/fuentes/pe-u2-referencias-jordan/`. El documento de B2 puede seguir compilándose por separado.
 
 ### Reproducir el análisis de B2
 

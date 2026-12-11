@@ -4,16 +4,20 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype}
 \usepackage[margin=2cm]{geometry}
-\usepackage{graphicx,booktabs,longtable,tabularx,array}
+\usepackage{graphicx,booktabs,longtable,tabularx,array,csquotes}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,babel}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\IfFileExists{pe-u2.bib}{\usepackage[backend=biber,style=ieee,sorting=none]{biblatex}\addbibresource{pe-u2.bib}}{}
+\IfFileExists{pe-u2.bib}{\usepackage[backend=biber,style=ieee,sorting=none]{biblatex}\addbibresource{pe-u2.bib}\DefineBibliographyStrings{spanish}{artno={artículo}}}{}
 \setlength{\emergencystretch}{2em}
 \setlength{\parskip}{0.2em}
 \begin{document}
+\hypersetup{pageanchor=false}
 \input{secciones/pe-u2-00-portada}
-\tableofcontents
-\clearpage
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\begingroup\small\tableofcontents\endgroup
+\clearpage\pagenumbering{arabic}
 % Los módulos se incorporan por archivo, conservando los responsables.
 % No se importan textos, integrantes, referencias ni evidencias de E2 como nuevos.
 \IfFileExists{secciones/pe-u2-01-objetivos-hipotesis.tex}{\input{secciones/pe-u2-01-objetivos-hipotesis}}{}
@@ -26,9 +30,11 @@
 \IfFileExists{secciones/pe-u2-06-b1-discusion.tex}{\input{secciones/pe-u2-06-b1-discusion}\clearpage}{}
 \input{secciones/pe-u2-b2-resultados}
 \IfFileExists{secciones/pe-u2-07-b3.tex}{\clearpage\input{secciones/pe-u2-07-b3}}{}
-\IfFileExists{secciones/pe-u2-08-discusion.tex}{\clearpage\input{secciones/pe-u2-08-discusion}}{}
+\IfFileExists{secciones/pe-u2-08-discusion.tex}{\input{secciones/pe-u2-08-discusion}}{}
 \IfFileExists{secciones/pe-u2-09-conceptos-unidad.tex}{\input{secciones/pe-u2-09-conceptos-unidad}}{}
 \IfFileExists{secciones/pe-u2-10-conclusiones.tex}{\input{secciones/pe-u2-10-conclusiones}}{}
+\clearpage
+\input{secciones/pe-u2-04-jwt-evidencia}
 \IfFileExists{secciones/pe-u2-11-aportes.tex}{\clearpage\input{secciones/pe-u2-11-aportes}}{}
 \IfFileExists{secciones/pe-u2-12-ia.tex}{\input{secciones/pe-u2-12-ia}}{}
 \IfFileExists{pe-u2.bib}{\printbibliography[heading=bibintoc,title={Referencias}]}{}

@@ -1,0 +1,8 @@
+{
+  "solicitudes": 500,
+  "usuarios_iniciados": 20,
+  "pico_usuarios": 20,
+  "duracion_s": 3.8271111999929417,
+  "replicas": 3,
+  "repeticion": 1
+}

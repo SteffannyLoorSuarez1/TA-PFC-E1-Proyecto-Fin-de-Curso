@@ -1,0 +1,47 @@
+\section{B3: escalado horizontal con Nginx}
+\input{secciones/pe-u2-b3-protocolo}
+\subsection{Entorno y datos de la sesión}
+La sesión \texttt{b3-jordan-20261211-01} utiliza Windows 11, Ryzen 5 5500U (6 núcleos y 12 procesadores lógicos), 7,33 GiB de RAM del host y 3,49 GiB disponibles para Docker. Docker Engine es 29.9.3, Compose 5.7.0, Python 3.12.0 y Locust 2.48.0. La consulta de batería registra conexión a corriente. Los contenedores existentes de usuarios, consulta, bases y Portainer permanecen en ejecución.
+
+Los seis CSV, las fuentes ejecutadas, la hipótesis previa, los identificadores de imagen, los contenedores y los registros de estabilización y calentamiento están en \path{data/b3-jordan-20261211-01/}. El manifiesto \texttt{SHA256SUMS} conserva las huellas de los seis CSV. El ensayo exploratorio separado no forma parte del resumen definitivo. El análisis se obtiene con:
+\begin{verbatim}
+python analysis/analizar_b3.py data/b3-jordan-20261211-01 \
+  --salida analysis/resultados-b3-jordan-20261211
+\end{verbatim}
+El salto de línea del ejemplo representa una sola orden; en PowerShell se escribe en una línea. El directorio de salida debe ser nuevo.
+
+\subsection{Resultados por ejecución}
+Cada ejecución contiene 500 solicitudes, 20 clientes y 25 filas por cliente. En los escenarios de tres réplicas aparecen tres upstreams que coinciden con las IP inspeccionadas; cada instancia recibe 166 o 167 solicitudes. Todas las respuestas son 200, sin errores de transporte ni de estructura del listado. El conjunto definitivo reúne 3000 solicitudes, con 0\,\% de errores.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{B3: valores calculados a partir de cada CSV original.}
+\input{../analysis/resultados-b3-jordan-20261211/tabla_b3.tex}
+\end{table}
+\begin{table}[!htbp]
+\centering\small
+\caption{Medias y desviaciones estándar muestrales entre tres ejecuciones. El p95 de cada ejecución se calcula antes de resumirlo.}
+\resizebox{\linewidth}{!}{\input{../analysis/resultados-b3-jordan-20261211/tabla_resumen_b3.tex}}
+\end{table}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{../analysis/resultados-b3-jordan-20261211/b3_comparacion.png}
+\caption{Comparación de las réplicas; las barras de error representan una DE entre ejecuciones y los puntos, cada medición.}
+\end{figure}
+
+\subsection{Contraste y límites de B3}
+El rendimiento medio pasa de 146,57 a 136,85 solicitudes/s: disminuye un 6,63\,\%, frente al aumento esperado del 20\,\%. La media de los p95 pasa de 225,58 a 311,17 ms, un incremento del 37,94\,\%, frente a la reducción esperada del 10\,\%. El criterio de errores sí se cumple; la hipótesis conjunta no queda respaldada.
+
+Las tres réplicas muestran mayor dispersión: el rendimiento de sus ejecuciones va de 100,17 a 179,75 solicitudes/s. La tercera supera a una réplica, pero no revierte la comparación de las tres medias ni justifica seleccionar solo la ejecución favorable. Las ventanas medidas duran aproximadamente 2,78--4,99 s: alcanzan la carga prevista, aunque son breves para caracterizar rendimiento sostenido.
+
+La competencia por memoria y CPU en un solo equipo, el calentamiento de las JVM, la base compartida y el propio generador son explicaciones posibles, no causas demostradas. No se midió CPU, GC ni espera de base por solicitud para aislarlas. Tampoco se ensayó detener una réplica durante B3: repartir consultas correctamente no demuestra por sí solo continuidad ante fallos. Al concluir, Compose se restableció a una réplica sin eliminar volúmenes.
+
+\subsection{Evidencia personal de los resultados}
+La captura de Jordan muestra la consulta de los seis CSV sellados, sus 500 solicitudes y 20 clientes por ejecución, los destinos observados y el resultado del contraste. La consulta visible corresponde a las 17:34:55 de Ecuador; el inicio de la medición registrado en la sesión es 22:11:18 UTC, equivalente a 17:11:18 de Ecuador. Se distinguen ambos instantes: esta consulta no ejecuta otra prueba de carga. El original, su procedencia y sus hashes están en \path{evidencias/pe-u2/b3-resultados-20261211/}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{../evidencias/pe-u2/b3-resultados-20261211/jordan-b3-resultados.png}
+\caption{Consulta personal de Jordan de los resultados originales de B3 y verificación de los seis CSV.}
+\end{figure}
+\clearpage

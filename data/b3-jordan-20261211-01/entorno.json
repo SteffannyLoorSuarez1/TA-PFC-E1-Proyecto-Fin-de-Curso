@@ -1,0 +1,33 @@
+{
+  "inicio_utc": "2026-12-11T22:11:18.988309+00:00",
+  "tipo": "definitivo",
+  "operador": "Jordan Loor",
+  "equipo": "Jordan",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.0",
+  "locust": "locust 2.48.0 from C:\\Users\\jhosu\\OneDrive\\Desktop\\Aplicaciones Distribuidas\\GrupoALM\\GA-SUM-03-PE-U2\\PFC-SREI\\.ensayos\\venv-b3\\Lib\\site-packages\\locust (Python 3.12.0)",
+  "docker": "29.9.3",
+  "compose": "Docker Compose version v5.7.0",
+  "recursos_docker": {
+    "cpu_logicas": 12,
+    "memoria_bytes": 3746664448
+  },
+  "git_head": "34e543f8839489be335ee41f3a4c612a7e79d2e3",
+  "git_estado": " M .gitattributes\n M BITACORA.md\n M README.md\n M docker-compose.yml\n M docs/api/srei-eventos.postman_collection.json\n M docs/api/srei-local.postman_environment.json\n M docs/pe-u2.pdf\n M docs/pe-u2.tex\n M docs/secciones/pe-u2-04-contrato-implementacion.tex\n M docs/secciones/pe-u2-05-metodologia.tex\n M src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoSolicitud.java\n M src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/EventoEdicionPeU2Tests.java\n?? data/b3-jordan-20261211-01/\n?? docs/fuentes/pe-u2-aportes.json\n?? docs/fuentes/pe-u2-referencias-equipo/\n?? docs/fuentes/pe-u2-referencias-jordan/\n?? docs/pe-u2.bib\n?? docs/secciones/pe-u2-04-jwt-evidencia.tex\n?? docs/secciones/pe-u2-11-aportes.tex\n?? docs/secciones/pe-u2-12-ia.tex\n?? docs/secciones/pe-u2-b3-protocolo.tex\n?? evidencias/pe-u2/jwt-20261211/\n?? evidencias/pe-u2/listado-20261210/captura-http-20261210-202903/\n?? evidencias/pe-u2/listado-20261210/captura-http-20261210-203020/\n?? evidencias/pe-u2/listado-20261210/captura-http-20261210-203041/\n?? evidencias/pe-u2/listado-20261210/captura-http-20261210-203042/\n?? evidencias/pe-u2/listado-20261210/captura-http-20261210-203105/\n?? evidencias/pe-u2/listado-20261210/captura-http-20261210-204209/\n?? evidencias/pe-u2/listado-20261210/captura-http-20261210-204406/\n?? experimentos/b3_escalado.py\n?? experimentos/locust_b3.py\n?? experimentos/requirements-b3.txt\n?? nginx/\n?? scripts/captura_jwt_peu2.ps1\n",
+  "parametros": {
+    "base_url": "http://127.0.0.1:18000",
+    "usuarios": 20,
+    "solicitudes": 500,
+    "solicitudes_por_usuario": 25,
+    "calentamiento_por_replica": 100,
+    "repeticiones": 3
+  },
+  "fuentes_sha256": {
+    "experimentos/b3_escalado.py": "b319be7821ee8bd7cd91b86a148d303489032a1be63e33cac2f21810bd07210c",
+    "experimentos/locust_b3.py": "db4caa6f00f1f25807f9aed89dd528ce7ffd9f5a5554675a14af5a31ea9e6118",
+    "experimentos/requirements-b3.txt": "07149b9d04a20b72e36229adef42f9c8e6e41d2d293eff62cde758488cdd15b6",
+    "docs/secciones/pe-u2-b3-protocolo.tex": "d736239c897c8ec5b3da32da42531e40805dafdff94371208b95fe3dbc566794",
+    "docker-compose.yml": "11fcffa91b8e2419e1a53532fe8379680e68157a6e4120777495908fd255b8c3",
+    "nginx/eventos.conf": "df12e6b49a223ed6631723fff30fe39c52a72ff25289f9a0d5ed6ed09e957528"
+  }
+}

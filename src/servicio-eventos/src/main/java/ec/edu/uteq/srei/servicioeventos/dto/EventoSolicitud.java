@@ -1,5 +1,7 @@
 package ec.edu.uteq.srei.servicioeventos.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public record EventoSolicitud(
         String titulo,
         String descripcion,
@@ -8,6 +10,6 @@ public record EventoSolicitud(
         String fecha,
         String horaInicio,
         String horaFin,
-        Integer aforo,
+        @JsonProperty(value = "aforo", required = true) Integer aforo,
         String responsableCorreo) {
 }

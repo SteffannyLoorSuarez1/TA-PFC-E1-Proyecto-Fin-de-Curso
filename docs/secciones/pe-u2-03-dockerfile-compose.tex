@@ -1,0 +1,28 @@
+\section{Contenerización y balanceo}
+El \path{src/servicio-eventos/Dockerfile} conserva la base del PFC y las versiones fijadas por Washington: \path{maven:3.9.16-eclipse-temurin-21} para compilar y \path{eclipse-temurin:21.0.13.1_2-jre-alpine} para ejecutar. Copiar primero \texttt{pom.xml} y resolver dependencias permite reutilizar esa capa cuando cambia el código. La segunda etapa recibe únicamente el JAR; ejecuta con el usuario \texttt{srei}, sin incorporar Maven ni todo el árbol de compilación. El \texttt{HEALTHCHECK} consulta Actuator; el tiempo hasta estado saludable incluye arranque y programación de la sonda, por lo que no equivale al tiempo exacto del primer HTTP disponible.
+
+Compose define las bases y sus volúmenes, las redes, las dependencias saludables y las variables de conexión. Las credenciales se obtienen del \texttt{.env} local excluido de Git; \texttt{.env.example} documenta los nombres sin publicar secretos. La política de reinicio conserva el contenedor ante la terminación del proceso; B2 comprueba su efecto real en vez de deducirlo solo de la configuración.
+
+\subsection{Nginx frente a las réplicas de eventos}
+El Gateway utiliza \texttt{http://balanceador-eventos:8088}. Nginx 1.30.9 distribuye por round-robin las solicitudes entre las direcciones de \texttt{servicio-eventos:8080}. La zona compartida del upstream y \texttt{resolve}, junto con el resolvedor de Docker \texttt{127.0.0.11}, permiten actualizar las direcciones cuando cambia el número de réplicas~\cite{nginxupstream}. La configuración exacta está en \path{nginx/eventos.conf}.
+
+Se desactivan los reintentos de Nginx para que este nivel no repita escrituras ni oculte errores durante B3. El filtro histórico del Gateway conserva un reintento GET limitado a errores de conexión. La cabecera \texttt{X-PEU2-Upstream} identifica el destino utilizado en cada respuesta y permite contrastar el reparto con los contenedores inspeccionados. Su finalidad es diagnóstica en esta práctica local. El chequeo \path{/health} de Nginx acredita el proceso del proxy; no demuestra disponibilidad de PostgreSQL.
+
+\subsection{Fragmentos de configuración}
+El fragmento de la etapa de ejecución se interpreta así:
+\begin{verbatim}
+COPY --from=build --chown=srei:srei /app/target/*.jar app.jar
+USER srei
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+\end{verbatim}
+La primera línea transfiere el artefacto compilado y asigna su propietario; la segunda reduce privilegios; la tercera documenta el puerto interno sin publicarlo en el host; la cuarta inicia la JVM con el JAR.
+
+En Compose, el cambio del destino de eventos y la dependencia de salud son:
+\begin{verbatim}
+URI_SERVICIO_EVENTOS: http://balanceador-eventos:8088
+depends_on:
+  balanceador-eventos:
+    condition: service_healthy
+\end{verbatim}
+La primera línea dirige eventos al proxy. La segunda abre las dependencias; la tercera identifica el servicio y la cuarta espera su chequeo saludable al iniciar. Esta espera ordena el arranque, pero no sustituye las comprobaciones HTTP ni garantiza que la base siga disponible después.
