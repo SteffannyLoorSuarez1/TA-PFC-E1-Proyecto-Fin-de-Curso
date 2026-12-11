@@ -1,0 +1,15 @@
+{
+  "registro_local": "2026-12-11T12:10:10.9804675-05:00",
+  "energia": "Equipo conectado a corriente, confirmado por Jordan",
+  "plan_energia_observado": "GUID de plan de energía: 381b4222-f694-41f0-9685-ff5bb260df2e  (Equilibrado)",
+  "cpu": {
+    "Name": "AMD Ryzen 5 5500U with Radeon Graphics         ",
+    "NumberOfCores": 6,
+    "NumberOfLogicalProcessors": 12
+  },
+  "ram_bytes": 7866085376,
+  "observador": "Terminal con observar_b2.ps1 de la sesion de capturas; consulta Docker y su CSV cada 3 s mas latencia; no genera HTTP",
+  "csv_del_observador": ".ensayos/b2-capturas-20261211-01/b2.csv",
+  "ventanas": "30 s posteriores a la muestra con BD detenida y posteriores al cronometro de recuperacion, iguales en las cinco repeticiones",
+  "capturas": "Sesion separada con pausas manuales; no se cuenta en estas cinco repeticiones"
+}

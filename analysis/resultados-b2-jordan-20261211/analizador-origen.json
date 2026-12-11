@@ -1,0 +1,10 @@
+{
+  "autor_analizador": "César Macías",
+  "commit_origen": "1afaa8b48b61609e651ac5fac189f8822b5c3ada",
+  "ruta_origen": "analysis/analizar_b2.py",
+  "copia_sin_cambios": true,
+  "sha256_analizador": "aa897e783584fc202eb5f1643e6c98520136d8214b9cfd170bca5e3eb0734abe",
+  "comando": "python analysis/analizar_b2.py data/b2-jordan-20261211-02 --salida analysis/resultados-b2-jordan-20261211",
+  "python": "Python 3.12.0",
+  "matplotlib": "3.11.1"
+}

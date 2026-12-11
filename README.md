@@ -1,7 +1,7 @@
 # SREI — Sistema de Registro de Eventos Interculturales
 
 Repositorio del Proyecto Fin de Curso (PFC) de Aplicaciones Distribuidas.
-Entrega actual: **TA-PFC-E2 — Microservicios, API Gateway, autenticación JWT y contenedores Docker** (sobre la base de **TA-PFC-E1**).
+Actividad actual: **GA-SUM-03 / PE-U2 — Arquitectura, API y Contenerización del Sistema Grupal**. Los materiales de TA-PFC-E1 y TA-PFC-E2 se conservan como antecedentes.
 
 ## GA-SUM-03 / PE-U2 - trabajo local del equipo ALM
 
@@ -31,9 +31,41 @@ B1 dispone de dos Dockerfiles experimentales, un healthcheck Java común, el eje
 
 ### Recuperación y datos originales
 
-El script `experimentos/b2_recuperacion.py` y su protocolo `experimentos/B2_PROTOCOLO.md` preparan B2. La validación sintáctica del script no acredita ejecución experimental. Se debe revisar el protocolo y realizar un ensayo antes de tomar las mediciones definitivas.
+B2 cuenta con una [sesión definitiva de cinco repeticiones](data/b2-jordan-20261211-02/), su CSV original sellado y [tablas y gráficas generadas](analysis/resultados-b2-jordan-20261211/). La [sección LaTeX de resultados](docs/secciones/pe-u2-b2-resultados.tex) se puede compilar por separado con [docs/pe-u2-b2.tex](docs/pe-u2-b2.tex). Las [capturas personales](evidencias/pe-u2/b2-capturas-20261211-01/) corresponden a un ensayo separado con pausas manuales.
 
 Tras completar y revisar una sesión, ejecutar `python experimentos/sellar_csv.py data/<sesion>` para generar su manifiesto SHA256SUMS. El programa exige CSV y un manifiesto nuevo. Los hashes permiten detectar cambios respecto de ese manifiesto; no prueban por sí solos la autenticidad de los datos.
+
+### Informe grupal de PE-U2
+
+Archivo principal: [docs/pe-u2.tex](docs/pe-u2.tex). PDF compilado: [docs/pe-u2.pdf](docs/pe-u2.pdf). La portada identifica al equipo ALM y sus roles. El documento incorpora los resultados disponibles de B1 y B2, la metodología y la correspondencia con FORM-TL-03, conservando la procedencia de cada aporte. Los módulos de la actividad se integran desde `docs/secciones/pe-u2-*.tex`; E2 conserva `docs/main.tex`.
+
+Compilador: pdfLaTeX; bibliografía IEEE con biblatex y Biber. Dependencias: babel en español, inputenc, fontenc, lmodern, microtype, geometry, graphicx, booktabs, longtable, tabularx, array, xurl, hyperref y biblatex. Compilar desde `docs/`. Con las fuentes y figuras de esta versión:
+
+```powershell
+Set-Location docs
+pdflatex --interaction=nonstopmode --halt-on-error pe-u2.tex
+pdflatex --interaction=nonstopmode --halt-on-error pe-u2.tex
+Set-Location ..
+```
+
+Al integrar la bibliografía específica `docs/pe-u2.bib`, el orden de compilación es `pdflatex pe-u2.tex`, `biber pe-u2`, `pdflatex pe-u2.tex` y `pdflatex pe-u2.tex`. El documento de B2 puede seguir compilándose por separado.
+
+### Reproducir el análisis de B2
+
+Desde la raíz del repositorio, con Python y las dependencias de `analysis/requirements.txt`:
+
+```powershell
+python -m pip install -r analysis/requirements.txt
+python analysis/analizar_b2.py data/b2-jordan-20261211-02 --salida analysis/b2-reproducido
+Set-Location docs
+pdflatex -interaction=nonstopmode -halt-on-error pe-u2-b2.tex
+pdflatex -interaction=nonstopmode -halt-on-error pe-u2-b2.tex
+Set-Location ..
+```
+
+El directorio de salida del análisis debe ser nuevo. Compilador: pdfLaTeX (MiKTeX o TeX Live), con babel en español, inputenc, fontenc, lmodern, microtype, geometry, graphicx, booktabs, xurl e hyperref. Archivo principal de esta sección: `docs/pe-u2-b2.tex`. PDF: `docs/pe-u2-b2.pdf`. Este documento presenta B2; el informe histórico de E2 conserva su archivo principal `docs/main.tex`.
+
+El analizador de César Macías se conserva sin cambios desde el [commit 1afaa8b](https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso/commit/1afaa8b48b61609e651ac5fac189f8822b5c3ada). Su procedencia y versión utilizada se registran junto a los resultados.
 
 ## GA-TL-04 — Taller OpenAPI: procedencia y transferencia
 

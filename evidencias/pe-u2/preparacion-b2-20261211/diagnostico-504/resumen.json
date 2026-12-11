@@ -1,0 +1,33 @@
+{
+  "peticiones": 30,
+  "estados": {
+    "200": 29,
+    "504": 1
+  },
+  "estado_final": {
+    "gateway": {
+      "nombre": "/srei-pe-u2-alm-gateway-1",
+      "estado": "running",
+      "salud": "healthy",
+      "reinicios": 0,
+      "oom": false,
+      "imagen": "sha256:2456b015807c5a33dc040d3ae92f92048e4ea1403602060cc5d0e36320f81fc9"
+    },
+    "servicio-eventos": {
+      "nombre": "/srei-pe-u2-alm-servicio-eventos-1",
+      "estado": "running",
+      "salud": "healthy",
+      "reinicios": 0,
+      "oom": false,
+      "imagen": "sha256:0b6015a263f606d20560fc3711a0b28600128228f8b63dafe29b00ac1aa1b90d"
+    },
+    "db-eventos": {
+      "nombre": "/srei-pe-u2-alm-db-eventos-1",
+      "estado": "running",
+      "salud": "healthy",
+      "reinicios": 0,
+      "oom": false,
+      "imagen": "sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2"
+    }
+  }
+}

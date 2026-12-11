@@ -1,0 +1,5 @@
+repeticion,instante_utc,fase,estado_http,respuesta,latencia_s,health_bd,health_servicio,recuperacion_s,reinicios_antes,reinicios_despues
+1,2026-12-11T17:00:56.820857+00:00,base,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.02380529999936698,healthy,healthy,,,
+1,2026-12-11T17:01:19.071501+00:00,bd_detenida,503,"{""detail"":""La base de eventos no está disponible temporalmente."",""instance"":""/api/v1/eventos"",""status"":503,""title"":""Service Unavailable"",""type"":""about:blank""}",1.5081873999952222,exited,healthy,,,
+1,2026-12-11T17:03:36.026786+00:00,bd_recuperada,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.031057799998961855,healthy,healthy,,,
+1,2026-12-11T17:03:59.309454+00:00,servicio_recuperado,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.03707089999807067,healthy,healthy,23.036510400001134,4,5

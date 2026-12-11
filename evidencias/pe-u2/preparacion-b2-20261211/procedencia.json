@@ -1,0 +1,24 @@
+{
+  "registro_utc": "2026-12-11T13:40:12.327977+00:00",
+  "tipo": "preparacion y ensayo tecnico",
+  "head_local": "e7edefd32ed2df322563dc6062358815794171f7",
+  "main_revisado": "57d0aa65b01981737859a3d05af7922d007fd11f",
+  "fuentes_locales_no_comprometidas": {
+    "experimentos/b2_recuperacion.py": "1a3e6310c8155b8874d05d7586e89b764cff14872a5db3a062eb44e83283c416",
+    "docs/secciones/pe-u2-b2-protocolo.tex": "07c5a66e807c9464712ae427f11ed12329633b703b987027be949a6353fef490"
+  },
+  "resultados_ensayo": {
+    "repeticiones": 1,
+    "estados_por_fase": [
+      200,
+      503,
+      200,
+      200
+    ],
+    "recuperacion_s": 29.156778299999132,
+    "reinicios_antes": 0,
+    "reinicios_despues": 1
+  },
+  "stdout_comando_fallo": "Salida vacia conservada en la sesion local original; el reinicio se acredita con RestartCount y el CSV.",
+  "documento_latex": "Fragmento compilado e inspeccionado en una pagina; requiere xurl en el documento principal."
+}

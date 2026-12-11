@@ -1,0 +1,40 @@
+{
+  "inicio_utc": "2026-12-11T13:34:33.712215+00:00",
+  "host": "Jordan",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "head": "e7edefd32ed2df322563dc6062358815794171f7",
+  "plan": "10 llamadas iniciales, 30 s de reposo, 5 llamadas; 3 reinicios de solo gateway con consulta directa previa y 5 llamadas por reinicio; sin cambiar timeouts",
+  "limites_gateway_ms": {
+    "conexion": 500,
+    "respuesta": 1800,
+    "time_limiter": 2000
+  },
+  "docker": "29.9.3",
+  "docker_memoria_bytes": "3746664448",
+  "estado_inicial": {
+    "gateway": {
+      "nombre": "/srei-pe-u2-alm-gateway-1",
+      "estado": "running",
+      "salud": "healthy",
+      "reinicios": 0,
+      "oom": false,
+      "imagen": "sha256:2456b015807c5a33dc040d3ae92f92048e4ea1403602060cc5d0e36320f81fc9"
+    },
+    "servicio-eventos": {
+      "nombre": "/srei-pe-u2-alm-servicio-eventos-1",
+      "estado": "running",
+      "salud": "healthy",
+      "reinicios": 0,
+      "oom": false,
+      "imagen": "sha256:0b6015a263f606d20560fc3711a0b28600128228f8b63dafe29b00ac1aa1b90d"
+    },
+    "db-eventos": {
+      "nombre": "/srei-pe-u2-alm-db-eventos-1",
+      "estado": "running",
+      "salud": "healthy",
+      "reinicios": 0,
+      "oom": false,
+      "imagen": "sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2"
+    }
+  }
+}

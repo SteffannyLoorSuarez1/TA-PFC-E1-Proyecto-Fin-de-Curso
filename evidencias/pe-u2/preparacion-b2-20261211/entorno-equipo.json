@@ -1,0 +1,20 @@
+{
+  "fecha": "2026-12-11T08:37:39.4907825-05:00",
+  "cpu": {
+    "Name": "AMD Ryzen 5 5500U with Radeon Graphics         ",
+    "NumberOfCores": 6,
+    "NumberOfLogicalProcessors": 12
+  },
+  "ram_bytes": 7866085376,
+  "procesos_observados": [
+    {
+      "Name": "Docker Desktop",
+      "Count": 5
+    },
+    {
+      "Name": "msedge",
+      "Count": 21
+    }
+  ],
+  "nota": "Registro de preparación y ensayo; alimentación y modo energético no confirmados manualmente."
+}

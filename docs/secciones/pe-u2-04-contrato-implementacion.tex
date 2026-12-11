@@ -1,0 +1,44 @@
+\section{Correspondencia entre implementación y contrato}
+\subsection{Contrato de referencia}
+La práctica utiliza el contrato grupal FORM-TL-03, versión 1.0.0, en \path{docs/api/openapi.yaml}. Su origen es el repositorio \texttt{PFC-SREI-API-ALM}, commit \href{https://github.com/Washinton-Apunte/PFC-SREI-API-ALM/commit/ad337d724f0a38d08d24c791b2275e51840d4acb}{\texttt{ad337d7}}. La procedencia y el ajuste de la cabecera \texttt{Location} de propuestas se conservan en \path{docs/api/procedencia-form-tl-03.json}. El contrato histórico de E2, \path{api/openapi.yaml}, y el taller individual GA-TL-04 son antecedentes separados.
+
+El cuadro~\ref{tab:peu2-contrato} resume las tres operaciones seleccionadas. Los códigos pertenecen al contrato y expresan lo que cada operación debe cumplir; la comprobación de la implementación se describe después con sus archivos y pruebas.
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}@{}}
+\caption{Operaciones seleccionadas de FORM-TL-03.}\label{tab:peu2-contrato}\\
+\toprule Operación & Entrada, salida y acceso & Códigos del contrato\\
+\midrule\endfirsthead
+\toprule Operación & Entrada, salida y acceso & Códigos del contrato\\
+\midrule\endhead
+GET\newline\path{/api/v1/eventos} &
+Acceso público. \texttt{pagina} desde 1, \texttt{tamano} entre 1 y 50 y \texttt{fecha} opcional AAAA-MM-DD. Devuelve \texttt{EventosPaginadosRespuesta}, con eventos publicados. &
+200, 400 y 500.\\[0.6em]
+POST\newline\path{/api/v1/borradores} &
+JWT de DOCENTE y \texttt{Idempotency-Key} UUID. Recibe \texttt{BorradorSolicitud}; devuelve \texttt{BorradorRespuesta}. Crear devuelve 201; repetir clave y cuerpo devuelve 200. &
+201, 200, 400, 401, 403, 404 y 500.\\[0.6em]
+PUT\newline\path{/api/v1/eventos/{id}} &
+JWT de COORDINADOR. Recibe \texttt{EventoSolicitud} para reemplazar los datos editables de un evento PUBLICADO; devuelve \texttt{EventoRespuesta}. Valida horarios, lugar y aforo. &
+200, 400, 401, 403, 404, 409 y 500.\\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Consulta de eventos}
+\path{EventoV1Controller.listar} recibe los parámetros del listado y delega en \path{EventoService.listarPublicados}. El servicio aplica paginación desde 1, limita el tamaño a 50 y filtra eventos PUBLICADO. La fecha se interpreta según el día de Ecuador y el orden incorpora el identificador para mantener resultados estables. La migración \path{V11__campos_publicacion_eventos.sql} amplía la tabla de eventos sin inventar campos de publicación para los registros históricos de E2.
+
+La prueba \texttt{ListadoEventosPeU2Tests} cubre páginas sucesivas, esquema, filtro de fecha local, lista vacía y parámetros inválidos. Un listado vacío responde 200 con \texttt{eventos: []}, \texttt{totalElementos: 0} y \texttt{totalPaginas: 0}. No se usa 404 para una colección sin resultados; ese código corresponde a recursos individuales inexistentes. El contrato del listado define 200, 400 y 500.
+
+\subsection{Creación de borradores e identidad}
+\texttt{BorradorController.crear}, incorporado por Washington, devuelve 201 y una cabecera \texttt{Location} con \path{/api/v1/borradores/} seguida del identificador cuando crea el recurso. Si la misma clave y el mismo cuerpo ya existen, devuelve 200 y el borrador conservado. \texttt{BorradorService} y las pruebas de \texttt{BasePeU2Tests} comprueban identidad firmada, permisos, referencias de lugar y tipo de evento, aforo e idempotencia.
+
+La identidad procede del JWT firmado; las cabeceras \texttt{X-Usuario-*} no sustituyen la autenticación. Un token ausente o inválido produce 401. Un usuario autenticado con rol ASISTENTE que intenta crear un borrador reservado a DOCENTE recibe 403. Las pruebas usan identidades y datos sintéticos, sin guardar tokens de acceso reales en las evidencias.
+
+\subsection{Fuentes de comprobación}
+Los controladores y servicios están en \path{src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/}; las pruebas se conservan bajo la misma estructura en \path{src/test/java/}. Los registros de seguridad y listado están en \path{evidencias/pe-u2/base-seguridad-20261209/}, \path{evidencias/pe-u2/listado-20261210/} y \path{evidencias/pe-u2/integracion-20261210/}.
+
+El PUT del cuadro~\ref{tab:peu2-contrato} representa la especificación de FORM-TL-03. La prueba de permisos \texttt{modificacionExigeCoordinador} utiliza un controlador ficticio y acredita autorización; no demuestra persistencia ni actualización de un evento real.
+
+\subsection{Respuesta al fallo de una dependencia}
+En B2 el listado devolvió 503 con \texttt{application/problem+json} al detener PostgreSQL. Este código observado es una respuesta adicional de indisponibilidad temporal respecto de los códigos enumerados en el contrato del GET. Se conserva esa diferencia al interpretar la medición, sin convertir el 503 en un 500 ni modificar el CSV.
