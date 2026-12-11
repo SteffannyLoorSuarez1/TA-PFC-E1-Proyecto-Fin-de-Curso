@@ -1,0 +1,10 @@
+\begin{tabular}{lrllrr}
+\toprule
+Fase & $n$ & HTTP & Salud BD / Servicio & Latencia (s) & DE (s) \\
+\midrule
+Base & 5 & 200 (5) & healthy (5) / healthy (5) & 0.046 & 0.021 \\
+BD detenida & 5 & 503 (5) & exited (5) / healthy (5) & 1.096 & 0.066 \\
+BD recuperada & 5 & 200 (5) & healthy (5) / healthy (5) & 0.033 & 0.008 \\
+Servicio recuperado & 5 & 200 (5) & healthy (5) / healthy (5) & 0.043 & 0.016 \\
+\bottomrule
+\end{tabular}

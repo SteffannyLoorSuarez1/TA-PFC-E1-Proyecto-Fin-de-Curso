@@ -1,0 +1,2 @@
+{"instante_utc": "2026-12-11T13:38:14.579394+00:00", "estado_http": 200, "respuesta": "{\"eventos\":[],\"pagina\":1,\"tamano\":10,\"totalElementos\":0,\"totalPaginas\":0}", "latencia_s": 0.12245299999631243}
+{"instante_utc": "2026-12-11T13:38:44.116506+00:00", "estado_http": 200, "respuesta": "{\"eventos\":[],\"pagina\":1,\"tamano\":10,\"totalElementos\":0,\"totalPaginas\":0}", "latencia_s": 0.5701411999980337}

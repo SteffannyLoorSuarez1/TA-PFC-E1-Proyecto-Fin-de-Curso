@@ -1,0 +1,8 @@
+\section{Metodología experimental}
+B1 compara imágenes de una etapa y multietapa mediante tamaño, tiempo de construcción y arranque saludable. B2 registra el efecto de detener PostgreSQL y el tiempo de recuperación del microservicio tras terminar su proceso. Cada experimento conserva su sesión, entorno y datos crudos por separado.
+
+Los datos de B1 proceden de la ejecución de Washington en \texttt{WASHING-PC}; los de B2, del equipo de Jordan. Por ello, los tiempos absolutos de ambos experimentos no se tratan como una comparación bajo el mismo hardware. Cada contraste se interpreta dentro de sus condiciones y repeticiones.
+
+Los CSV originales se conservan en \path{data/}, con sus manifiestos \texttt{SHA256SUMS}. Las reglas de \path{.gitattributes} mantienen sus bytes al pasar por Git. El sello permite comprobar integridad respecto del manifiesto, mientras los registros, fuentes y capturas documentan la ejecución.
+
+Las tablas y figuras se generan mediante \path{analysis/analizar_b1.py} y \path{analysis/analizar_b2.py}. B1 utiliza tres repeticiones por variante y condición; B2, cinco repeticiones con cuatro fases cada una. Los resúmenes presentan medias y desviaciones estándar muestrales. El protocolo, entorno e hipótesis de B2 se desarrollan en su sección, junto con las limitaciones de la medición.

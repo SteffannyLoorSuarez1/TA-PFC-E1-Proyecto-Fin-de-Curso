@@ -1,0 +1,15 @@
+\subsection{Objetivo e hipótesis de B2}
+Se evalúa el comportamiento de la consulta pública de eventos cuando su base de datos deja de estar disponible y el tiempo de recuperación del microservicio mediante la política de reinicio de Docker.
+
+Antes de las mediciones definitivas se formula la siguiente hipótesis: con la base detenida, la consulta dejará de responder 200 y devolverá un error 5xx en las cinco repeticiones; después de terminar la JVM mediante SIGTERM, el microservicio recuperará tanto el estado saludable como una respuesta HTTP 200 en un máximo de 90 segundos en cada repetición. Se espera el rechazo temporal porque el listado consulta PostgreSQL, y la recuperación por la política \texttt{unless-stopped}. El umbral de 90 segundos es una meta previa que se contrasta con los datos, no una garantía de disponibilidad.
+
+\subsection{Protocolo previsto}
+Se utiliza exclusivamente el proyecto local \texttt{srei-pe-u2-alm}. La URL es \url{http://127.0.0.1:18000/api/v1/eventos?pagina=1&tamano=10}; el listado es público. Se registra el entorno, las versiones, los recursos de Docker, la alimentación y los procesos concurrentes. No se ejecutan B1 y B3 en paralelo.
+
+Se registran diez consultas de calentamiento y se exige una base estable antes de iniciar las mediciones. El ensayo técnico de una repetición se conserva separado de la sesión definitiva. En cada una de las cinco repeticiones definitivas: se comprueba el listado; se detiene PostgreSQL sin eliminar su volumen; se esperan 20 segundos y se registran HTTP y salud; se inicia la base y se espera la recuperación del API; se envía SIGTERM a la JVM y se comprueba el incremento de \texttt{RestartCount}, la salud y la respuesta HTTP.
+
+El tiempo de recuperación se mide desde antes del comando de terminación hasta observar reinicio, estado saludable y respuesta 2xx del API. Incluye la ejecución del comando y el sondeo, de aproximadamente 250 milisegundos más las llamadas a Docker y HTTP. SIGTERM representa una terminación controlada del proceso, no una caída abrupta. La parada de la base puede observarse como \texttt{exited}, mientras la salud del microservicio tarda en reflejar la dependencia según su healthcheck; ambos estados se conservan tal como se obtienen.
+
+Las primeras llamadas después del arranque, el límite de espera del Gateway, la contención de recursos y el intervalo del healthcheck pueden afectar los resultados. Se conservan los errores iniciales y los registros de restauración. Un ensayo o una sesión incompleta no se presenta como cinco repeticiones definitivas.
+
+Para obtener las capturas se mantienen ventanas de observación de 30 segundos después de la muestra con base detenida y después de registrar la recuperación, iguales en las cinco repeticiones. La ventana posterior a la recuperación comienza con el cronómetro ya cerrado. Un terminal observador consulta el CSV y Docker cada tres segundos más la latencia de esas consultas, sin generar tráfico HTTP adicional; esta carga de observación forma parte del entorno registrado.

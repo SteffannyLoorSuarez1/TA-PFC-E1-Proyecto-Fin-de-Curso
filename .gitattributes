@@ -9,3 +9,7 @@ individual/jordan-loor/ga-tl-04-api/** -text -whitespace
 
 # El hash de procedencia del contrato se calcula con finales LF.
 docs/api/openapi.yaml text eol=lf
+
+# Conservar los resultados sellados de B2 y el analizador de origen.
+analysis/resultados-b2-jordan-20261211/** -text -whitespace
+analysis/analizar_b2.py text eol=lf

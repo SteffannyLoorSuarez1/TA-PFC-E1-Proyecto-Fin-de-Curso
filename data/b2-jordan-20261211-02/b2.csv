@@ -1,0 +1,21 @@
+repeticion,instante_utc,fase,estado_http,respuesta,latencia_s,health_bd,health_servicio,recuperacion_s,reinicios_antes,reinicios_despues
+1,2026-12-11T17:09:21.791722+00:00,base,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.026888799999142066,healthy,healthy,,,
+1,2026-12-11T17:09:43.599434+00:00,bd_detenida,503,"{""detail"":""La base de eventos no está disponible temporalmente."",""instance"":""/api/v1/eventos"",""status"":503,""title"":""Service Unavailable"",""type"":""about:blank""}",1.210818499996094,exited,healthy,,,
+1,2026-12-11T17:10:25.399998+00:00,bd_recuperada,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.030701700001372956,healthy,healthy,,,
+1,2026-12-11T17:10:48.273267+00:00,servicio_recuperado,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.023827600001823157,healthy,healthy,22.560678899993945,5,6
+2,2026-12-11T17:11:18.484749+00:00,base,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.07937619999574963,healthy,healthy,,,
+2,2026-12-11T17:11:40.938899+00:00,bd_detenida,503,"{""detail"":""La base de eventos no está disponible temporalmente."",""instance"":""/api/v1/eventos"",""status"":503,""title"":""Service Unavailable"",""type"":""about:blank""}",1.0893136000013328,exited,healthy,,,
+2,2026-12-11T17:12:18.197045+00:00,bd_recuperada,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.044495699999970384,healthy,healthy,,,
+2,2026-12-11T17:12:42.221686+00:00,servicio_recuperado,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.06023049999930663,healthy,healthy,23.71023199999763,6,7
+3,2026-12-11T17:13:12.408018+00:00,base,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.036131499997281935,healthy,healthy,,,
+3,2026-12-11T17:13:34.000917+00:00,bd_detenida,503,"{""detail"":""La base de eventos no está disponible temporalmente."",""instance"":""/api/v1/eventos"",""status"":503,""title"":""Service Unavailable"",""type"":""about:blank""}",1.0494832000040333,exited,healthy,,,
+3,2026-12-11T17:14:11.911695+00:00,bd_recuperada,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.035712700002477504,healthy,healthy,,,
+3,2026-12-11T17:14:36.557758+00:00,servicio_recuperado,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.05819020000490127,healthy,healthy,24.34948539999459,7,8
+4,2026-12-11T17:15:06.762598+00:00,base,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.033762699997168966,healthy,healthy,,,
+4,2026-12-11T17:15:28.391233+00:00,bd_detenida,503,"{""detail"":""La base de eventos no está disponible temporalmente."",""instance"":""/api/v1/eventos"",""status"":503,""title"":""Service Unavailable"",""type"":""about:blank""}",1.062755400002061,exited,healthy,,,
+4,2026-12-11T17:16:04.722540+00:00,bd_recuperada,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.02873389999876963,healthy,healthy,,,
+4,2026-12-11T17:16:27.838689+00:00,servicio_recuperado,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.03793540000333451,healthy,healthy,22.78867450000689,8,9
+5,2026-12-11T17:16:58.082004+00:00,base,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.05315059999702498,healthy,healthy,,,
+5,2026-12-11T17:17:19.646360+00:00,bd_detenida,503,"{""detail"":""La base de eventos no está disponible temporalmente."",""instance"":""/api/v1/eventos"",""status"":503,""title"":""Service Unavailable"",""type"":""about:blank""}",1.067534900001192,exited,healthy,,,
+5,2026-12-11T17:17:57.443337+00:00,bd_recuperada,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.024161900000763126,healthy,healthy,,,
+5,2026-12-11T17:18:20.446738+00:00,servicio_recuperado,200,"{""eventos"":[],""pagina"":1,""tamano"":10,""totalElementos"":0,""totalPaginas"":0}",0.0349320000022999,healthy,healthy,22.73027610000281,9,10

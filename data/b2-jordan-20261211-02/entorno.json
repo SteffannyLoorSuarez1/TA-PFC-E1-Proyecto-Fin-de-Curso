@@ -1,0 +1,30 @@
+{
+  "inicio_utc": "2026-12-11T17:09:18.316786+00:00",
+  "maquina": "Jordan",
+  "sistema": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.0",
+  "docker": "Client:\n Version:           29.9.3\n API version:       1.56\n Go version:        go1.26.10\n Git commit:        5457199\n Built:             Tue Nov  3 21:46:10 2026\n OS/Arch:           windows/amd64\n Context:           desktop-linux\n\nServer: Docker Desktop 4.99.0 (245822)\n Engine:\n  Version:          29.9.3\n  API version:      1.56 (minimum version 1.40)\n  Go version:       go1.26.10\n  Git commit:       70efc0e\n  Built:            Tue Nov  3 21:41:42 2026\n  OS/Arch:          linux/amd64\n  Experimental:     false\n containerd:\n  Version:          v2.4.2\n  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51\n runc:\n  Version:          1.5.2\n  GitCommit:        v1.5.2-0-g29dd3dc2\n docker-init:\n  Version:          0.19.0\n  GitCommit:        de40ad0",
+  "compose": "Docker Compose version v5.7.0",
+  "commit": "e7edefd32ed2df322563dc6062358815794171f7",
+  "configuracion": {
+    "url": "http://127.0.0.1:18000/api/v1/eventos?pagina=1&tamano=10",
+    "db": "db-eventos",
+    "servicio": "servicio-eventos",
+    "repeticiones": 5,
+    "calentamiento": 10,
+    "pausas_captura": false,
+    "ensayo": false,
+    "hipotesis": "docs\\secciones\\pe-u2-b2-protocolo.tex",
+    "espera_bd": 20,
+    "timeout": 180,
+    "observacion_bd": 30.0,
+    "observacion_recuperacion": 30.0,
+    "salida": "data/b2-jordan-20261211-02"
+  },
+  "tipo_sesion": "definitiva",
+  "politica_reinicio": "unless-stopped",
+  "metodo_fallo_servicio": "docker exec <contenedor> kill -TERM 1; se verifica incremento de RestartCount",
+  "nota": "Terminacion controlada de la JVM mediante SIGTERM, no caida abrupta por SIGKILL. No usa docker stop para medir reinicio automatico.",
+  "hipotesis_sha256": "26a95e570a8957f1b230d657fc144678119ef08b469d717e771e8a7691db7b5c",
+  "script_sha256": "6b87bed571ed56d5975a5ac2c8ce21b0541606ca4110970ef4b4492d246c5ead"
+}

@@ -1,0 +1,62 @@
+\section{B2: disponibilidad y recuperación del servicio de eventos}
+\input{secciones/pe-u2-b2-protocolo}
+
+\clearpage
+\subsection{Entorno de la medición}
+La sesión definitiva \texttt{b2-jordan-20261211-02} se ejecutó en Windows 11 con un AMD Ryzen 5 5500U, seis núcleos, doce procesadores lógicos y 7,33 GiB de RAM del equipo. Docker dispuso de doce CPU lógicas y 3,49 GiB de memoria. Se utilizaron Python 3.12.0, Docker Engine 29.9.3 y Compose 5.7.0, con el equipo conectado a corriente y el plan Equilibrado. Las versiones, configuraciones e identificadores de imágenes están en \path{data/b2-jordan-20261211-02/entorno.json}, \path{entorno-equipo.json} y \path{entorno-imagenes.json}; estos dos últimos archivos se ubican en la misma carpeta. La consulta de metadatos de la imagen del Gateway por su ID falló; se conservó el ID informado por el contenedor y el error obtenido.
+
+\subsection{Resultados observados}
+Se registraron veinte muestras, correspondientes a cuatro fases en cada una de las cinco repeticiones. Las diez consultas de calentamiento respondieron 200. El cuadro~\ref{tab:b2-fases} resume las respuestas y sus latencias. DE representa la desviación estándar muestral; los cálculos usan los valores originales sin redondearlos previamente.
+
+\begin{table}[!htbp]
+\centering
+\caption{Respuesta y latencia HTTP por fase, con cinco muestras por fase.}
+\label{tab:b2-fases}
+\resizebox{\linewidth}{!}{\input{../analysis/resultados-b2-jordan-20261211/tabla_b2_fases.tex}}
+\end{table}
+
+Con PostgreSQL detenido, las cinco consultas devolvieron 503 y la base figuró como \texttt{exited}. La latencia media de ese rechazo fue 1,096 s, frente a 0,046 s en la fase base. El microservicio todavía figuraba como \texttt{healthy} al tomar esas muestras: la etiqueta corresponde al último chequeo registrado y no asegura que la dependencia continúe disponible. La respuesta HTTP comprueba el rechazo efectivo de la operación.
+
+Al iniciar nuevamente la base, las cinco consultas devolvieron 200. Después de enviar SIGTERM a la JVM, \texttt{RestartCount} aumentó una unidad en cada repetición y se observaron tanto salud positiva como respuesta 200.
+
+\begin{table}[!htbp]
+\centering
+\caption{Recuperación tras la terminación controlada de la JVM.}
+\label{tab:b2-recuperacion}
+\input{../analysis/resultados-b2-jordan-20261211/tabla_b2_recuperacion.tex}
+\end{table}
+
+La media fue 23,228 s, la DE 0,771 s y la mediana 22,789 s. El mínimo fue 22,561 s y el máximo 24,349 s. Las cinco repeticiones cumplieron las dos condiciones de la hipótesis previa: error 5xx con la base detenida y recuperación en menos de 90 s. Los resultados respaldan la hipótesis dentro del entorno y el procedimiento utilizados.
+
+\subsection{Interpretación y límites}
+Docker restableció el proceso tras SIGTERM sin intervención manual, pero la consulta dependió de PostgreSQL: sin la base devolvió 503. En el SREI deben verificarse ambas condiciones para considerar operativo el listado.
+
+Las peticiones fueron secuenciales, en un solo equipo y con un listado sin publicaciones. La caída produjo 503 incluso con la consulta vacía, pero no se midieron capacidad bajo carga ni persistencia de publicaciones. SIGTERM es una terminación controlada; los tiempos no se generalizan a SIGKILL ni a cortes eléctricos. La medición incluye arranque, healthcheck y sondeos.
+
+El diagnóstico separado registró un 504 inicial y veintinueve respuestas 200, sin establecer la causa del fallo. Las cinco repeticiones definitivas no demuestran disponibilidad continua.
+
+\subsection{Representación de los resultados}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.65\linewidth]{../analysis/resultados-b2-jordan-20261211/b2_latencia_fases.png}
+\caption{Latencia media HTTP por fase. Las barras de error representan una DE muestral; las etiquetas indican el código HTTP y su número de observaciones.}
+\medskip
+\includegraphics[width=0.65\linewidth]{../analysis/resultados-b2-jordan-20261211/b2_recuperacion_servicio.png}
+\caption{Recuperación por repetición. La línea discontinua representa la media de las cinco mediciones.}
+\end{figure}
+Las tablas y figuras se generaron con \path{analysis/analizar_b2.py}, de César Macías, conservado sin cambios desde el commit \texttt{1afaa8b}. El programa verificó el sello del CSV y la cobertura de las cinco repeticiones. Los resúmenes, la procedencia y los hashes de los resultados están en \path{analysis/resultados-b2-jordan-20261211/}.
+
+\clearpage
+\subsection{Evidencia visual de ejecución}
+Las dos capturas de Jordan Loor corresponden al ensayo separado \texttt{b2-capturas-20261211-01}, de una repetición con pausas manuales. Ilustran la base detenida y la recuperación; no son muestras adicionales ni capturas de la sesión definitiva. Sus registros y originales están en \path{evidencias/pe-u2/b2-capturas-20261211-01/}. El CSV registra UTC y el terminal presenta la hora local UTC$-05{:}00$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{../evidencias/pe-u2/b2-capturas-20261211-01/jordan-01-bd-detenida.png}
+\caption{Ensayo separado: base detenida y muestra HTTP 503. El estado actual del terminal y el de la muestra tienen instantes distintos, identificados en pantalla.}
+\end{figure}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{../evidencias/pe-u2/b2-capturas-20261211-01/jordan-02-recuperacion.png}
+\caption{Ensayo separado: salud recuperada, HTTP 200 y contador de reinicios de 4 a 5. Su tiempo de 23,037 s pertenece a ese ensayo.}
+\end{figure}

@@ -1,0 +1,38 @@
+{
+  "registro_utc": "2026-12-11T17:15:21.488111+00:00",
+  "recursos_motor": {
+    "memoria_bytes": 3746664448,
+    "cpu_logicas": 12
+  },
+  "imagenes": [
+    {
+      "servicio": "gateway",
+      "contenedor": "/srei-pe-u2-alm-gateway-1",
+      "id_imagen_reportado_por_contenedor": "sha256:2456b015807c5a33dc040d3ae92f92048e4ea1403602060cc5d0e36320f81fc9",
+      "referencia_imagen": "srei-pe-u2-alm-gateway",
+      "consulta_imagen_error": "Error response from daemon: No such image: sha256:2456b015807c5a33dc040d3ae92f92048e4ea1403602060cc5d0e36320f81fc9"
+    },
+    {
+      "servicio": "servicio-eventos",
+      "contenedor": "/srei-pe-u2-alm-servicio-eventos-1",
+      "id_imagen_reportado_por_contenedor": "sha256:0b6015a263f606d20560fc3711a0b28600128228f8b63dafe29b00ac1aa1b90d",
+      "referencia_imagen": "srei-pe-u2-alm-servicio-eventos",
+      "digests": [
+        "srei-pe-u2-alm-servicio-eventos@sha256:0b6015a263f606d20560fc3711a0b28600128228f8b63dafe29b00ac1aa1b90d"
+      ],
+      "arquitectura": "amd64",
+      "sistema": "linux"
+    },
+    {
+      "servicio": "db-eventos",
+      "contenedor": "/srei-pe-u2-alm-db-eventos-1",
+      "id_imagen_reportado_por_contenedor": "sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2",
+      "referencia_imagen": "postgres:18-alpine",
+      "digests": [
+        "postgres@sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2"
+      ],
+      "arquitectura": "amd64",
+      "sistema": "linux"
+    }
+  ]
+}

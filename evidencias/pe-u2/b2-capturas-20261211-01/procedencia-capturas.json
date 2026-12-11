@@ -1,0 +1,32 @@
+{
+  "tipo": "capturas de ejecucion en ensayo con pausas manuales",
+  "sesion_original": ".ensayos/b2-capturas-20261211-01",
+  "repeticiones": 1,
+  "aportante": "Jordan Loor",
+  "imagenes": [
+    {
+      "archivo": "jordan-01-bd-detenida.png",
+      "original": "codex-clipboard-6dbda652-db5e-4afc-a5d1-797a84c59741.png",
+      "transformaciones": "ninguna"
+    },
+    {
+      "archivo": "jordan-02-recuperacion.png",
+      "original": "codex-clipboard-858b6693-7516-453b-914a-57860ec807a5.png",
+      "transformaciones": "ninguna"
+    }
+  ],
+  "estados_http_por_fase": [
+    200,
+    503,
+    200,
+    200
+  ],
+  "recuperacion_s": 23.036510400001134,
+  "restart_count": [
+    4,
+    5
+  ],
+  "hora_csv": "UTC",
+  "hora_visible_terminal": "UTC-05:00",
+  "salida_comando": "stdout/stderr vacios conservados en el directorio local original; el reinicio se verifica con el contador y el CSV."
+}
