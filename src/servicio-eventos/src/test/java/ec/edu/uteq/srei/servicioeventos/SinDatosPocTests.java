@@ -29,6 +29,6 @@ class SinDatosPocTests {
     @Test
     void baseNuevaSinPerfilPocNoCargaRegistrosFicticios() {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos", Integer.class)).isZero();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class)).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class)).isEqualTo(4);
     }
 }

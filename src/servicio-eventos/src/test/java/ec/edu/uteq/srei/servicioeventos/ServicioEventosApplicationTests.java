@@ -40,7 +40,7 @@ class ServicioEventosApplicationTests {
 
     @Test
     void flywayCreaLaTablaYMarcaLosDatosFicticios() {
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class)).isEqualTo(4);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success", Integer.class)).isEqualTo(5);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM eventos WHERE dato_prueba", Integer.class)).isEqualTo(4);
     }
 
