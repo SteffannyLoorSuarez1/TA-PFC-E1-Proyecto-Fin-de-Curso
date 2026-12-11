@@ -44,7 +44,7 @@ class FiltroJwtTest {
     @Test
     void sinTokenResponde401ConProblemDetails() {
         MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/api/v1/eventos").build()
+                MockServerHttpRequest.post("/api/v1/borradores").build()
         );
 
         filtro.filter(exchange, ex -> Mono.empty()).block();
@@ -54,7 +54,21 @@ class FiltroJwtTest {
         assertEquals("Bearer", exchange.getResponse().getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         String body = exchange.getResponse().getBodyAsString().block();
         assertTrue(body.contains("\"status\": 401"));
-        assertTrue(body.contains("\"instance\": \"/api/v1/eventos\""));
+        assertTrue(body.contains("\"instance\": \"/api/v1/borradores\""));
+    }
+
+    @Test
+    void listadoPublicoNoRequiereTokenYLimpiaCabeceras() {
+        var exchange=MockServerWebExchange.from(MockServerHttpRequest.get("/api/v1/eventos")
+                .header("X-Usuario-Id","suplantado").header("X-Usuario-Rol","COORDINADOR").build());
+        var paso=new java.util.concurrent.atomic.AtomicBoolean();
+        filtro.filter(exchange, ex -> {
+            paso.set(true);
+            assertNull(ex.getRequest().getHeaders().getFirst("X-Usuario-Id"));
+            assertNull(ex.getRequest().getHeaders().getFirst("X-Usuario-Rol"));
+            return Mono.empty();
+        }).block();
+        assertTrue(paso.get());
     }
 
     @Test
@@ -64,7 +78,7 @@ class FiltroJwtTest {
                 "otro-secreto-distinto-para-fallar-firma-32b"
         );
         MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/api/v1/eventos")
+                MockServerHttpRequest.get("/api/v1/eventos/101")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenOtroSecreto)
                         .build()
         );
@@ -80,7 +94,7 @@ class FiltroJwtTest {
                 "usr-10", "ORGANIZADOR", Instant.now().minusSeconds(60), SECRETO
         );
         MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/api/v1/eventos")
+                MockServerHttpRequest.get("/api/v1/eventos/101")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenVencido)
                         .build()
         );
@@ -94,7 +108,7 @@ class FiltroJwtTest {
     void tokenSinExpiracionResponde401() {
         String tokenSinExp = generarToken("usr-10", "ORGANIZADOR", null, SECRETO);
         MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/api/v1/eventos")
+                MockServerHttpRequest.get("/api/v1/eventos/101")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenSinExp)
                         .build()
         );
@@ -146,7 +160,7 @@ class FiltroJwtTest {
                 "usr-42", "ORGANIZADOR", Instant.now().plusSeconds(900), SECRETO
         );
         MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/api/v1/eventos")
+                MockServerHttpRequest.get("/api/v1/eventos/101")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenValido)
                         .build()
         );

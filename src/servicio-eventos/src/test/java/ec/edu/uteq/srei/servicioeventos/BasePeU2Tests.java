@@ -62,23 +62,23 @@ class BasePeU2Tests {
         mvc.perform(get("/api/v1/eventos/999999999")).andExpect(status().isNotFound());
     }
     @Test void cabecerasSuplantadasNoSustituyenToken() throws Exception {
-        mvc.perform(post("/api/v1/borradores").header("X-Usuario-Id","otro").header("X-Usuario-Rol","DOCENTE"))
+        mvc.perform(post("/api/v1/propuestas").header("X-Usuario-Id","otro").header("X-Usuario-Rol","DOCENTE"))
           .andExpect(status().isUnauthorized()).andExpect(header().string("WWW-Authenticate","Bearer"))
           .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
-          .andExpect(jsonPath("$.status").value(401)).andExpect(jsonPath("$.instance").value("/api/v1/borradores"));
+          .andExpect(jsonPath("$.status").value(401)).andExpect(jsonPath("$.instance").value("/api/v1/propuestas"));
     }
     @Test void rechazaFirmaIncorrectaExpiracionYTokenDeRefresco() throws Exception {
         for(String t:List.of("invalido",token("DOCENTE",Instant.now().minusSeconds(60),SECRETO,null),
                 token("DOCENTE",Instant.now().plusSeconds(300),"otra-clave-ficticia-de-pruebas-con-al-menos-32-bytes",null),
                 token("DOCENTE",Instant.now().plusSeconds(300),SECRETO,"refresh"))) {
-            mvc.perform(post("/api/v1/borradores").header("Authorization","Bearer "+t)).andExpect(status().isUnauthorized());
+            mvc.perform(post("/api/v1/propuestas").header("Authorization","Bearer "+t)).andExpect(status().isUnauthorized());
         }
     }
     @Test void docenteTieneIdentidadFirmadaYAsistenteNoPuedeCrear() throws Exception {
-        mvc.perform(post("/api/v1/borradores").header("Authorization","Bearer "+acceso("DOCENTE"))
+        mvc.perform(post("/api/v1/propuestas").header("Authorization","Bearer "+acceso("DOCENTE"))
                 .header("X-Usuario-Id","suplantacion").header("X-Usuario-Rol","COORDINADOR"))
           .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("11111111-1111-4111-8111-111111111111"));
-        mvc.perform(post("/api/v1/borradores").header("Authorization","Bearer "+acceso("ASISTENTE")))
+        mvc.perform(post("/api/v1/propuestas").header("Authorization","Bearer "+acceso("ASISTENTE")))
           .andExpect(status().isForbidden()).andExpect(jsonPath("$.status").value(403));
     }
     @Test void modificacionExigeCoordinador() throws Exception {
@@ -104,7 +104,7 @@ class BasePeU2Tests {
 
     // Controladores SOLO del contexto de prueba: no implementan endpoints de otros integrantes.
     @RestController static class RecursoDePrueba {
-        @PostMapping("/api/v1/borradores") Map<String,String> identidad(java.security.Principal p) {return Map.of("id",p.getName());}
+        @PostMapping("/api/v1/propuestas") Map<String,String> identidad(java.security.Principal p) {return Map.of("id",p.getName());}
         @PutMapping("/api/v1/eventos/{id}") Map<String,String> modificar() {return Map.of("estado","fixture");}
     }
 }

@@ -19,12 +19,26 @@ public class Evento {
     private OffsetDateTime fechaFin;
     @Column(nullable = false, length = 200)
     private String ubicacion;
-    @Column(nullable = false)
-    private int aforo;
+    @Column
+    private Integer aforo;
     @Column(nullable = false, length = 30)
     private String estado;
     @Column(name = "dato_prueba", nullable = false)
     private boolean datoPrueba;
+
+    @Column(name="propuesta_id") private Long propuestaId;
+    @Column(name="tipo_evento_id") private Long tipoEventoId;
+    @Column(name="lugar_id") private Long lugarId;
+    @Column(name="responsable_correo") private String responsableCorreo;
+    @Column(name="fecha_publicacion") private OffsetDateTime fechaPublicacion;
+    @Column(name="fecha_actualizacion") private OffsetDateTime fechaActualizacion;
+
+    public Long getPropuestaId() { return propuestaId; }
+    public Long getTipoEventoId() { return tipoEventoId; }
+    public Long getLugarId() { return lugarId; }
+    public String getResponsableCorreo() { return responsableCorreo; }
+    public OffsetDateTime getFechaPublicacion() { return fechaPublicacion; }
+    public OffsetDateTime getFechaActualizacion() { return fechaActualizacion; }
 
     protected Evento() { }
 
@@ -34,6 +48,6 @@ public class Evento {
     public OffsetDateTime getFechaInicio() { return fechaInicio; }
     public OffsetDateTime getFechaFin() { return fechaFin; }
     public String getUbicacion() { return ubicacion; }
-    public int getAforo() { return aforo; }
+    public Integer getAforo() { return aforo; }
     public String getEstado() { return estado; }
 }

@@ -229,3 +229,17 @@ Las transferencias del taller y su corrección documental son actividades relaci
 **Evidencia:** [registros y procedencia de la sesión](evidencias/pe-u2/base-seguridad-20261209/), con salida Maven, construcción, arranque, estados HTTP, estado de contenedores, hashes de fuentes y SHA256SUMS. No se guardaron contraseñas ni tokens. Corresponde a un ensayo de integración, no a resultados definitivos de B1, B2 o B3 ni a capturas personales.
 
 **Integridad de datos:** se añadió `data/** -text` a `.gitattributes` para impedir la conversión automática de finales de línea en los datos crudos y sus manifiestos. Se comprobó con `git check-attr text` sobre rutas representativas de CSV y SHA256SUMS; Git devolvió `text: unset`. No se modificaron archivos de datos.
+
+### 10 de diciembre de 2026 — PE-U2: listado de eventos del contrato grupal
+
+**Integrante:** Jordan Loor. Trabajo local con comprobaciones automatizadas.
+
+**Trabajo realizado:** se ajustó GET /api/v1/eventos a pagina desde 1, tamano entre 1 y 50 y fecha opcional. La respuesta utiliza eventos y los campos de publicación de FORM-TL-03, con orden estable por inicio e id. El filtro por fecha usa el día de Ecuador. Se agregó V11 para conservar los datos de publicación sin alterar las migraciones ni completar artificialmente los registros históricos de E2.
+
+**Problemas resueltos:** se permitió el GET público en el Gateway conservando JWT en las escrituras; se ajustó el error de paginación del listado al contrato y se separó la ruta del controlador ficticio de pruebas de seguridad del POST real de borradores integrado por Washington.
+
+**Comprobaciones:** servicio-eventos: 34 pruebas; Gateway: 16 pruebas. Cero fallos, errores u omisiones. Se verificaron primera y segunda página, esquema de publicación, fecha local frente a UTC, exclusión de cancelados, lista vacía, página grande y parámetros inválidos. Las publicaciones de prueba se insertaron exclusivamente en PostgreSQL temporal de Testcontainers. Se conservaron pruebas del detalle histórico y de seguridad.
+
+**Comprobación desplegada:** se reconstruyeron servicio-eventos y Gateway y se verificó el GET público por el puerto local 18000. La ejecución capturada devolvió 200 para el listado, 400 para pagina=0 y 401 para el POST de borradores sin token. El listado no tenía publicaciones; los datos históricos de E2 se conservaron. Durante los intentos se observó un 504 intermitente; la consulta directa posterior respondió 200 y cinco consultas por Gateway devolvieron 200 entre 50 y 315 ms. Se conservó el diagnóstico, sin atribuir una causa no comprobada.
+
+**Evidencias:** [pruebas automatizadas y hashes de fuentes](evidencias/pe-u2/listado-20261210/), [captura original](evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/jordan-get-y-rechazo-sin-token.png), [log de la misma ejecución](evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/http.log), [hashes de imagen y log](evidencias/pe-u2/listado-20261210/captura-http-20261210-205120/SHA256SUMS) y [diagnóstico del 504](evidencias/pe-u2/listado-20261210/diagnostico-504/).
