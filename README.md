@@ -69,7 +69,7 @@ El PUT de César utiliza la misma entidad `Evento` y la tabla `eventos` que el G
 
 Importar [colección](docs/api/srei-eventos.postman_collection.json) y [entorno](docs/api/srei-local.postman_environment.json); ajustar `baseUrl` al Gateway local, `eventoId` al recurso de prueba y proporcionar los JWT de DOCENTE y COORDINADOR únicamente en el entorno local. Los valores publicados de tokens permanecen vacíos. El flujo contrasta la respuesta del PUT con un GET posterior; las aserciones tienen comprobaciones con respuestas simuladas, separadas de una ejecución de la colección contra los contenedores.
 
-La corrida real del Postman Runner contra los 9 contenedores está registrada en [evidencias/pe-u2/postman-cesar-20261211/](evidencias/pe-u2/postman-cesar-20261211/) (13 de 13 aserciones aprobadas en el reintento tras un `504` inicial en frío en el `POST`). En la captura de terminal de esa ejecución aparece el usuario de Windows `macias\klaus` (equipo `Macias`), correspondiente a César Abrahan Macías Vásquez.
+La corrida real del Postman Runner contra los 9 contenedores está registrada en [evidencias/pe-u2/postman-cesar-20261211/](evidencias/pe-u2/postman-cesar-20261211/) (5 peticiones y 13 de 13 aserciones aprobadas). En la captura de terminal de esa ejecución aparece el usuario de Windows `macias\klaus` (equipo `Macias`), correspondiente a César Abrahan Macías Vásquez.
 
 ### Informe grupal de PE-U2
 
