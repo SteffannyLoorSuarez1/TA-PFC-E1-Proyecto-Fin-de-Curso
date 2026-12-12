@@ -1,5 +1,5 @@
 \section{Arquitectura y recorrido de las solicitudes}
-El cliente accede por el Gateway; sus rutas dirigen autenticación a usuarios, operaciones de eventos a Nginx y consultas e inscripciones al servicio de consulta. Nginx distribuye las operaciones de eventos entre las réplicas del mismo servicio. Cada microservicio conserva una base PostgreSQL propia. Consulta utiliza además una llamada HTTP a eventos para comprobar la información necesaria en su flujo histórico INT-01.
+El cliente accede por el Gateway; sus rutas dirigen autenticación a usuarios, operaciones de eventos a Nginx y consultas e inscripciones al servicio de consulta. Nginx distribuye las operaciones de eventos entre las réplicas del mismo servicio. Cada microservicio conserva una base PostgreSQL propia. Velepucha y Flores comparan los principios de la arquitectura de microservicios con el ocultamiento de información de Parnas, donde la modularización mejora la flexibilidad y comprensión del sistema~\cite{velepucha2023}. Consulta utiliza además una llamada HTTP a eventos para comprobar la información necesaria en su flujo histórico INT-01.
 
 \begin{figure}[!htbp]
 \centering
