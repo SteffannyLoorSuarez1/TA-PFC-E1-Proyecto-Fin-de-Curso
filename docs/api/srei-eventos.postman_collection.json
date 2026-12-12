@@ -193,7 +193,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Festival de Saberes Ancestrales\",\n  \"descripcion\": \"Encuentro de saberes, musica y gastronomia de los pueblos del Ecuador.\",\n  \"tipoEventoId\": 2,\n  \"lugarId\": 5,\n  \"fecha\": \"2026-12-16\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"13:00\",\n  \"aforo\": 180,\n  \"responsableCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}",
+          "raw": "{\n  \"titulo\": \"Festival de Saberes Ancestrales\",\n  \"descripcion\": \"Encuentro de saberes, musica y gastronomia de los pueblos del Ecuador.\",\n  \"tipoEventoId\": 2,\n  \"lugarId\": 3,\n  \"fecha\": \"2026-12-16\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"13:00\",\n  \"aforo\": 180,\n  \"responsableCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -308,7 +308,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Festival de Saberes Ancestrales\",\n  \"descripcion\": \"Encuentro de saberes, musica y gastronomia de los pueblos del Ecuador.\",\n  \"tipoEventoId\": 2,\n  \"lugarId\": 5,\n  \"fecha\": \"2026-12-16\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"13:00\",\n  \"aforo\": 180,\n  \"responsableCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}",
+          "raw": "{\n  \"titulo\": \"Festival de Saberes Ancestrales\",\n  \"descripcion\": \"Encuentro de saberes, musica y gastronomia de los pueblos del Ecuador.\",\n  \"tipoEventoId\": 2,\n  \"lugarId\": 3,\n  \"fecha\": \"2026-12-16\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"13:00\",\n  \"aforo\": 180,\n  \"responsableCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}",
           "options": {
             "raw": {
               "language": "json"
