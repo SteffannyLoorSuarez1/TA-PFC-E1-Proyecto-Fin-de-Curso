@@ -312,3 +312,13 @@ Se actualizaron el contrato implementado y la tabla de aportes con el PUT real d
 Se incorporó Nginx 1.30.9 al recorrido del Gateway y se validó su configuración. Un ensayo separado comprobó el reparto entre tres upstreams. La sesión definitiva data/b3-jordan-20261211-01 completó tres repeticiones por escenario, 500 solicitudes y 20 usuarios por ejecución, con 3000 solicitudes y cero errores. Los seis CSV se sellaron antes del análisis. analysis/analizar_b3.py generó las tablas y la gráfica; los resultados conservan la variabilidad observada y no respaldan la mejora planteada. Se restableció una réplica sin eliminar volúmenes.
 
 Se incorporó la captura personal de Jordan de los resultados registrados de B3, con su archivo original, procedencia y SHA256. El informe distingue la hora de consulta de la hora de medición y conserva las cifras originales. Se actualizó la declaración del apoyo de IA y se compiló el informe con la evidencia incorporada.
+
+### 11 de diciembre de 2026 — PE-U2: Revisión del informe, pruebas de despliegue y declaración de IA
+
+**Integrante:** Washington Apunte
+
+**Trabajo realizado:** Revisé y reescribí con mis palabras partes de las secciones de arquitectura (`docs/secciones/pe-u2-02-arquitectura.tex`, aclarando el puerto `8000` frente al `18000` usado por Jordan) y de Dockerfile/Compose (`docs/secciones/pe-u2-03-dockerfile-compose.tex`, incorporando el detalle de `.dockerignore`, la política `restart: unless-stopped` y Portainer). Corregí la lectura de los resultados de B1 frente a mi hipótesis en `docs/secciones/pe-u2-06-b1-discusion.tex` y aclaré en `docs/secciones/pe-u2-06-b1-resultados.tex` que las plantillas las preparó Jordan. Además, agregué mi subsección de declaración de uso de IA (`docs/secciones/pe-u2-12-ia.tex`) y la subsección con la comprobación del despliegue (`docs/secciones/pe-u2-03-dockerfile-compose.tex`).
+
+**Comprobaciones:** Probé un clon limpio de `main` con los 9 contenedores en estado `Healthy` y ejecuté la secuencia por el Gateway (`201` al crear, `200` en la repetición, `200` en el `GET`, `200` en el `PUT`, `401` sin token y `403` con rol incorrecto); esa prueba se hizo a mano y no quedó grabada en un archivo. Después realicé la corrida registrada en `WASHING-PC`: `75,1 s` hasta quedar `Healthy`, parada manual de `servicio-eventos` con `504` en el Gateway y recuperación en `17,3 s`. También corrí las pruebas de la rama de César, obteniendo `44` pruebas y `0` fallos.
+
+**Evidencia:** [evidencias/pe-u2/despliegue-washington-20261211/](evidencias/pe-u2/despliegue-washington-20261211/) con [transcripcion.txt](evidencias/pe-u2/despliegue-washington-20261211/transcripcion.txt) y su [SHA256SUMS](evidencias/pe-u2/despliegue-washington-20261211/SHA256SUMS).
