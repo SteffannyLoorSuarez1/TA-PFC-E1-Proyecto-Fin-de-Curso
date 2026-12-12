@@ -1,0 +1,406 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261211190646
+Nombre de usuario: WASHING-PC\Washington Apunte
+Usuario RunAs: WASHING-PC\Washington Apunte
+Nombre de la configuración: 
+Máquina: WASHING-PC (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Id. de proceso: 2244
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+La transcripción ha comenzado. El archivo de salida es evidencias\pe-u2\despliegue-washington-20261211\transcripcion.txt
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> hostname; whoami; Get-Date -Format o; git log -1 --format="%h %s"
+
+
+2026-12-11T19:07:33.2020150-05:00
+
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> Measure-Command { docker compose up -d --build --wait 2>&1 | Out-Default } | Select-Object TotalSeconds
+docker :  Image srei-pe-u2-alm-servicio-usuarios Building
+En línea: 1 Carácter: 19
++ Measure-Command { docker compose up -d --build --wait 2>&1 | Out-Defa ...
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image srei-pe-...arios Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+ Image srei-pe-u2-alm-servicio-eventos Building
+ Image srei-pe-u2-alm-gateway Building
+ Image srei-pe-u2-alm-servicio-consulta Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.48kB 0.0s done
+#1 DONE 0.0s
+
+#2 [servicio-usuarios internal] load build definition from Dockerfile
+#2 transferring dockerfile: 648B 0.0s done
+#2 DONE 0.0s
+
+#3 [servicio-eventos internal] load build definition from Dockerfile
+#3 transferring dockerfile: 756B 0.0s done
+#3 DONE 0.1s
+
+#4 [servicio-consulta internal] load build definition from Dockerfile
+#4 transferring dockerfile: 651B 0.0s done
+#4 DONE 0.1s
+
+#5 [gateway internal] load build definition from Dockerfile
+#5 transferring dockerfile: 608B 0.0s done
+#5 DONE 0.1s
+
+#6 [servicio-consulta internal] load metadata for docker.io/library/eclipse-temurin:21-jre-alpine
+#6 DONE 0.1s
+
+#7 [servicio-eventos internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-alpine
+#7 DONE 0.1s
+
+#8 [servicio-consulta internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-21
+#8 DONE 0.1s
+
+#9 [servicio-eventos internal] load metadata for docker.io/library/maven:3.9.16-eclipse-temurin-21
+#9 DONE 0.1s
+
+#10 [servicio-consulta internal] load .dockerignore
+#10 transferring context: 127B 0.0s done
+#10 DONE 0.0s
+
+#11 [servicio-usuarios internal] load .dockerignore
+#11 transferring context: 95B 0.0s done
+#11 DONE 0.0s
+
+#12 [servicio-eventos internal] load .dockerignore
+#12 transferring context: 95B 0.0s done
+#12 DONE 0.0s
+
+#13 [servicio-consulta internal] load build context
+#13 DONE 0.0s
+
+#14 [gateway internal] load .dockerignore
+#14 transferring context: 95B 0.0s done
+#14 DONE 0.1s
+
+#15 [servicio-usuarios internal] load build context
+#15 DONE 0.0s
+
+#16 [servicio-eventos internal] load build context
+#16 DONE 0.0s
+
+#17 [gateway internal] load build context
+#17 DONE 0.0s
+
+#18 [servicio-usuarios stage-1 1/4] FROM docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+#18 resolve docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.0s done
+#18 resolve docker.io/library/eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.0s done
+#18 DONE 0.0s
+
+#19 [servicio-eventos build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+#19 resolve docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 0.0s done
+#19 DONE 0.0s
+
+#20 [servicio-eventos build 1/6] FROM docker.io/library/maven:3.9.16-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+#20 resolve docker.io/library/maven:3.9.16-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 0.0s done
+#20 DONE 0.0s
+
+#21 [servicio-eventos stage-1 1/4] FROM docker.io/library/eclipse-temurin:21.0.13.1_2-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+#21 resolve docker.io/library/eclipse-temurin:21.0.13.1_2-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 0.1s done
+#21 DONE 0.1s
+
+#13 [servicio-consulta internal] load build context
+#13 transferring context: 18.09kB 0.1s done
+#13 DONE 0.1s
+
+#17 [gateway internal] load build context
+#17 transferring context: 33.58kB 0.1s done
+#17 DONE 0.1s
+
+#15 [servicio-usuarios internal] load build context
+#15 transferring context: 36.56kB 0.1s done
+#15 DONE 0.1s
+
+#22 [servicio-consulta build 4/6] RUN mvn -B dependency:go-offline
+#22 CACHED
+
+#23 [servicio-consulta build 5/6] COPY src ./src
+#23 CACHED
+
+#24 [servicio-consulta build 6/6] RUN mvn -B clean package -DskipTests
+#24 CACHED
+
+#25 [servicio-consulta build 3/6] COPY pom.xml .
+#25 CACHED
+
+#26 [servicio-consulta stage-1 4/4] COPY --from=build --chown=srei:srei /app/target/*.jar app.jar
+#26 CACHED
+
+#27 [gateway build 3/6] COPY pom.xml .
+#27 CACHED
+
+#28 [gateway build 6/6] RUN mvn -B clean package -DskipTests
+#28 CACHED
+
+#29 [gateway build 4/6] RUN mvn -B dependency:go-offline
+#29 CACHED
+
+#30 [gateway build 5/6] COPY src ./src
+#30 CACHED
+
+#31 [gateway build 2/6] WORKDIR /app
+#31 CACHED
+
+#32 [servicio-usuarios build 6/6] RUN mvn -B clean package -DskipTests
+#32 CACHED
+
+#33 [servicio-usuarios build 3/6] COPY pom.xml .
+#33 CACHED
+
+#34 [gateway stage-1 2/4] WORKDIR /app
+#34 CACHED
+
+#35 [servicio-usuarios build 4/6] RUN mvn -B dependency:go-offline
+#35 CACHED
+
+#36 [servicio-usuarios build 5/6] COPY src ./src
+#36 CACHED
+
+#37 [gateway stage-1 3/4] RUN addgroup -S srei && adduser -S srei -G srei
+#37 CACHED
+
+#38 [servicio-usuarios stage-1 4/4] COPY --from=build --chown=srei:srei /app/target/*.jar app.jar
+#38 CACHED
+
+#39 [gateway stage-1 4/4] COPY --from=build --chown=srei:srei /app/target/*.jar app.jar
+#39 CACHED
+
+#16 [servicio-eventos internal] load build context
+#16 transferring context: 107.77kB 0.1s done
+#16 DONE 0.1s
+
+#40 [servicio-eventos build 2/6] WORKDIR /app
+#40 CACHED
+
+#41 [servicio-eventos build 3/6] COPY pom.xml .
+#41 CACHED
+
+#42 [servicio-eventos build 4/6] RUN mvn -B dependency:go-offline
+#42 CACHED
+
+#43 [servicio-eventos stage-1 3/4] RUN addgroup -S srei && adduser -S srei -G srei
+#43 CACHED
+
+#44 [servicio-eventos build 5/6] COPY src ./src
+#44 CACHED
+
+#45 [servicio-eventos stage-1 2/4] WORKDIR /app
+#45 CACHED
+
+#46 [servicio-eventos build 6/6] RUN mvn -B clean package -DskipTests
+#46 CACHED
+
+#47 [servicio-eventos stage-1 4/4] COPY --from=build --chown=srei:srei /app/target/*.jar app.jar
+#47 CACHED
+
+#48 [servicio-eventos] exporting to image
+#48 exporting layers done
+#48 exporting manifest sha256:ec1c4e46e6dac903034981332932162874a8f1e3cf6cef45eed2fd1abe4d8109
+#48 exporting manifest sha256:ec1c4e46e6dac903034981332932162874a8f1e3cf6cef45eed2fd1abe4d8109 0.0s done
+#48 exporting config sha256:3e927f6744f2bdbee2ee3f90bfb185d9c70352fc9c1891285e5af6bad45ab6fe 0.0s done
+#48 exporting attestation manifest sha256:f82cdc908348f5585fb7bc705504b3c63b6b4da5db8ea95a7b209faac9711b3b
+#48 ...
+
+#49 [servicio-consulta] exporting to image
+#49 exporting layers done
+#49 exporting manifest sha256:84cf99a3acd67c0b5adf7b5aad2d89594ae451638be5959e2041ddc03cf8a26a done
+#49 exporting config sha256:a8954653108ea14e1cab1246d05b87073ecffe21272233ba30996af7b39e1bee done
+#49 exporting attestation manifest sha256:2ad55778a7108422b4ea574755fe8dc1cb95597fb84c638963909300d9df2d36 0.1s done
+#49 exporting manifest list sha256:326c55c576f97b36d8ef50480833f15bc2014cf96575f299d9f0bb90e174e3b4 0.0s done
+#49 naming to docker.io/library/srei-pe-u2-alm-servicio-consulta:latest 0.0s done
+#49 unpacking to docker.io/library/srei-pe-u2-alm-servicio-consulta:latest 0.0s done
+#49 DONE 0.3s
+
+#48 [servicio-eventos] exporting to image
+#48 exporting attestation manifest sha256:f82cdc908348f5585fb7bc705504b3c63b6b4da5db8ea95a7b209faac9711b3b 0.1s done
+#48 exporting manifest list sha256:98643c40fe0d74783ec0753d56692180ddfee7335b90307f4fda54e6dfee20d4 0.0s done
+#48 naming to docker.io/library/srei-pe-u2-alm-servicio-eventos:latest 0.0s done
+#48 unpacking to docker.io/library/srei-pe-u2-alm-servicio-eventos:latest
+#48 unpacking to docker.io/library/srei-pe-u2-alm-servicio-eventos:latest 0.1s done
+#48 DONE 0.3s
+
+#50 [servicio-usuarios] exporting to image
+#50 exporting layers done
+#50 exporting manifest sha256:805cebd257b1a7a645ad939f7b5a4df6974a17462309ddd87b6010c5ff0ded56 done
+#50 exporting config sha256:81c72bdd7924e4e234692d7c3ca4034f7d34338bd0f889901127bd093f973c42 done
+#50 exporting attestation manifest sha256:69256ae93f6e8549ff1642db3a875b6e806acea1084618dbed4ce0993c722fde 0.1s done
+#50 exporting manifest list sha256:31d623197e02a8e1fda72265dcd5f6b9b8a976cc5e2c34be5b8f3ffa2f47ad38 0.1s done
+#50 naming to docker.io/library/srei-pe-u2-alm-servicio-usuarios:latest 0.0s done
+#50 unpacking to docker.io/library/srei-pe-u2-alm-servicio-usuarios:latest 0.0s done
+#50 DONE 0.3s
+
+#51 [gateway] exporting to image
+#51 exporting layers done
+#51 exporting manifest sha256:058d2ab21924f99d6e94c5815ce2f56f618725de1a5045e0053699a482eb350c done
+#51 exporting config sha256:181e3661f07016d952f3155f41471c919e4ff9e65fa4a584688f555bfa7a2ae1 done
+#51 exporting attestation manifest sha256:f7a4e14de6bcedf2c617f2e46d6d76e6256b6143b3b5ca099a274a96037b8f39 0.1s done
+#51 exporting manifest list sha256:43f236b4934087dab588e79f3e10e01c37be4fee426b289e6cd3996d11361d0d 0.0s done
+#51 naming to docker.io/library/srei-pe-u2-alm-gateway:latest 0.0s done
+#51 unpacking to docker.io/library/srei-pe-u2-alm-gateway:latest 0.0s done
+#51 DONE 0.3s
+
+#52 [servicio-consulta] resolving provenance for metadata file
+#52 DONE 0.1s
+
+#53 [gateway] resolving provenance for metadata file
+#53 DONE 0.0s
+
+#54 [servicio-eventos] resolving provenance for metadata file
+#54 DONE 0.1s
+
+#55 [servicio-usuarios] resolving provenance for metadata file
+#55 DONE 0.1s
+ Image srei-pe-u2-alm-servicio-eventos Built
+ Image srei-pe-u2-alm-servicio-consulta Built
+ Image srei-pe-u2-alm-servicio-usuarios Built
+ Image srei-pe-u2-alm-gateway Built
+ Network srei-pe-u2-alm_red-eventos Creating
+ Network srei-pe-u2-alm_red-consulta Creating
+ Volume srei-pe-u2-alm_datos-eventos Creating
+ Volume srei-pe-u2-alm_datos-usuarios Creating
+ Network srei-pe-u2-alm_red-servicios Creating
+ Network srei-pe-u2-alm_red-publica Creating
+ Network srei-pe-u2-alm_red-usuarios Creating
+ Volume srei-pe-u2-alm_datos-consulta Creating
+ Volume srei-pe-u2-alm_datos-portainer Creating
+ Volume srei-pe-u2-alm_datos-usuarios Created
+ Volume srei-pe-u2-alm_datos-eventos Created
+ Volume srei-pe-u2-alm_datos-consulta Created
+ Volume srei-pe-u2-alm_datos-portainer Created
+ Network srei-pe-u2-alm_red-eventos Created
+ Container srei-pe-u2-alm-db-eventos-1 Creating
+ Network srei-pe-u2-alm_red-publica Created
+ Container srei-pe-u2-alm-portainer-1 Creating
+ Network srei-pe-u2-alm_red-usuarios Created
+ Container srei-pe-u2-alm-db-usuarios-1 Creating
+ Network srei-pe-u2-alm_red-servicios Created
+ Network srei-pe-u2-alm_red-consulta Created
+ Container srei-pe-u2-alm-db-consulta-1 Creating
+ Container srei-pe-u2-alm-db-eventos-1 Created
+ Container srei-pe-u2-alm-servicio-eventos-1 Creating
+ Container srei-pe-u2-alm-portainer-1 Created
+ Container srei-pe-u2-alm-db-usuarios-1 Created
+ Container srei-pe-u2-alm-servicio-usuarios-1 Creating
+ Container srei-pe-u2-alm-db-consulta-1 Created
+ Container srei-pe-u2-alm-servicio-eventos-1 Created
+ Container srei-pe-u2-alm-balanceador-eventos-1 Creating
+ Container srei-pe-u2-alm-servicio-consulta-1 Creating
+ Container srei-pe-u2-alm-servicio-usuarios-1 Created
+ Container srei-pe-u2-alm-servicio-consulta-1 Created
+ Container srei-pe-u2-alm-balanceador-eventos-1 Created
+ Container srei-pe-u2-alm-gateway-1 Creating
+ Container srei-pe-u2-alm-gateway-1 Created
+ Container srei-pe-u2-alm-db-consulta-1 Starting
+ Container srei-pe-u2-alm-db-eventos-1 Starting
+ Container srei-pe-u2-alm-portainer-1 Starting
+ Container srei-pe-u2-alm-db-usuarios-1 Starting
+ Container srei-pe-u2-alm-portainer-1 Started
+ Container srei-pe-u2-alm-db-eventos-1 Started
+ Container srei-pe-u2-alm-db-eventos-1 Waiting
+ Container srei-pe-u2-alm-db-consulta-1 Started
+ Container srei-pe-u2-alm-db-consulta-1 Waiting
+ Container srei-pe-u2-alm-db-usuarios-1 Started
+ Container srei-pe-u2-alm-db-usuarios-1 Waiting
+ Container srei-pe-u2-alm-db-eventos-1 Healthy
+ Container srei-pe-u2-alm-servicio-eventos-1 Starting
+ Container srei-pe-u2-alm-db-consulta-1 Healthy
+ Container srei-pe-u2-alm-servicio-eventos-1 Started
+ Container srei-pe-u2-alm-servicio-eventos-1 Waiting
+ Container srei-pe-u2-alm-db-usuarios-1 Healthy
+ Container srei-pe-u2-alm-servicio-usuarios-1 Starting
+ Container srei-pe-u2-alm-servicio-usuarios-1 Started
+ Container srei-pe-u2-alm-servicio-usuarios-1 Waiting
+ Container srei-pe-u2-alm-servicio-eventos-1 Healthy
+ Container srei-pe-u2-alm-balanceador-eventos-1 Starting
+ Container srei-pe-u2-alm-servicio-consulta-1 Starting
+ Container srei-pe-u2-alm-servicio-consulta-1 Started
+ Container srei-pe-u2-alm-servicio-consulta-1 Waiting
+ Container srei-pe-u2-alm-servicio-usuarios-1 Healthy
+ Container srei-pe-u2-alm-balanceador-eventos-1 Started
+ Container srei-pe-u2-alm-balanceador-eventos-1 Waiting
+ Container srei-pe-u2-alm-balanceador-eventos-1 Healthy
+ Container srei-pe-u2-alm-servicio-consulta-1 Healthy
+ Container srei-pe-u2-alm-gateway-1 Starting
+ Container srei-pe-u2-alm-gateway-1 Started
+ Container srei-pe-u2-alm-db-eventos-1 Waiting
+ Container srei-pe-u2-alm-servicio-usuarios-1 Waiting
+ Container srei-pe-u2-alm-gateway-1 Waiting
+ Container srei-pe-u2-alm-portainer-1 Waiting
+ Container srei-pe-u2-alm-db-consulta-1 Waiting
+ Container srei-pe-u2-alm-db-usuarios-1 Waiting
+ Container srei-pe-u2-alm-servicio-eventos-1 Waiting
+ Container srei-pe-u2-alm-servicio-consulta-1 Waiting
+ Container srei-pe-u2-alm-balanceador-eventos-1 Waiting
+ Container srei-pe-u2-alm-balanceador-eventos-1 Healthy
+ Container srei-pe-u2-alm-servicio-consulta-1 Healthy
+ Container srei-pe-u2-alm-servicio-usuarios-1 Healthy
+ Container srei-pe-u2-alm-db-eventos-1 Healthy
+ Container srei-pe-u2-alm-db-usuarios-1 Healthy
+ Container srei-pe-u2-alm-db-consulta-1 Healthy
+ Container srei-pe-u2-alm-servicio-eventos-1 Healthy
+ Container srei-pe-u2-alm-portainer-1 Healthy
+ Container srei-pe-u2-alm-gateway-1 Healthy
+
+TotalSeconds
+------------
+  75,0916744
+
+
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> docker stop srei-pe-u2-alm-servicio-eventos-1
+
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> Start-Sleep -Seconds 20
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> docker ps -a --filter "name=servicio-eventos" --format "table {{.Names}}\t{{.Status}}"
+
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> try { Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:8000/api/v1/eventos?pagina=1&tamano=10" | Out-Null; "respuesta 200" } catch { "con eventos detenido, el gateway responde: " + $_.Exception.Response.StatusCode.value__ }
+>> ErrorTerminación(Invoke-WebRequest): "
+504 Gateway Time-out
+
+504 Gateway Time-out
+nginx/1.30.9
+
+
+"
+con eventos detenido, el gateway responde: 504
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> Measure-Command { docker compose up -d --wait servicio-eventos 2>&1 | Out-Default } | Select-Object TotalSeconds
+docker :  Container srei-pe-u2-alm-db-eventos-1 Recreate
+En línea: 1 Carácter: 19
++ ... e-Command { docker compose up -d --wait servicio-eventos 2>&1 | Out-D ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container srei...tos-1 Recreate :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+ Container srei-pe-u2-alm-db-eventos-1 Recreated
+ Container srei-pe-u2-alm-db-eventos-1 Starting
+ Container srei-pe-u2-alm-db-eventos-1 Started
+ Container srei-pe-u2-alm-db-eventos-1 Waiting
+ Container srei-pe-u2-alm-db-eventos-1 Healthy
+ Container srei-pe-u2-alm-servicio-eventos-1 Starting
+ Container srei-pe-u2-alm-servicio-eventos-1 Started
+ Container srei-pe-u2-alm-db-eventos-1 Waiting
+ Container srei-pe-u2-alm-servicio-eventos-1 Waiting
+ Container srei-pe-u2-alm-db-eventos-1 Healthy
+ Container srei-pe-u2-alm-servicio-eventos-1 Healthy
+
+TotalSeconds
+------------
+  17,3070795
+
+
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> try { (Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:8000/api/v1/eventos?pagina=1&tamano=10").StatusCode } catch { "sigue fallando: " + $_.Exception.Response.StatusCode.value__ }
+200
+PS C:\Users\Washington Apunte\Documents\TA-PFC-E1-Proyecto-Fin-de-Curso> Stop-Transcript
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261211191458
+**********************

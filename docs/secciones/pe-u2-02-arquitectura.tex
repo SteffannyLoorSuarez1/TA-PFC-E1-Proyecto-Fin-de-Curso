@@ -5,7 +5,7 @@ El cliente accede por el Gateway; sus rutas dirigen autenticación a usuarios, o
 \centering
 \begin{tikzpicture}[>=Stealth,box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm,text width=27mm},db/.style={box,fill=gray!12},node distance=6mm and 11mm]
 \node[box] (g) {Gateway\\8000};
-\node[box,above=of g] (c) {Cliente\\puerto local 18000};
+\node[box,above=of g] (c) {Cliente\\puerto local 8000};
 \node[box,below=of g] (n) {Nginx\\8088};
 \node[box,below=of n] (e) {Eventos\\8080; 1 o 3 réplicas};
 \node[db,below=of e] (de) {db-eventos\\datos-eventos};
@@ -27,6 +27,6 @@ El cliente accede por el Gateway; sus rutas dirigen autenticación a usuarios, o
 \caption{Recorrido de la API en PE-U2. Las conexiones a PostgreSQL utilizan redes separadas; las flechas entre aplicaciones representan HTTP síncrono.}
 \end{figure}
 
-Las redes internas de servicios y de cada base limitan la exposición. Solo el Gateway y Portainer publican puertos de host, enlazados a la interfaz local. Portainer utiliza el volumen \texttt{datos-portainer} y administra Docker mediante el socket y queda fuera del recorrido de la API. En el escenario base hay nueve contenedores; al escalar eventos a tres, hay once. Las réplicas comparten \texttt{db-eventos}: se replica el proceso de aplicación, no la base ni el host.
+Las redes internas de servicios y de cada base limitan la exposición. Solo el Gateway y Portainer publican puertos de host, enlazados a la interfaz local. El puerto publicado del Gateway se configura mediante \texttt{GATEWAY\_PORT} en \texttt{.env}, con \texttt{8000} por defecto tanto en \texttt{.env.example} como en el compose. Para las sesiones de B2 y B3, Jordan definió \texttt{18000} en su \texttt{.env} local, por lo que ese puerto aparece en sus datos y en su protocolo. Portainer utiliza el volumen \texttt{datos-portainer} y administra Docker mediante el socket y queda fuera del recorrido de la API. En el escenario base hay nueve contenedores; al escalar eventos a tres, hay once. Las réplicas comparten \texttt{db-eventos}: se replica el proceso de aplicación, no la base ni el host.
 
 La separación permite mantener usuarios y consulta sin introducir su persistencia dentro de eventos. El Gateway concentra enrutamiento y validación del token; las reglas de aforo, horarios, estados y persistencia permanecen en eventos. Se conserva comunicación síncrona porque estas operaciones requieren respuesta inmediata. RabbitMQ sigue siendo una alternativa arquitectónica histórica del PFC; no participa en este despliegue ni en las mediciones.
