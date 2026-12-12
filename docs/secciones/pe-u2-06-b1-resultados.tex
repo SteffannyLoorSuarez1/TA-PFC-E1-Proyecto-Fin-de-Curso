@@ -1,6 +1,8 @@
 \section{B1: resultados de las imágenes de una etapa y multietapa}
 Los resultados de esta sección corresponden a la sesión de Washington Apunte \path{b1-washington-20261210}, con tres repeticiones por variante y condición. El CSV sellado, las plantillas y los registros están en \path{data/b1-washington-20261210/}. La hipótesis registrada y las condiciones del equipo se conservan en \texttt{entorno.json} y \texttt{entorno-manual.txt}, dentro de esa carpeta.
 
+Las plantillas \texttt{Dockerfile.single} y \texttt{Dockerfile.multi} las preparó Jordan en \path{experimentos/b1/} y las ejecuté en mi equipo. Frente al \texttt{Dockerfile} de producción, utilizan imágenes base sin versión fija y una sonda de salud en Java cada 1~s, en lugar de \texttt{wget} cada 15~s. Por eso, B1 compara la técnica multietapa y no mide la imagen final de producción.
+
 \begin{table}[!htbp]
 \centering
 \caption{Tiempos de B1 generados por el analizador a partir del CSV original.}
