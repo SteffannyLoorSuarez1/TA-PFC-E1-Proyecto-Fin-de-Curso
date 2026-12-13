@@ -290,7 +290,7 @@ Las transferencias del taller y su corrección documental son actividades relaci
 
 **Integración documental:** se preparó el archivo principal de PE-U2 con portada del equipo ALM, roles, correspondencia de las tres operaciones con FORM-TL-03 y metodología de medición. Se incorporaron directamente la tabla y las gráficas de B1 aportadas por Washington y la sección de B2, conservando las fuentes y resultados de cada integrante. Se distinguió el contrato del PUT de la prueba de autorización con controlador ficticio. Se corrigió el encabezado del README y se documentaron el compilador y los comandos de reproducción. El PDF de nueve páginas compiló desde una copia limpia de fuentes y figuras, sin advertencias de LaTeX, y se revisaron todas sus páginas. [Archivo principal](docs/pe-u2.tex) y [PDF integrado](docs/pe-u2.pdf).
 
-**Referencias y aportes:** se incorporaron dos referencias de la sesión documental: un artículo de 2022 contrastado con Crossref, la editorial y la indexación de la revista, y el RFC 9457 de 2023. Se añadieron citas en implementación y metodología, una tabla de 27 contribuciones con sus commits de origen y las integraciones de Jordan por separado. Se incluyó la declaración de apoyo de esta sesión con GPT-6.2 Sol, confirmado por Jordan. El documento compiló con pdfLaTeX, Biber y dos pasadas finales de pdfLaTeX, sin advertencias ni referencias sin resolver.
+**Referencias y aportes:** se incorporaron dos referencias de la sesión documental: un artículo de 2022 contrastado con Crossref, la editorial y la indexación de la revista, y el RFC 9457 de 2023. Se añadieron citas en implementación y metodología, una tabla de 27 contribuciones con sus commits de origen y las integraciones de Jordan por separado. El documento compiló con pdfLaTeX, Biber y dos pasadas finales de pdfLaTeX, sin advertencias ni referencias sin resolver.
 
 **Comprobación JWT:** se preparó el guion compatible con Windows PowerShell para registrar una cuenta sintética ASISTENTE, obtener el token por login y contrastar acceso sin token, token válido y firma alterada. El ensayo completo registró 401, 403 y 401. Dos intentos previos presentaron 504, uno al registrar la cuenta y otro al consultar la ruta protegida; sus logs locales se conservaron. No se modificaron los límites del Gateway ni se atribuyó una causa específica al fallo intermitente. El guion no imprime ni guarda claves o tokens.
 
@@ -333,3 +333,10 @@ Se incorporó la captura personal de Jordan de los resultados registrados de B3,
 
 **Evidencia:** [evidencias/pe-u2/postman-cesar-20261211/](evidencias/pe-u2/postman-cesar-20261211/) con [cesar-01-postman-runner.jpg](evidencias/pe-u2/postman-cesar-20261211/cesar-01-postman-runner.jpg), [cesar-02-terminal-contenedores.jpg](evidencias/pe-u2/postman-cesar-20261211/cesar-02-terminal-contenedores.jpg), su [README](evidencias/pe-u2/postman-cesar-20261211/README.md) y [SHA256SUMS](evidencias/pe-u2/postman-cesar-20261211/SHA256SUMS) actualizados con las capturas limpias.
 
+### 12 de diciembre de 2026 — Jordan Loor: integración documental
+
+Se incorporaron los registros y evidencias publicados por César, conservando su autoría. Se mantuvieron las dos referencias complementarias y sus citas en el informe.
+
+Se incorporaron las capturas nuevas de César con sus hashes originales y se actualizó el informe a la corrida de 13 aserciones aprobadas en 3,489 s. La tabla de aportes conserva los commits de las referencias de Washington y de las capturas de César, sin duplicar las entradas bibliográficas.
+
+Se incorporó al README el enlace del video de demostración de PE-U2 proporcionado por Jordan, separado del video histórico de E2. YouTube mostró una duración de 5 minutos y 39 segundos.

@@ -51,3 +51,18 @@ La colección Postman separa los tokens DOCENTE y COORDINADOR, verifica los camp
 En B2 el listado devolvió 503 con \texttt{application/problem+json} al detener PostgreSQL. Este código observado es una respuesta adicional de indisponibilidad temporal respecto de los códigos enumerados en el contrato del GET. Se conserva esa diferencia al interpretar la medición, sin convertir el 503 en un 500 ni modificar el CSV.
 
 El formato de errores utiliza los miembros de Problem Details, como \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}. El arreglo \texttt{errores} es una extensión para identificar campos inválidos. El RFC~9457 define este formato para comunicar problemas mediante respuestas HTTP y el tipo \texttt{application/problem+json}~\cite{rfc9457}.
+
+\subsection{Ejecución real de Postman aportada por César}
+César repitió la corrida del Runner y las capturas el 12 de diciembre. La evidencia actual muestra cinco solicitudes: GET 200, POST 201, PUT 200, comprobación posterior mediante GET 200 y PUT sin token 401, con trece aserciones aprobadas en 3,489 s. La sesión anterior de la madrugada incluyó un 504 inicial y un reintento satisfactorio en 998 ms; se distingue de la corrida actual en su bitácora. Esta evidencia de ejecución se añade a la comprobación de los scripts con respuestas simuladas.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{../evidencias/pe-u2/postman-cesar-20261211/cesar-01-postman-runner.jpg}
+\caption{Runner de César: cinco solicitudes y trece aserciones aprobadas. El archivo original y su sello se conservan en la carpeta de evidencias de Postman.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{../evidencias/pe-u2/postman-cesar-20261211/cesar-02-terminal-contenedores.jpg}
+\caption{Equipo de César: usuario \texttt{macias\textbackslash klaus}, host \texttt{Macias}, fecha y hora del sistema y nueve contenedores en ejecución. Ocho muestran salud positiva y Portainer está activo sin sonda de salud.}
+\end{figure}

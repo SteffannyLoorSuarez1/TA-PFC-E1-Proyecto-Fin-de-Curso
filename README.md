@@ -11,6 +11,12 @@ Equipo de esta actividad: Jordan Josué Loor Suárez, Washington Germán Apunte 
 
 La referencia de PE-U2 es el [contrato grupal FORM-TL-03 v1.0.0](docs/api/openapi.yaml), procedente de [PFC-SREI-API-ALM, commit ad337d7](https://github.com/Washinton-Apunte/PFC-SREI-API-ALM/commit/ad337d724f0a38d08d24c791b2275e51840d4acb). Incluye GET /api/v1/eventos, POST /api/v1/borradores y PUT /api/v1/eventos/{id}. Los contratos de E2 y GA-TL-04 se conservan como antecedentes, con su procedencia separada.
 
+### Video de PE-U2
+
+[Ver el video de demostración de PE-U2](https://youtu.be/FdvOIsmHzqY).
+
+Duración indicada por YouTube: 5 minutos y 39 segundos. El video histórico de TA-PFC-E2 se conserva en su apartado de antecedentes.
+
 ### Configuración local y monitoreo
 
 1. Instalar y abrir Docker Desktop con motor de contenedores Linux.
@@ -75,7 +81,7 @@ La corrida real del Postman Runner contra los 9 contenedores está registrada en
 
 Archivo principal: [docs/pe-u2.tex](docs/pe-u2.tex). PDF compilado: [docs/pe-u2.pdf](docs/pe-u2.pdf). La portada identifica al equipo ALM y sus roles. El documento incorpora los resultados de B1, B2 y B3, la metodología y la correspondencia con FORM-TL-03, conservando la procedencia de cada aporte. Los módulos de la actividad se integran desde `docs/secciones/pe-u2-*.tex`; E2 conserva `docs/main.tex`.
 
-Compilador: pdfLaTeX; bibliografía IEEE con biblatex y Biber. Dependencias: babel en español, inputenc, fontenc, lmodern, microtype, geometry, graphicx, booktabs, longtable, tabularx, array, csquotes, xurl, hyperref, TikZ (positioning, arrows.meta y babel) y biblatex. Compilar desde `docs/`. Con las fuentes, figuras y bibliografía de esta versión:
+Compilador: pdfLaTeX; bibliografía IEEE con biblatex y Biber. Dependencias: babel en español, inputenc, fontenc, lmodern, microtype, geometry, graphicx, booktabs, longtable, tabularx, array, csquotes, xurl, hyperref, TikZ (positioning, arrows.meta y babel) y biblatex con el estilo biblatex-ieee. Compilar desde `docs/`. Con las fuentes, figuras y bibliografía de esta versión:
 
 ```powershell
 Set-Location docs
@@ -87,6 +93,16 @@ Set-Location ..
 ```
 
 La bibliografía específica está en `docs/pe-u2.bib` y su verificación en `docs/fuentes/pe-u2-referencias-jordan/`. El documento de B2 puede seguir compilándose por separado.
+
+### Carátula de PE-U2 para el SGA
+
+El documento identificativo de esta actividad es [docs/caratula-pe-u2.pdf](docs/caratula-pe-u2.pdf), de una página, con fuente [docs/caratula-pe-u2.tex](docs/caratula-pe-u2.tex). Identifica al equipo ALM, paralelo B, y contiene la URL completa del repositorio. Para el SGA se utiliza esa carátula; el informe técnico y sus evidencias se conservan en el repositorio.
+
+Compilar desde la carpeta docs con pdfLaTeX:
+
+```powershell
+pdflatex --interaction=nonstopmode --halt-on-error caratula-pe-u2.tex
+```
 
 ### Reproducir el análisis de B2
 
@@ -138,7 +154,7 @@ el 4 de diciembre de 2026 a las 23:28:19 (Ecuador), con el commit
 `api/openapi.yaml` contiene la evolución para E2. Sus diferencias y el orden
 de compilación del informe del taller se explican en [individual/jordan-loor/ga-tl-04-api/README.md](individual/jordan-loor/ga-tl-04-api/README.md).
 
-## Datos de la entrega
+## Antecedente TA-PFC-E2: datos de la entrega
 
 | Campo | Detalle |
 |---|---|
@@ -153,7 +169,7 @@ de compilación del informe del taller se explican en [individual/jordan-loor/ga
 | Entrega | Entrega 2 (E2) |
 | Fecha límite de entrega | Domingo 6 de diciembre de 2026 |
 
-## Video de la entrega
+## Video de TA-PFC-E2 (antecedente)
 
 Enlace al video de demostración grupal: https://youtu.be/SPJTGmE4I7s
 
