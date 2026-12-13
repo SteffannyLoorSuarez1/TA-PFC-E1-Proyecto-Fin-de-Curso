@@ -4,7 +4,15 @@ Set-Location -LiteralPath $repoB3
 $sesionB3 = Join-Path $repoB3 'data\b3-jordan-20261211-01'
 foreach ($lineaB3 in (Get-Content -LiteralPath (Join-Path $sesionB3 'SHA256SUMS'))) {
     $partesB3 = $lineaB3 -split '  ',2
-    $hashB3 = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $sesionB3 $partesB3[1])).Hash
+    $archivoHashB3 = Join-Path $sesionB3 $partesB3[1]
+    $flujoHashB3 = [System.IO.File]::OpenRead($archivoHashB3)
+    $algoritmoHashB3 = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $hashB3 = [BitConverter]::ToString($algoritmoHashB3.ComputeHash($flujoHashB3)).Replace('-', '')
+    } finally {
+        $algoritmoHashB3.Dispose()
+        $flujoHashB3.Dispose()
+    }
     if ($hashB3 -ne $partesB3[0]) { throw ('Hash diferente: '+$partesB3[1]) }
 }
 $resumenB3 = Get-Content -Raw -Encoding UTF8 -LiteralPath 'analysis\resultados-b3-jordan-20261211\resumen.json' | ConvertFrom-Json
@@ -12,7 +20,7 @@ $entornoB3 = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $sesionB3 '
 Clear-Host
 Write-Host 'PE-U2 | Resultados registrados de B3 | Jordan Loor'
 Write-Host ('Usuario: {0} | Equipo: {1}' -f (whoami),$env:COMPUTERNAME)
-Write-Host ('Consulta actual: {0} | Zona: {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'),(Get-TimeZone).Id)
+Write-Host ('Consulta actual: {0} | Zona: {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'),[System.TimeZoneInfo]::Local.Id)
 Write-Host ('Sesion: b3-jordan-20261211-01 | Inicio registrado UTC: {0}' -f $entornoB3.inicio_utc)
 Write-Host 'Gateway -> Nginx 1.30.9 -> servicio-eventos | Locust 2.48.0'
 Write-Host 'Seis CSV originales: SHA256 verificado | 500 solicitudes y 20 clientes por ejecucion'

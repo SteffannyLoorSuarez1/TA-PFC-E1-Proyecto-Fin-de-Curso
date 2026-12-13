@@ -485,8 +485,332 @@
       "archivos": [
         "docs/api/srei-local.postman_environment.json"
       ]
+    },
+    {
+      "sha": "9bb4b80fb77ac567c1f71fe8eabd5d92fc04a068",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Documenté en pe-u2-03-dockerfile-compose.tex la comprobación del despliegue y recuperación en WASHING-PC con los datos de evidencias/pe-u2/despliegue-washington-20261211",
+      "archivos": [
+        "docs/secciones/pe-u2-03-dockerfile-compose.tex"
+      ]
+    },
+    {
+      "sha": "a3ae9a5706de0ff72bd21ca9d04aac9a65c43da9",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: integrar main con el listado de eventos de PE-U2",
+      "archivos": [
+        "BITACORA.md",
+        "evidencias/pe-u2/integracion-20261210/SHA256SUMS",
+        "evidencias/pe-u2/integracion-20261210/comprobacion.json",
+        "evidencias/pe-u2/integracion-20261210/pruebas-gateway.log",
+        "evidencias/pe-u2/integracion-20261210/pruebas-servicio-eventos.log",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java"
+      ]
+    },
+    {
+      "sha": "8112f16424ad9164006fbdaa22acb2a994b7b8c3",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué en pe-u2-03-dockerfile-compose.tex el detalle de .dockerignore, la política de reinicio unless-stopped y la configuración de Portainer",
+      "archivos": [
+        "docs/secciones/pe-u2-03-dockerfile-compose.tex"
+      ]
+    },
+    {
+      "sha": "57d0aa65b01981737859a3d05af7922d007fd11f",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: integrar listado de eventos de PE-U2",
+      "archivos": []
+    },
+    {
+      "sha": "431fc09a58f86b9fcd9fc4c2adcaa44931776c72",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: integrar Nginx, B3 e informe de PE-U2",
+      "archivos": []
+    },
+    {
+      "sha": "585d1927def8bcb019981af2a43f562e34dd0286",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego sello SHA256SUMS y aclaracion de equipo en evidencias y README",
+      "archivos": [
+        "README.md",
+        "evidencias/pe-u2/postman-cesar-20261211/README.md",
+        "evidencias/pe-u2/postman-cesar-20261211/SHA256SUMS"
+      ]
+    },
+    {
+      "sha": "c376f8c933919489d6c1118ac2fae70591c3e10d",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué en BITACORA.md mi entrada del 11 de diciembre con las revisiones del informe, las pruebas de despliegue y el enlace a evidencias/pe-u2/despliegue-washington-20261211",
+      "archivos": [
+        "BITACORA.md"
+      ]
+    },
+    {
+      "sha": "513f102ffb4e7ba5ba9aae2b360542cc1247bd3a",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué en pe-u2-12-ia.tex mi subsección sobre el uso de Claude Sonnet 5.5 como apoyo de revisión y verificación, y mi autoría directa en el código, la BITACORA y el informe",
+      "archivos": [
+        "docs/secciones/pe-u2-12-ia.tex"
+      ]
+    },
+    {
+      "sha": "adf08a69c5b0412fec70647ad85e8985b7b47223",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: integrar B2 y el avance del informe de PE-U2",
+      "archivos": []
+    },
+    {
+      "sha": "60c225987129efdb17d135801d49a2c1aed32bcd",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Corregí en pe-u2-06-b1-discusion.tex la lectura de la reducción de tamaño frente a la hipótesis y aclaré en primera persona que se formuló tras el ensayo exploratorio para las 3 repeticiones definitivas",
+      "archivos": [
+        "docs/secciones/pe-u2-06-b1-discusion.tex"
+      ]
+    },
+    {
+      "sha": "06659fd3840e3b42c8ecbe7ef60e9ba0929f52a8",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: integrar preparación de PE-U2",
+      "archivos": []
+    },
+    {
+      "sha": "10183d21983011bdee15c79dea8c37264b91db84",
+      "autor_git": "CesarMacias007",
+      "asunto": "Corrijo lugarId en las peticiones PUT de la coleccion Postman",
+      "archivos": [
+        "docs/api/srei-eventos.postman_collection.json"
+      ]
+    },
+    {
+      "sha": "e237dd238ff15f05f443a701493695a4bffb4f81",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego capturas de ejecucion de Postman Runner y terminal",
+      "archivos": [
+        "evidencias/pe-u2/postman-cesar-20261211/cesar-01-postman-runner.jpg",
+        "evidencias/pe-u2/postman-cesar-20261211/cesar-02-terminal-contenedores.jpg"
+      ]
+    },
+    {
+      "sha": "5cfdf9f5d41a596e27f81cb9e78e9a87d8d9ded2",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego declaracion de uso de IA en el informe",
+      "archivos": [
+        "docs/secciones/pe-u2-12-ia.tex"
+      ]
+    },
+    {
+      "sha": "e7edefd32ed2df322563dc6062358815794171f7",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: integrar pruebas del POST de PE-U2",
+      "archivos": [
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/BasePeU2Tests.java"
+      ]
+    },
+    {
+      "sha": "acbc56124693cd0eecc18539977e26bfa19d1d3d",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Subí transcripcion.txt y SHA256SUMS de mi despliegue con los 9 contenedores, la detención manual de servicio-eventos, el 504 del gateway y la recuperación a 200",
+      "archivos": [
+        "evidencias/pe-u2/despliegue-washington-20261211/SHA256SUMS",
+        "evidencias/pe-u2/despliegue-washington-20261211/transcripcion.txt"
+      ]
+    },
+    {
+      "sha": "f8ccb5538c7fa8e62c24c8f59225d98cb6ed9185",
+      "autor_git": "CesarMacias007",
+      "asunto": "Agrego entrada de Cesar Macias en BITACORA.md",
+      "archivos": [
+        "BITACORA.md"
+      ]
+    },
+    {
+      "sha": "f875ef8d2e87edba39de3b8fdad3443168830ee5",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué en pe-u2-02-arquitectura.tex la aclaración sobre GATEWAY_PORT en .env (8000 por defecto y 18000 en los datos de B2 y B3 de Jordan)",
+      "archivos": [
+        "docs/secciones/pe-u2-02-arquitectura.tex"
+      ]
+    },
+    {
+      "sha": "951ff45f22e326a417501fe699c78d2a3a234960",
+      "autor_git": "jloors13",
+      "asunto": "Jordan Loor: incorporar Nginx, B3 y actualizar informe de PE-U2",
+      "archivos": [
+        ".gitattributes",
+        ".gitignore",
+        "BITACORA.md",
+        "README.md",
+        "analysis/analizar_b3.py",
+        "analysis/resultados-b3-jordan-20261211/SHA256SUMS",
+        "analysis/resultados-b3-jordan-20261211/b3_comparacion.png",
+        "analysis/resultados-b3-jordan-20261211/ejecuciones.csv",
+        "analysis/resultados-b3-jordan-20261211/resumen.json",
+        "analysis/resultados-b3-jordan-20261211/tabla_b3.tex",
+        "analysis/resultados-b3-jordan-20261211/tabla_resumen_b3.tex",
+        "data/b3-jordan-20261211-01/COMPLETADO.txt",
+        "data/b3-jordan-20261211-01/SHA256SUMS",
+        "data/b3-jordan-20261211-01/entorno.json",
+        "data/b3-jordan-20261211-01/equipo-consultado.json",
+        "data/b3-jordan-20261211-01/fuentes/docker-compose.yml",
+        "data/b3-jordan-20261211-01/fuentes/docs/secciones/pe-u2-b3-protocolo.tex",
+        "data/b3-jordan-20261211-01/fuentes/experimentos/b3_escalado.py",
+        "data/b3-jordan-20261211-01/fuentes/experimentos/locust_b3.py",
+        "data/b3-jordan-20261211-01/fuentes/experimentos/requirements-b3.txt",
+        "data/b3-jordan-20261211-01/fuentes/nginx/eventos.conf",
+        "data/b3-jordan-20261211-01/r1-n1.calentamiento.jsonl",
+        "data/b3-jordan-20261211-01/r1-n1.compose.log",
+        "data/b3-jordan-20261211-01/r1-n1.contenedores.json",
+        "data/b3-jordan-20261211-01/r1-n1.csv",
+        "data/b3-jordan-20261211-01/r1-n1.json",
+        "data/b3-jordan-20261211-01/r1-n1.locust.log",
+        "data/b3-jordan-20261211-01/r1-n1.preflight.jsonl",
+        "data/b3-jordan-20261211-01/r1-n3.calentamiento.jsonl",
+        "data/b3-jordan-20261211-01/r1-n3.compose.log",
+        "data/b3-jordan-20261211-01/r1-n3.contenedores.json",
+        "data/b3-jordan-20261211-01/r1-n3.csv",
+        "data/b3-jordan-20261211-01/r1-n3.json",
+        "data/b3-jordan-20261211-01/r1-n3.locust.log",
+        "data/b3-jordan-20261211-01/r1-n3.preflight.jsonl",
+        "data/b3-jordan-20261211-01/r2-n1.calentamiento.jsonl",
+        "data/b3-jordan-20261211-01/r2-n1.compose.log",
+        "data/b3-jordan-20261211-01/r2-n1.contenedores.json",
+        "data/b3-jordan-20261211-01/r2-n1.csv",
+        "data/b3-jordan-20261211-01/r2-n1.json",
+        "data/b3-jordan-20261211-01/r2-n1.locust.log",
+        "data/b3-jordan-20261211-01/r2-n1.preflight.jsonl",
+        "data/b3-jordan-20261211-01/r2-n3.calentamiento.jsonl",
+        "data/b3-jordan-20261211-01/r2-n3.compose.log",
+        "data/b3-jordan-20261211-01/r2-n3.contenedores.json",
+        "data/b3-jordan-20261211-01/r2-n3.csv",
+        "data/b3-jordan-20261211-01/r2-n3.json",
+        "data/b3-jordan-20261211-01/r2-n3.locust.log",
+        "data/b3-jordan-20261211-01/r2-n3.preflight.jsonl",
+        "data/b3-jordan-20261211-01/r3-n1.calentamiento.jsonl",
+        "data/b3-jordan-20261211-01/r3-n1.compose.log",
+        "data/b3-jordan-20261211-01/r3-n1.contenedores.json",
+        "data/b3-jordan-20261211-01/r3-n1.csv",
+        "data/b3-jordan-20261211-01/r3-n1.json",
+        "data/b3-jordan-20261211-01/r3-n1.locust.log",
+        "data/b3-jordan-20261211-01/r3-n1.preflight.jsonl",
+        "data/b3-jordan-20261211-01/r3-n3.calentamiento.jsonl",
+        "data/b3-jordan-20261211-01/r3-n3.compose.log",
+        "data/b3-jordan-20261211-01/r3-n3.contenedores.json",
+        "data/b3-jordan-20261211-01/r3-n3.csv",
+        "data/b3-jordan-20261211-01/r3-n3.json",
+        "data/b3-jordan-20261211-01/r3-n3.locust.log",
+        "data/b3-jordan-20261211-01/r3-n3.preflight.jsonl",
+        "data/b3-jordan-20261211-01/restauracion.compose.log",
+        "data/b3-jordan-20261211-01/resumen-ejecucion.json",
+        "docker-compose.yml",
+        "docs/api/srei-eventos.postman_collection.json",
+        "docs/api/srei-local.postman_environment.json",
+        "docs/fuentes/pe-u2-aportes.json",
+        "docs/fuentes/pe-u2-referencias-equipo/biegajlo-editorial.html",
+        "docs/fuentes/pe-u2-referencias-equipo/biegajlo2024-crossref.json",
+        "docs/fuentes/pe-u2-referencias-equipo/blinowski2022-crossref.json",
+        "docs/fuentes/pe-u2-referencias-equipo/jcsi-indexacion.html",
+        "docs/fuentes/pe-u2-referencias-equipo/locust-2.48.0.json",
+        "docs/fuentes/pe-u2-referencias-equipo/nginx-release.html",
+        "docs/fuentes/pe-u2-referencias-equipo/nginx-upstream.html",
+        "docs/fuentes/pe-u2-referencias-equipo/procedencia.json",
+        "docs/fuentes/pe-u2-referencias-equipo/rfc9110.html",
+        "docs/fuentes/pe-u2-referencias-jordan/SHA256SUMS",
+        "docs/fuentes/pe-u2-referencias-jordan/camilli2022-crossref.json",
+        "docs/fuentes/pe-u2-referencias-jordan/rfc9457-crossref.json",
+        "docs/fuentes/pe-u2-referencias-jordan/rfc9457.xml",
+        "docs/fuentes/pe-u2-referencias-jordan/verificacion.json",
+        "docs/pe-u2.bib",
+        "docs/pe-u2.pdf",
+        "docs/pe-u2.tex",
+        "docs/secciones/pe-u2-00-portada.tex",
+        "docs/secciones/pe-u2-01-objetivos-hipotesis.tex",
+        "docs/secciones/pe-u2-02-arquitectura.tex",
+        "docs/secciones/pe-u2-03-dockerfile-compose.tex",
+        "docs/secciones/pe-u2-04-contrato-implementacion.tex",
+        "docs/secciones/pe-u2-04-jwt-evidencia.tex",
+        "docs/secciones/pe-u2-05-metodologia.tex",
+        "docs/secciones/pe-u2-06-b1-discusion.tex",
+        "docs/secciones/pe-u2-07-b3.tex",
+        "docs/secciones/pe-u2-08-discusion.tex",
+        "docs/secciones/pe-u2-09-conceptos-unidad.tex",
+        "docs/secciones/pe-u2-10-conclusiones.tex",
+        "docs/secciones/pe-u2-11-aportes.tex",
+        "docs/secciones/pe-u2-12-ia.tex",
+        "docs/secciones/pe-u2-b3-protocolo.tex",
+        "evidencias/pe-u2/b3-resultados-20261211/SHA256SUMS",
+        "evidencias/pe-u2/b3-resultados-20261211/jordan-b3-resultados.png",
+        "evidencias/pe-u2/b3-resultados-20261211/procedencia.json",
+        "evidencias/pe-u2/jwt-20261211/captura-jwt-20261211-163004/SHA256SUMS",
+        "evidencias/pe-u2/jwt-20261211/captura-jwt-20261211-163004/http.log",
+        "evidencias/pe-u2/jwt-20261211/captura-jwt-20261211-163004/jordan-jwt-y-permisos.png",
+        "evidencias/pe-u2/jwt-20261211/captura-jwt-20261211-163004/procedencia-captura.json",
+        "evidencias/pe-u2/jwt-20261211/captura-jwt-20261211-163004/resultados.json",
+        "evidencias/pe-u2/put-revision-20261211/SHA256SUMS",
+        "evidencias/pe-u2/put-revision-20261211/ec.edu.uteq.srei.servicioeventos.BasePeU2Tests.txt",
+        "evidencias/pe-u2/put-revision-20261211/ec.edu.uteq.srei.servicioeventos.EventoEdicionPeU2Tests.txt",
+        "evidencias/pe-u2/put-revision-20261211/ec.edu.uteq.srei.servicioeventos.ListadoEventosPeU2Tests.txt",
+        "evidencias/pe-u2/put-revision-20261211/ec.edu.uteq.srei.servicioeventos.ServicioEventosApplicationTests.txt",
+        "evidencias/pe-u2/put-revision-20261211/ec.edu.uteq.srei.servicioeventos.SinDatosPocTests.txt",
+        "evidencias/pe-u2/put-revision-20261211/procedencia.json",
+        "evidencias/pe-u2/put-revision-20261211/pruebas-correccion.log",
+        "evidencias/pe-u2/put-revision-20261211/resumen-pruebas.json",
+        "experimentos/b3_escalado.py",
+        "experimentos/locust_b3.py",
+        "experimentos/requirements-b3.txt",
+        "nginx/eventos.conf",
+        "scripts/captura_jwt_peu2.ps1",
+        "scripts/mostrar_b3_peu2.ps1",
+        "src/servicio-eventos/src/main/java/ec/edu/uteq/srei/servicioeventos/dto/EventoSolicitud.java",
+        "src/servicio-eventos/src/test/java/ec/edu/uteq/srei/servicioeventos/EventoEdicionPeU2Tests.java"
+      ]
+    },
+    {
+      "sha": "160ecd06d49fd9c6abb1a63ffb48a0b389ac46e1",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Ajusté en pe-u2-03-dockerfile-compose.tex los comandos docker compose up con \\path y el formato de hora UTC-05:00",
+      "archivos": [
+        "docs/secciones/pe-u2-03-dockerfile-compose.tex"
+      ]
+    },
+    {
+      "sha": "55f3e20f7f173db5814e96ba28e09cf2c8a40f51",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Aclaré en pe-u2-06-b1-resultados.tex el origen de las plantillas de B1, sus diferencias frente al Dockerfile de producción y que el experimento evalúa la técnica multietapa",
+      "archivos": [
+        "docs/secciones/pe-u2-06-b1-resultados.tex"
+      ]
+    },
+    {
+      "sha": "a2f66b1be14425226ce4a121f8f232edb2faa68a",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué las entradas laigner2021 y velepucha2023 en docs/pe-u2.bib y ajusté el espaciado",
+      "archivos": [
+        "docs/pe-u2.bib"
+      ]
+    },
+    {
+      "sha": "43f3b28c9157926c16019311d3554ae9044e7156",
+      "autor_git": "Washinton-Apunte",
+      "asunto": "PE-U2: Agregué las citas de laigner2021 y velepucha2023 en las secciones de conceptos y arquitectura",
+      "archivos": [
+        "docs/secciones/pe-u2-02-arquitectura.tex",
+        "docs/secciones/pe-u2-09-conceptos-unidad.tex"
+      ]
+    },
+    {
+      "sha": "90a7f484031cbbd76c857e73a4ed269683853bb2",
+      "autor_git": "CesarMacias007",
+      "asunto": "Actualiza capturas de Postman y terminal sin credenciales visibles",
+      "archivos": [
+        "BITACORA.md",
+        "README.md",
+        "evidencias/pe-u2/postman-cesar-20261211/README.md",
+        "evidencias/pe-u2/postman-cesar-20261211/SHA256SUMS",
+        "evidencias/pe-u2/postman-cesar-20261211/cesar-01-postman-runner.jpg",
+        "evidencias/pe-u2/postman-cesar-20261211/cesar-02-terminal-contenedores.jpg"
+      ]
     }
   ],
   "analizador_cesar_origen": "1afaa8b48b61609e651ac5fac189f8822b5c3ada",
-  "head_local": "34e543f8839489be335ee41f3a4c612a7e79d2e3"
+  "head_local": "370d4c612890d51ce37a17b38011d839697bdf4a"
 }
