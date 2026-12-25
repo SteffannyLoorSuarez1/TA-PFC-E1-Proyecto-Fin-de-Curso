@@ -1,0 +1,17 @@
+\subsection{Inscripciones}
+
+Para la tabla \texttt{inscripciones} aplico fragmentación horizontal primaria~\cite[cap.~2]{ozsu2020} usando la columna \texttt{evento\_id}. Elegí esta columna porque 124 de las 184 ops/min en hora pico corresponden a IC2, IC3, IW1 e IW2, que filtran por \texttt{evento\_id} y van directo a un solo fragmento. Además, dos inscripciones con el mismo \texttt{evento\_id} siempre quedan en el mismo fragmento, así que la restricción \texttt{UNIQUE(evento\_id, usuario\_id)} se comprueba ahí mismo sin consultar el otro. La única consulta que debe buscar en los dos fragmentos es IC1, con 60 ops/min, porque filtra por \texttt{usuario\_id} y no incluye \texttt{evento\_id}.
+
+\[
+IN1 = \sigma_{\texttt{evento\_id} \bmod 2 = 1}(\texttt{inscripciones})
+\qquad
+IN2 = \sigma_{\texttt{evento\_id} \bmod 2 = 0}(\texttt{inscripciones})
+\]
+
+\textbf{Completitud.} Ninguna inscripción queda fuera porque \texttt{evento\_id} es un entero y no admite nulos. Al dividir cualquier entero entre 2 el residuo siempre es 1 o 0, así que toda inscripción cae en $IN1$ o en $IN2$.
+
+\textbf{Reconstrucción.} $\texttt{inscripciones} = IN1 \cup IN2$. Como la fragmentación es horizontal, cada fragmento guarda todas las columnas originales. Al unir $IN1$ e $IN2$ vuelvo a obtener la tabla completa sin perder inscripciones ni columnas.
+
+\textbf{Disjunción.} $IN1 \cap IN2 = \emptyset$. Un entero no puede ser par e impar al mismo tiempo. Por eso cada inscripción entra en un solo fragmento y no se repite entre $IN1$ e $IN2$.
+
+La limitación de este diseño aparece si un solo evento concentra muchísimas inscripciones. Como todas comparten el mismo \texttt{evento\_id}, caen en el mismo fragmento y sobrecargan ese nodo mientras el otro queda con menos trabajo.
