@@ -1,0 +1,24 @@
+\subsection{Inscripciones}
+
+Del repositorio salen la tabla \texttt{inscripciones}, los estados \texttt{ACTIVA} y \texttt{CANCELADA} y la restricción \texttt{UNIQUE(evento\_id, usuario\_id)}. Los endpoints de inscripciones todavía no existen en el proyecto, así que estas operaciones son de diseño.
+
+La carga, la hora pico y los nodos son un supuesto provisional hasta coordinarlos con eventos. Supongo una apertura de inscripciones un lunes de 08:00 a 08:15, durante 15 minutos. En esa franja participan 600 asistentes y 15 organizadores. El 70\% de los asistentes entra desde N1 Campus Central y el 30\% desde N2 La María. Los 15 organizadores trabajan desde N1 Campus Central.
+
+En esos 15 minutos, cada asistente consulta sus inscripciones 1,5 veces en promedio y eso da 60 ops/min en IC1, mientras que los 15 organizadores actualizan la lista dos veces por minuto y suman 30 ops/min en IC2. Entre 600 intentos y 150 reintentos salen 50 ops/min en IC3. Por último, las 600 inscripciones dan 40 ops/min en IW1 y un 10\% de cancelaciones da 4 ops/min en IW2.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}Xcc}
+\toprule
+ID & Operación & ops/min (pico) & Origen \\
+\midrule
+IC1 & El asistente consulta sus inscripciones por \texttt{usuario\_id} y \texttt{estado} = \texttt{ACTIVA}, ordenadas por \texttt{fecha\_inscripcion}. & 60 & N1 70\% / N2 30\% \\
+IC2 & El organizador lista las inscripciones de un evento por \texttt{evento\_id} y \texttt{estado} = \texttt{ACTIVA}, ordenadas por \texttt{fecha\_inscripcion}. & 30 & N1 100\% \\
+IC3 & El sistema busca duplicados por \texttt{evento\_id} y \texttt{usuario\_id}, y aparte cuenta las activas por \texttt{evento\_id} y \texttt{estado} = \texttt{ACTIVA}. & 50 & N1 70\% / N2 30\% \\
+\midrule
+IW1 & El asistente crea o reactiva su inscripción con \texttt{id}, \texttt{evento\_id}, \texttt{usuario\_id}, \texttt{fecha\_inscripcion} y \texttt{estado} = \texttt{ACTIVA}. & 40 & N1 70\% / N2 30\% \\
+IW2 & El asistente cancela su inscripción cambiando \texttt{estado} de \texttt{ACTIVA} a \texttt{CANCELADA}, por \texttt{id}, \texttt{evento\_id} y \texttt{usuario\_id}. & 4 & N1 70\% / N2 30\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Por la restricción \texttt{UNIQUE(evento\_id, usuario\_id)}, IC3 busca duplicados sin filtrar por \texttt{estado} e IW1 reactiva la inscripción cancelada en lugar de crear una nueva. Además, como el aforo está en la base de eventos, desde \texttt{inscripciones} solo se cuentan las activas.
