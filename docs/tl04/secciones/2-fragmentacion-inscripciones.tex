@@ -1,6 +1,6 @@
 \subsection{Inscripciones}
 
-Para la tabla \texttt{inscripciones} aplico fragmentación horizontal primaria usando la columna \texttt{evento\_id}. Elegí esta columna porque 124 de las 184 ops/min en hora pico corresponden a IC2, IC3, IW1 e IW2, que filtran por \texttt{evento\_id} y van directo a un solo fragmento. Además, dos inscripciones con el mismo \texttt{evento\_id} siempre quedan en el mismo fragmento, así que la restricción \texttt{UNIQUE(evento\_id, usuario\_id)} se comprueba ahí mismo sin consultar el otro. La única consulta que debe buscar en los dos fragmentos es IC1, con 60 ops/min, porque filtra por \texttt{usuario\_id} y no incluye \texttt{evento\_id}.
+Para la tabla \texttt{inscripciones} aplico fragmentación horizontal primaria~\cite[cap.~2]{ozsu2020} usando la columna \texttt{evento\_id}. Elegí esta columna porque 124 de las 184 ops/min en hora pico corresponden a IC2, IC3, IW1 e IW2, que filtran por \texttt{evento\_id} y van directo a un solo fragmento. Además, dos inscripciones con el mismo \texttt{evento\_id} siempre quedan en el mismo fragmento, así que la restricción \texttt{UNIQUE(evento\_id, usuario\_id)} se comprueba ahí mismo sin consultar el otro. La única consulta que debe buscar en los dos fragmentos es IC1, con 60 ops/min, porque filtra por \texttt{usuario\_id} y no incluye \texttt{evento\_id}.
 
 \[
 IN1 = \sigma_{\texttt{evento\_id} \bmod 2 = 1}(\texttt{inscripciones})
