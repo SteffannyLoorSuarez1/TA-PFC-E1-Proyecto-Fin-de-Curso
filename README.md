@@ -1,7 +1,20 @@
 # SREI — Sistema de Registro de Eventos Interculturales
 
 Repositorio del Proyecto Fin de Curso (PFC) de Aplicaciones Distribuidas.
-Actividad actual: **GA-SUM-03 / PE-U2 — Arquitectura, API y Contenerización del Sistema Grupal**. Los materiales de TA-PFC-E1 y TA-PFC-E2 se conservan como antecedentes.
+Actividad actual: **GA-TL-04 FORM — Fragmentación y replicación**. Los materiales de GA-SUM-03 / PE-U2, TA-PFC-E1 y TA-PFC-E2 se conservan como antecedentes.
+
+## GA-TL-04 FORM — Fragmentación y replicación
+
+Esta sección corresponde al taller grupal del Equipo ALM sobre la fragmentación y replicación de la base de datos del SREI. El archivo principal en LaTeX es [`docs/tl04/tl04.tex`](docs/tl04/tl04.tex), el PDF generado es [`docs/tl04/tl04.pdf`](docs/tl04/tl04.pdf) y la carátula para el SGA se encuentra en [`docs/tl04/caratula-tl04.pdf`](docs/tl04/caratula-tl04.pdf).
+
+Para compilar el documento, ubicarse en `docs/tl04` y ejecutar en orden:
+
+```powershell
+pdflatex tl04.tex
+biber tl04
+pdflatex tl04.tex
+pdflatex tl04.tex
+```
 
 ## GA-SUM-03 / PE-U2 - trabajo local del equipo ALM
 

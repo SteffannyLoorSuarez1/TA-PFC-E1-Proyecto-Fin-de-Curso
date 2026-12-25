@@ -1,0 +1,62 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{mathptmx}
+\usepackage[left=2.2cm,right=2.2cm,top=2.3cm,bottom=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[hidelinks,unicode]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\urlstyle{same}
+\hypersetup{
+  pdftitle={GA-TL-04 — FORM — Taller: esquema de fragmentación y replicación de BDD},
+  pdfauthor={Equipo ALM},
+  pdfsubject={Aplicaciones Distribuidas (ISR-701)}
+}
+\definecolor{linea}{HTML}{007000}
+\newcommand{\raya}{\tikz\draw[linea,line width=1.5bp] (0.75bp,0) -- (\dimexpr\textwidth-0.75bp\relax,0);}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\begin{document}
+\centering
+\tikz[remember picture,overlay]\draw[linea,line width=1.5bp]
+  ([xshift=11mm,yshift=11mm]current page.south west) rectangle ([xshift=-11mm,yshift=-11mm]current page.north east);%
+\includegraphics[height=4.2cm]{../imagenes/logo-uteq.jpeg}\par
+\vspace{0.35cm}
+\mbox{\fontsize{19}{23}\selectfont\bfseries UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}\par
+\vspace{0.3cm}
+\mbox{\fontsize{14}{17}\selectfont Facultad de Ciencias de la Computación}\par
+\vspace{0.15cm}
+\mbox{\fontsize{14}{17}\selectfont Carrera de Software}\par
+\vspace{1.85cm}
+\mbox{\fontsize{16}{19}\selectfont\bfseries APLICACIONES DISTRIBUIDAS (ISR-701)}\par
+\vspace{0.55cm}
+\raya\par
+\vspace{0.38cm}
+\mbox{\fontsize{13}{16}\selectfont\bfseries GA-TL-04 --- FORM --- Taller: esquema de fragmentación y replicación de BDD}\par
+\vspace{0.2cm}
+\raya\par
+\vspace{1.85cm}
+{\fontsize{13}{16}\selectfont\renewcommand{\arraystretch}{1.6}\arrayrulecolor{black!30}%
+\begin{tabular}{@{}>{\bfseries}p{4.8cm}@{}p{9.6cm}@{}}
+\hline
+Equipo & ALM\\ \hline
+Integrantes & Washington Germán Apunte Pazmiño\\[-0.12cm]
+ & Jordan Josué Loor Suárez\\[-0.12cm]
+ & César Abrahan Macías Vásquez\\ \hline
+Curso & Séptimo nivel, paralelo B\\ \hline
+Docente & Gleiston Cicerón Guerrero Ulloa, PhD\\ \hline
+Fecha & 2 de enero de 2027 (Semana 10)\\ \hline
+Periodo académico & SPA 2026--2027\\ \hline
+\end{tabular}}\par
+\vspace{1.85cm}
+{\fontsize{13}{16}\selectfont\bfseries Repositorio del PFC\par}
+\vspace{0.3cm}
+\mbox{\fontsize{13}{16}\selectfont\url{https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso}}\par
+\end{document}
