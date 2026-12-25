@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\addbibresource{tl04.bib}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries GA-TL-04: fragmentación y replicación de la base de datos del SREI\par}
+\vspace{0.35em}
+Equipo ALM: Washington Germán Apunte Pazmiño, Jordan Josué Loor Suárez y César Abrahan Macías Vásquez\par
+\vspace{0.2em}
+Aplicaciones Distribuidas (ISR-701), SPA 2026-2027\par
+\vspace{0.2em}
+\url{https://github.com/SteffannyLoorSuarez1/TA-PFC-E1-Proyecto-Fin-de-Curso}\par
+\end{center}
+
+\section{Consultas y escrituras frecuentes}
+\input{secciones/1-consultas-eventos}
+\input{secciones/1-consultas-inscripciones}
+
+\section{Fragmentación}
+\input{secciones/2-fragmentacion-eventos}
+\input{secciones/2-fragmentacion-inscripciones}
+
+\section{Asignación y replicación}
+\input{secciones/3-replicacion}
+
+\section{Teorema CAP y PACELC}
+\input{secciones/4-cap-pacelc}
+
+\section{Diagrama}
+\input{secciones/5-diagrama}
+
+\section{Tabla de aportes}
+\input{secciones/6-aportes}
+
+\section{Declaración de uso de inteligencia artificial}
+\input{secciones/7-ia-washington}
+\input{secciones/7-ia-jordan}
+\input{secciones/7-ia-cesar}
+
+\printbibliography[title={Referencias}]
+
+\end{document}
