@@ -1,0 +1,13 @@
+CAP fija la prioridad durante una partición~\cite{gilbert2002}. PACELC
+añade la decisión entre latencia y consistencia cuando la red funciona~\cite{abadi2012}.
+
+\noindent \begin{tabularx}{\linewidth}{lll>{\raggedright\arraybackslash}X}
+\toprule
+Tabla & Con partición & Sin partición & Justificación en el SREI \\
+\midrule
+\texttt{eventos} & Disponibilidad & Latencia &
+El calendario acepta horarios atrasados desde la réplica asíncrona de N3. Edición, publicación y consulta de aforo requieren al líder vigente. \\
+\texttt{inscripciones} & Consistencia & Consistencia &
+Para evitar sobrecupos, se serializa la validación y la reserva por evento. Se exige líder vigente, aforo actualizado y acuse síncrono de N3 o del otro campus. \\
+\bottomrule
+\end{tabularx}

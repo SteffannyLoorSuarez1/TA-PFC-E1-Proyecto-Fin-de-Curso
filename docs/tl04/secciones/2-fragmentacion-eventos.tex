@@ -1,0 +1,18 @@
+\subsection{Eventos}
+
+Usamos fragmentación horizontal por la clave primaria \texttt{id}~\cite[cap.~2]{ozsu2020}.
+Definimos $EV1=\sigma_{\operatorname{mod}(id,2)\ne 0}(\texttt{eventos})$ y
+$EV2=\sigma_{\operatorname{mod}(id,2)=0}(\texttt{eventos})$.
+Los impares quedan en $EV1$ y los pares en $EV2$, en correspondencia con
+$IN1$ e $IN2$ por \texttt{evento\_id}.
+
+\textbf{Completitud.} Como \texttt{id} es una clave primaria entera y sin nulos,
+todo identificador es par o impar y cada fila queda cubierta.
+\textbf{Reconstrucción.} Ambos fragmentos conservan todas las columnas y
+$\texttt{eventos}=EV1\cup EV2$ (\texttt{UNION ALL} en SQL).
+\textbf{Disyunción.} Un identificador no puede cumplir ambos predicados,
+por lo que $EV1\cap EV2=\varnothing$.
+
+El detalle, el aforo y la escritura por identificador se dirigen a un fragmento.
+El listado por fecha y la comprobación de cruces de horario por lugar pueden
+consultar ambos. Editar la fecha o el lugar no mueve la fila entre fragmentos.

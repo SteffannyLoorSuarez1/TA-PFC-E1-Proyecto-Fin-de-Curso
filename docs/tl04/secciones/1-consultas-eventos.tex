@@ -1,0 +1,20 @@
+\subsection{Eventos}
+
+En la ventana pico de 15 minutos estimamos 600 asistentes (70\,\% de N1 y 30\,\% de N2) y 15 organizadores de N1. Las tasas son 600 visitas al calendario, 300 al detalle, 750 consultas de aforo (600 intentos y 150 reintentos), tres ediciones y una publicación, cada cifra dividida entre 15.
+
+\noindent \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}Xcc}
+\toprule
+ID & Operación & ops/min (pico) & Origen \\
+\midrule
+EC1 & Listar eventos publicados con paginación y filtro de fecha. & 40 & N1 70\,\% / N2 30\,\% \\
+EC2 & Consultar el detalle de un evento por \texttt{id}. & 20 & N1 70\,\% / N2 30\,\% \\
+EC3 & Consultar el aforo por \texttt{id} al intentar una inscripción (diseño). & 50 & N1 70\,\% / N2 30\,\% \\
+\midrule
+EW1 & Editar un evento publicado por \texttt{id}. & 0,20 & N1 \\
+EW2 & Registrar la publicación de un evento (diseño). & 0,07 & N1 \\
+\bottomrule
+\end{tabularx}
+
+
+El listado filtra por \texttt{PUBLICADO} y el detalle, por \texttt{APROBADO};
+un evento visible en el calendario puede devolver 404 en el detalle.
