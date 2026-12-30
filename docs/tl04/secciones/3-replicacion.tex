@@ -1,0 +1,16 @@
+Los fragmentos se reparten en tres nodos: \textbf{N1} (Campus Central, 70\% de asistentes y 100\% de organizadores) con líderes de $EV1$ e $IN1$ y réplica de $IN2$; \textbf{N2} (La María, 30\% de asistentes) con líderes de $EV2$ e $IN2$ y réplica de $IN1$; y \textbf{N3} (Respaldo, sin escrituras directas) con réplicas de los cuatro fragmentos y lecturas del calendario. Colocalizar $EV1$--$IN1$ en N1 y $EV2$--$IN2$ en N2 permite validar el aforo en el mismo líder~\cite[cap.~7, pp.~391--460]{vansteen2023}.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}llll>{\raggedright\arraybackslash}X@{}}
+\toprule
+Frag. & Líder & Réplicas (total) & Modo & Motivo \\
+\midrule
+$EV1$ & N1 & 1 en N3 (2 copias) & Asíncrona & Prioriza latencia en ediciones; lecturas en N3. \\
+$EV2$ & N2 & 1 en N3 (2 copias) & Asíncrona & Mismo criterio para eventos de \texttt{id} par. \\
+$IN1$ & N1 & 2: N3 y N2 (3 copias) & Síncrona ($\ge 1$ acuse) & Evita exceder aforo; tolera 1 réplica caída. \\
+$IN2$ & N2 & 2: N3 y N1 (3 copias) & Síncrona ($\ge 1$ acuse) & Colocaliza con $EV2$; tolera 1 réplica caída. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Caída del líder y recuperación.} Si una instancia falla los chequeos de salud, sus réplicas mantienen lecturas y rechazan escrituras. Como PostgreSQL no promueve solo, un operador o herramienta externa ejecuta \texttt{pg\_promote()} en una réplica (N3 en $EV1$/$EV2$; N3 o el otro campus en $IN1$/$IN2$). En \texttt{eventos} (asíncrona) pueden perderse últimas ediciones sin copiar; en \texttt{inscripciones} (síncrona, basta 1 acuse de 2 réplicas) no se pierde lo confirmado y, si cae una sola réplica con el líder vivo, se sigue escribiendo con la otra. El nodo caído debe volver como réplica sincronizada para evitar dos líderes. Hoy en el repositorio \texttt{db-eventos} y \texttt{db-consulta} son instancias únicas de PostgreSQL~18 sin réplicas (los 23,2~s de PE-U2 miden \texttt{servicio-eventos}, no la base) y, al correr todo en un solo equipo en laboratorio, se cubren fallos de contenedor pero no de la máquina física.
