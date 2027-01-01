@@ -340,3 +340,13 @@ Se incorporaron los registros y evidencias publicados por César, conservando su
 Se incorporaron las capturas nuevas de César con sus hashes originales y se actualizó el informe a la corrida de 13 aserciones aprobadas en 3,489 s. La tabla de aportes conserva los commits de las referencias de Washington y de las capturas de César, sin duplicar las entradas bibliográficas.
 
 Se incorporó al README el enlace del video de demostración de PE-U2 proporcionado por Jordan, separado del video histórico de E2. YouTube mostró una duración de 5 minutos y 39 segundos.
+
+## GA-TL-04 FORM — Equipo ALM
+
+### 25 de diciembre de 2026 — Washington Apunte: consultas y fragmentación de inscripciones
+
+**Actividad realizada:** Subí la carátula y preparé la estructura LaTeX en `docs/tl04` y la sección del taller en el `README.md`. Luego redacté las consultas y escrituras de inscripciones con su ajuste de formato, diseñé la fragmentación con sus pruebas y referencia, y agregué mi declaración de uso de IA junto con mi fila en la tabla de aportes.
+
+**Decisión tomada:** Elegí fragmentación horizontal por `evento_id`, separando `IN1` para impares e `IN2` para pares. Con ese criterio, 124 de las 184 ops/min van a un solo fragmento y la restricción `UNIQUE(evento_id, usuario_id)` se comprueba dentro del mismo fragmento. Como puntos en contra, `IC1` tiene que buscar en los dos fragmentos y un evento muy grande concentra la carga en un solo nodo.
+
+**Resultado:** Quedó integrado en `main` mi avance de ese día mediante los PR #85 al #89: carátula, estructura en `docs/tl04` y `README.md` (PR #85), consultas y escrituras de inscripciones con ajuste de formato (PR #86), fragmentación con pruebas y referencia (PR #87), declaración de IA (PR #88) y mi fila en la tabla de aportes (PR #89).
