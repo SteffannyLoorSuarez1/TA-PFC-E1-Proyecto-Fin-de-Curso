@@ -14,4 +14,4 @@ IN2 = \sigma_{\texttt{evento\_id} \bmod 2 = 0}(\texttt{inscripciones})
 
 \textbf{Disjunción.} $IN1 \cap IN2 = \emptyset$. Un entero no puede ser par e impar al mismo tiempo. Por eso cada inscripción entra en un solo fragmento y no se repite entre $IN1$ e $IN2$.
 
-La limitación de este diseño aparece si un solo evento concentra muchísimas inscripciones. Como todas comparten el mismo \texttt{evento\_id}, caen en el mismo fragmento y sobrecargan ese nodo mientras el otro queda con menos trabajo.
+La limitación de este diseño aparece si un solo evento concentra muchísimas inscripciones. Como todas comparten el mismo \texttt{evento\_id}, caen en el mismo fragmento y sobrecargan ese nodo mientras el otro queda con menos trabajo. Además, la inscripción se guarda según el número del evento y no según dónde esté el estudiante. $IN1$ queda en N1 e $IN2$ en N2, así que cerca de la mitad de las inscripciones va al servidor del otro campus y tarda más.
